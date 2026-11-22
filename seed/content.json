@@ -1,0 +1,3321 @@
+{
+  "version": 1,
+  "source": "source.html",
+  "personas": [
+    {
+      "slug": "ciso",
+      "label": "CISO"
+    },
+    {
+      "slug": "it-director",
+      "label": "IT Director"
+    },
+    {
+      "slug": "it-mgr",
+      "label": "IT Manager"
+    },
+    {
+      "slug": "sysadmin",
+      "label": "Sysadmin / IT Engineer"
+    },
+    {
+      "slug": "security-analyst",
+      "label": "Security Analyst"
+    },
+    {
+      "slug": "soc",
+      "label": "SOC Lead / Team"
+    },
+    {
+      "slug": "compliance",
+      "label": "Compliance Officer"
+    },
+    {
+      "slug": "dpo",
+      "label": "Data Protection Officer (DPO)"
+    },
+    {
+      "slug": "risk",
+      "label": "Risk Manager"
+    },
+    {
+      "slug": "finance",
+      "label": "Finance Director / CFO"
+    },
+    {
+      "slug": "legal",
+      "label": "Legal / General Counsel"
+    },
+    {
+      "slug": "cto",
+      "label": "CTO / VP Engineering"
+    },
+    {
+      "slug": "ops",
+      "label": "Head of IT Ops"
+    },
+    {
+      "slug": "msp",
+      "label": "MSP Owner / vCISO"
+    },
+    {
+      "slug": "procurement",
+      "label": "Procurement / IT Buyer"
+    },
+    {
+      "slug": "hr",
+      "label": "HR Director"
+    },
+    {
+      "slug": "coo",
+      "label": "COO / Operations"
+    },
+    {
+      "slug": "sdr",
+      "label": "SDR-led (discovery call)"
+    }
+  ],
+  "pains": [
+    {
+      "slug": "visibility",
+      "label": "Lack of visibility"
+    },
+    {
+      "slug": "compliance",
+      "label": "Compliance / audit prep"
+    },
+    {
+      "slug": "insider",
+      "label": "Insider threat"
+    },
+    {
+      "slug": "privilege",
+      "label": "Privileged access control"
+    },
+    {
+      "slug": "data",
+      "label": "Sensitive data exposure"
+    },
+    {
+      "slug": "dlp",
+      "label": "Data leakage / DLP"
+    },
+    {
+      "slug": "ad",
+      "label": "AD security posture"
+    },
+    {
+      "slug": "ransomware",
+      "label": "Ransomware / incident response"
+    },
+    {
+      "slug": "cloud",
+      "label": "Cloud identity risk"
+    },
+    {
+      "slug": "overprovisioned",
+      "label": "Over-provisioned accounts"
+    },
+    {
+      "slug": "gdpr",
+      "label": "GDPR / data subject requests"
+    },
+    {
+      "slug": "cyberessentials",
+      "label": "Cyber Essentials / ISO 27001"
+    },
+    {
+      "slug": "msp-visibility",
+      "label": "MSP — client visibility"
+    },
+    {
+      "slug": "offboarding",
+      "label": "User offboarding gaps"
+    },
+    {
+      "slug": "shadow-it",
+      "label": "Shadow IT / unmanaged devices"
+    },
+    {
+      "slug": "board-reporting",
+      "label": "Board / exec reporting on risk"
+    },
+    {
+      "slug": "stale-data",
+      "label": "Stale or redundant data"
+    },
+    {
+      "slug": "third-party",
+      "label": "Third-party / vendor access"
+    }
+  ],
+  "products": [
+    {
+      "slug": "1secure",
+      "name": "Netwrix 1Secure",
+      "tagline": "Multi-Tenant SaaS Security Platform",
+      "family": "Netwrix 1Secure — Multi-Tenant SaaS Security",
+      "moduleLabel": null,
+      "closingQuestion": "If you had a single platform giving you real-time visibility and risk insight across every client environment you manage today — what would that change about how your team operates?",
+      "resonatedOptions": [
+        "Multi-tenant dashboard",
+        "Risk Assessment",
+        "AI Remediation",
+        "PingCastle integration",
+        "Alerts Timeline",
+        "User Activity reports",
+        "White-label branding",
+        "Deployment simplicity"
+      ],
+      "steps": [
+        {
+          "title": "Introduction",
+          "durationMinutes": 3,
+          "optional": false,
+          "talkTrack": [
+            "Netwrix 1Secure is a multi-tenant SaaS platform that lets you manage both your on-premises and cloud environments from a single place. It is hosted on Microsoft Azure — and importantly, we manage the entire back-end infrastructure. Updates, maintenance, scaling — none of that falls on you. You simply manage the clients you have onboarded.",
+            "On the cloud side we cover Entra ID, SharePoint Online — including OneDrive and Microsoft Teams — and Exchange Online. We also have data classification built in, and a connector that monitors what Microsoft Copilot is doing in SharePoint, so whatever Copilot has touched, you can see that activity.",
+            "On the on-premises side we cover Active Directory, Windows Server, Windows File Servers, and SQL Server via a lightweight agent that communicates back to the SaaS platform. Full auditing of both environments from one place."
+          ],
+          "doSteps": [
+            {
+              "action": "Open 1Secure and log in",
+              "nav": "Navigate to the 1Secure login URL → enter credentials → dashboard loads",
+              "tip": "Have demo data pre-loaded — Russell Banking tenant works well throughout"
+            },
+            {
+              "action": "Show the main multi-tenant dashboard and let the prospect take it in",
+              "nav": "Home page → multi-tenant tile grid — don't click anything yet",
+              "tip": "Pause here. Let them take in the single view of all clients before you say anything"
+            }
+          ],
+          "keyPoints": [
+            "Multi-tenant SaaS — Netwrix manages the entire back-end",
+            "Covers Entra ID, SharePoint, Exchange, OneDrive, AD, File Servers, SQL",
+            "Lightweight on-prem agent — no heavy on-site infrastructure",
+            "Microsoft Copilot activity monitoring built in"
+          ],
+          "why": "Lead with infrastructure they don't have to manage. That separates it from on-prem tooling. Then let the multi-tenant dashboard land before you narrate it.",
+          "checkIn": "How are you currently managing visibility across multiple client environments — are you jumping between separate tools today?"
+        },
+        {
+          "title": "Dashboard and Tenant Drill-Down",
+          "durationMinutes": 2,
+          "optional": false,
+          "talkTrack": [
+            "This main dashboard gives you interactive graphs you can drill directly into. Everything is designed for an at-a-glance view across all the organisations you manage — then the ability to go deeper on anything that needs attention.",
+            "You can also onboard business users into their own organisation so they can run their own reporting. The segregation is built in — they only ever see their own data."
+          ],
+          "doSteps": [
+            {
+              "action": "Point to the tenant tile grid — each tile shows health (red/amber/green), risk level, recent alerts",
+              "nav": "Home page → scan the tile grid — point to a red or amber tile if visible",
+              "tip": "Point out the colour coding — health status is visible without clicking in"
+            },
+            {
+              "action": "Click into Russell Banking",
+              "nav": "Home page → click Russell Banking tile → customer security posture overview loads",
+              "tip": "This screen shows key risk indicators: high-risk accounts, overexposed sensitive data, unapproved critical changes"
+            }
+          ],
+          "keyPoints": [
+            "Every tile is one isolated client environment",
+            "Health status, risk level, and alerts visible at a glance",
+            "One click to see a client's full security posture",
+            "Business users are data-isolated — they only ever see their own org"
+          ],
+          "why": "For MSPs or multi-site IT teams, this single view is the headline value. Most are currently juggling browser tabs. Let that contrast sit for a moment.",
+          "checkIn": "If a high-risk change happened in one of your clients environments overnight, how quickly would you know about it today?"
+        },
+        {
+          "title": "Reports — Identity and Data",
+          "durationMinutes": 4,
+          "optional": false,
+          "talkTrack": [
+            "The Reports page gives you a powerful search interface for investigating incidents across your entire IT infrastructure. You can answer the key questions — who changed what, when, and where — across all organisations.",
+            "Under Identity, the User Accounts with Administrative Permissions report shows all admin accounts across the environment. Who are they? Are there accounts with privileges they should not have? Who are your Domain Admins — and are they currently enabled? If you spot a user with a privilege they should not have, that is an immediate action item.",
+            "Under Data Reports, the High Risk Permissions on Documents report shows documents on file servers — but if you want to look at SharePoint specifically, jump into the filter and set Source Type to SharePoint Online. The first column tells you what the document is. The Object Path shows exactly where it lives. Those top three documents have been classified as containing credit card data, with authenticated users having access."
+          ],
+          "doSteps": [
+            {
+              "action": "Open Reports then Activity tab",
+              "nav": "Top navigation → Reports → Activity tab",
+              "tip": "This searches across all tenants and all data sources simultaneously"
+            },
+            {
+              "action": "Open Identity Reports, then User Accounts with Administrative Permissions",
+              "nav": "Reports → Identity → User Accounts with Administrative Permissions → run report",
+              "tip": "Ask: do you know who all your admin accounts are? Point to the account status column — enabled vs disabled"
+            },
+            {
+              "action": "Open Data Reports then High Risk Permissions on Documents",
+              "nav": "Reports → Data → High Risk Permissions on Documents → run report",
+              "tip": ""
+            },
+            {
+              "action": "Change the Source Type filter to SharePoint Online",
+              "nav": "Report filters → Source Type → set to SharePoint Online → rerun",
+              "tip": "The credit card data classification + authenticated user access is the key risk story"
+            }
+          ],
+          "keyPoints": [
+            "Activity reports: who did what, when, where — across all environments",
+            "Identity reports: surface over-privileged and unknown admin accounts",
+            "Data reports: sensitive documents with excessive permissions across file servers and SharePoint",
+            "One filter switches between on-prem and cloud sources"
+          ],
+          "why": "The Identity reports are where customers most often have an oh moment — they see admin accounts they did not know existed. Ask them to look at the results before you interpret them.",
+          "checkIn": "Do you know who all your admin accounts are right now — including any that might be enabled but no longer active?"
+        },
+        {
+          "title": "Risk Assessment and AI Remediation",
+          "durationMinutes": 5,
+          "optional": false,
+          "talkTrack": [
+            "Using the dropdown at the top, I can switch between organisations instantly — that is a key part of the MSP experience, the ease of moving between clients. For Russell Banking you can see high, medium, and low risks scored and categorised.",
+            "In the Risks Rising section I can see three risks trending upward — potentially harmful files moving into the red zone. This is looking at executables, MSI packages, and PowerShell scripts residing across the data sources.",
+            "The AI-generated remediation steps are not generic — they are specific to that organisation, based on everything gathered about their environment. They include the SharePoint tenancy details, the domain name, and step-by-step PowerShell instructions tailored to that exact environment. That is a significant time-saver at scale."
+          ],
+          "doSteps": [
+            {
+              "action": "Open Risk Assessment and use the dropdown to switch to Russell Banking",
+              "nav": "Main dashboard → Risk Assessment box → top dropdown menu → select Russell Banking",
+              "tip": "Point out the risk score numbers immediately: High, Medium, Low counts are shown before you scroll"
+            },
+            {
+              "action": "Click the Risks Rising box (4th large box) then click Harmful Files in the graph",
+              "nav": "Risk Assessment → Risks Rising box → click Harmful Files bar in the graph",
+              "tip": "Shows executables, MSI packages, PowerShell scripts trending toward critical"
+            },
+            {
+              "action": "Select High Risk Permissions on Documents then click View or Remediate",
+              "nav": "Risk Assessment → High Risk Permissions on Documents → View / Remediate button",
+              "tip": ""
+            },
+            {
+              "action": "Click Generate Remediation Steps and let the AI output appear",
+              "nav": "Risk detail page → Generate Remediation Steps button → wait for AI output",
+              "tip": "Pause while it generates. Point out: includes their specific domain, their SharePoint tenancy, tailored PowerShell"
+            },
+            {
+              "action": "Navigate to All Risks dropdown then PingCastle to show the portfolio integration",
+              "nav": "Risk Assessment → All Risks dropdown → filter: PingCastle → open first result",
+              "tip": "Show the MITRE mapping and the export option — this is the portfolio integration story"
+            }
+          ],
+          "keyPoints": [
+            "Continuous risk scoring across all client environments",
+            "MITRE ATT&CK mapped to every finding",
+            "AI remediation: specific to each org including domain and tenancy details",
+            "PingCastle AD risk data integrated directly into the platform",
+            "Risk export ready for board or client reporting"
+          ],
+          "why": "The AI remediation step is where most audiences visibly react. It is not here is a risk — it is here is the exact PowerShell command for YOUR environment. For an MSP managing 20 clients that is hours saved per week.",
+          "checkIn": "When a risk is identified in one of your client environments, what does your current remediation process look like — and how long does it typically take?"
+        },
+        {
+          "title": "Alerts Timeline",
+          "durationMinutes": 3,
+          "optional": false,
+          "talkTrack": [
+            "The Alerts Timeline gives you a view of all alerts triggered across your organisations. The chart shows the Top 5 alerts by count — account deletions, membership changes, admin logons. A quick way to understand where activity is concentrated and what needs investigating first.",
+            "Scrolling down you can also review individual Activity Records in detail — diving deeper into any specific alert and seeing exactly what happened, when, and by whom."
+          ],
+          "doSteps": [
+            {
+              "action": "Navigate to the Alerts Timeline page",
+              "nav": "Main navigation → Alerts Timeline",
+              "tip": ""
+            },
+            {
+              "action": "Use the Russell Banking dropdown to filter to one client",
+              "nav": "Organisation dropdown → select Russell Banking → timeline updates",
+              "tip": "Point out the Top 5 alerts bar chart"
+            },
+            {
+              "action": "Scroll down to show individual Activity Records",
+              "nav": "Scroll down → Activity Records section → click any record to show full detail",
+              "tip": "Detail shows: alert name, who triggered it, exactly what changed, timestamp"
+            }
+          ],
+          "keyPoints": [
+            "All alerts across all orgs in one timeline view",
+            "Filter to individual clients instantly",
+            "Top 5 alerts by volume highlighted automatically",
+            "Full activity record: who, what changed, when"
+          ],
+          "why": "When something fires at 2am, this is the first screen an admin opens. Show how fast you get from something happened to I know exactly what it was and who did it.",
+          "checkIn": ""
+        },
+        {
+          "title": "User Management, SSO and Branding",
+          "durationMinutes": 3,
+          "optional": true,
+          "talkTrack": [
+            "Under Users in the Config tab, you onboard the people within your organisation who manage the solution — Administrator, Editor, or Viewer depending on what access they need.",
+            "1Secure supports Single Sign-On — Entra ID, OpenID Connect, or its own built-in MFA. And under General Settings, you can brand the platform with your own logo. For MSPs, when clients log in, it reflects your company identity, not Netwrix."
+          ],
+          "doSteps": [
+            {
+              "action": "Navigate to Config tab then Managed Organizations then Users",
+              "nav": "Config tab at the top → Managed Organizations → Users section",
+              "tip": ""
+            },
+            {
+              "action": "Click the pen icon on any user to show role options: Admin, Editor, Viewer",
+              "nav": "Users list → click pencil icon on any user → role dropdown appears",
+              "tip": "Three roles: Admin configures everything, Editor runs reports, Viewer is read-only"
+            },
+            {
+              "action": "Navigate to Authentication to show SSO options",
+              "nav": "Config → My Organizations tab → Authentication → Edit Settings",
+              "tip": "Show the provider options: Entra ID, OpenID Connect, built-in MFA"
+            },
+            {
+              "action": "Navigate to General Settings to show the logo upload option",
+              "nav": "Config → General Settings → logo upload field visible",
+              "tip": "For MSPs: a client logging into a platform with YOUR logo is a service differentiator"
+            }
+          ],
+          "keyPoints": [
+            "Three access roles: Admin, Editor, Viewer",
+            "Business users get self-service reporting scoped to their own org only",
+            "SSO: Entra ID, OpenID Connect, or built-in MFA",
+            "White-label branding: your logo, your platform identity for MSP clients"
+          ],
+          "why": "Branding matters specifically to MSPs. A client logging in and seeing YOUR logo is a value-add to your managed service. Call that out explicitly.",
+          "checkIn": "Are your clients asking for more reporting or compliance evidence — and is that something you are currently able to deliver efficiently?"
+        },
+        {
+          "title": "Close and Next Steps",
+          "durationMinutes": 5,
+          "optional": false,
+          "talkTrack": [
+            "Netwrix 1Secure gives you a complete view of your security posture — continuous risk assessment, deep audit trails, AI-driven remediation, PingCastle integration, and easy permissions reporting — purpose-built for modern MSPs and IT teams managing multiple environments.",
+            "If you had a single platform giving you real-time visibility and risk insight across every client environment you manage today — what would that change about how your team operates?"
+          ],
+          "doSteps": [
+            {
+              "action": "Return to the main tenant dashboard",
+              "nav": "Home icon → main dashboard with tenant tiles",
+              "tip": "Leave the Risk Assessment or a data-rich screen visible as the closing image"
+            },
+            {
+              "action": "Ask the closing question and stop talking",
+              "nav": "Stop sharing screen if helpful — make it a conversation",
+              "tip": "After you ask, stop talking. Silence is good. Let them answer fully before you say anything"
+            }
+          ],
+          "keyPoints": [
+            "Recap: multi-tenant visibility, AI remediation, PingCastle integration, white-label branding",
+            "Connect every point back to the pain they raised at the start",
+            "Agree a clear next step before the call ends: POC, SE deep-dive, or follow-up"
+          ],
+          "why": "End on a question not a summary. Whatever the prospect says next tells you exactly where the deal goes.",
+          "checkIn": ""
+        }
+      ],
+      "discovery": [
+        {
+          "question": "Do they currently manage multiple client environments from one place?",
+          "hint": "Ask: 'How many separate tools or logins do you use to get visibility across all your clients today?'",
+          "options": [
+            {
+              "label": "No — separate tools per client",
+              "impactType": "ok",
+              "impactText": "Lead with the dashboard overview step — the single pane of glass will land immediately."
+            },
+            {
+              "label": "Partial — some consolidation",
+              "impactType": "ok",
+              "impactText": "Emphasise the multi-tenant drill-down and the ease of switching between clients."
+            },
+            {
+              "label": "Yes — single platform",
+              "impactType": "warn",
+              "impactText": "Probe what they use — likely a SIEM or PSA. Frame 1Secure as the security intelligence layer on top."
+            },
+            {
+              "label": "Single tenant / not an MSP",
+              "impactType": "info",
+              "impactText": "Focus on the internal multi-site or multi-domain use case, not the MSP angle."
+            }
+          ]
+        },
+        {
+          "question": "What is driving this conversation — MSP efficiency, client security, or compliance?",
+          "hint": "Ask: 'Is the main pressure coming from scaling your team, improving client outcomes, or a specific compliance requirement?'",
+          "options": [
+            {
+              "label": "MSP team efficiency",
+              "impactType": "ok",
+              "impactText": "Lead with AI remediation and the time-saving angle — hours saved per client per week."
+            },
+            {
+              "label": "Client security posture",
+              "impactType": "ok",
+              "impactText": "Lead with Risk Assessment and the PingCastle integration — show the risk scoring per client."
+            },
+            {
+              "label": "Compliance / audit requirement",
+              "impactType": "info",
+              "impactText": "Emphasise the reports, subscriptions, and the export capability for board and audit reporting."
+            },
+            {
+              "label": "Post-incident / breach",
+              "impactType": "warn",
+              "impactText": "Lead with Alerts Timeline and the investigation workflow — how fast you go from alert to answer."
+            }
+          ]
+        },
+        {
+          "question": "Do they already use any Netwrix products?",
+          "hint": "Ask: 'Are you already using anything from Netwrix — Auditor, PingCastle, or anything else?'",
+          "options": [
+            {
+              "label": "No — first exposure",
+              "impactType": "info",
+              "impactText": "Keep it simple. Dashboard, Risk Assessment, AI remediation. Don't overwhelm with portfolio integrations."
+            },
+            {
+              "label": "Yes — Netwrix Auditor",
+              "impactType": "ok",
+              "impactText": "Lead with the 1Secure + Auditor integration. Show how Auditor data surfaces in the 1Secure risk view."
+            },
+            {
+              "label": "Yes — PingCastle",
+              "impactType": "ok",
+              "impactText": "Lead with the PingCastle integration inside 1Secure — show the AD risks surfacing directly in the dashboard."
+            },
+            {
+              "label": "Yes — multiple Netwrix products",
+              "impactType": "ok",
+              "impactText": "Lead with the portfolio vision — 1Secure as the single pane across the full Netwrix stack including Netwrix AI."
+            }
+          ]
+        },
+        {
+          "question": "Do they use Microsoft 365 / Entra ID as well as on-premises AD?",
+          "hint": "Ask: 'Are you running a hybrid environment?'",
+          "options": [
+            {
+              "label": "Cloud only (M365 / Entra ID)",
+              "impactType": "info",
+              "impactText": "Focus on cloud coverage: Entra ID, SharePoint, Exchange Online, Copilot monitoring."
+            },
+            {
+              "label": "On-premises AD only",
+              "impactType": "info",
+              "impactText": "Focus on agent deployment, AD auditing, and file server coverage."
+            },
+            {
+              "label": "Hybrid — both",
+              "impactType": "ok",
+              "impactText": "Show the full hybrid story — both cloud and on-prem in one dashboard."
+            },
+            {
+              "label": "Not sure yet",
+              "impactType": "info",
+              "impactText": "Show both sides — frame it as covers wherever you end up."
+            }
+          ]
+        },
+        {
+          "question": "Have they evaluated any competitors?",
+          "hint": "Ask: 'Have you looked at anything else?'",
+          "options": [
+            {
+              "label": "No — first look",
+              "impactType": "ok",
+              "impactText": "No battle card needed. Focus on value."
+            },
+            {
+              "label": "Microsoft Sentinel / Defender",
+              "impactType": "warn",
+              "impactText": "Pre-loading Microsoft battle card. Lead with: 1Secure is the investigator, not the camera."
+            },
+            {
+              "label": "Splunk or another SIEM",
+              "impactType": "warn",
+              "impactText": "Frame 1Secure as the purpose-built security layer — faster to value, no SIEM complexity."
+            },
+            {
+              "label": "Other MSP tools",
+              "impactType": "info",
+              "impactText": "1Secure complements PSA and RMM tools — it adds the security intelligence layer they typically lack."
+            }
+          ]
+        }
+      ],
+      "objections": [
+        {
+          "question": "We already use Microsoft Sentinel or Defender",
+          "answer": "Microsoft gives you the camera — 1Secure is the investigator. It adds MITRE ATT&CK mapping, cross-tenant visibility, and AI-generated remediation tailored to each org. They complement each other."
+        },
+        {
+          "question": "What is the deployment effort?",
+          "answer": "One lightweight agent per domain for on-prem. For Microsoft 365 it is an Entra ID app registration. Most customers are seeing data within a few hours. No professional services required."
+        },
+        {
+          "question": "How is each client data kept separate?",
+          "answer": "Full tenant isolation is built in — clients can only ever see their own data. Even business users you onboard into an org have zero visibility outside it."
+        },
+        {
+          "question": "Is this just for MSPs?",
+          "answer": "MSPs are the primary audience but any organisation managing multiple AD domains or a cloud and on-prem mix gets the same value. The multi-tenant view works equally well for large enterprises with multiple sites."
+        }
+      ],
+      "competitors": [
+        {
+          "key": "microsoft",
+          "label": "Microsoft",
+          "points": [
+            {
+              "headline": "1Secure is the investigator — Microsoft is the camera.",
+              "detail": "Microsoft native tools log events. 1Secure adds MITRE ATT&CK mapping, AI-generated remediation specific to each organisation, and cross-tenant visibility that Microsoft simply does not provide."
+            },
+            {
+              "headline": "Multi-tenant is built in — not bolted on.",
+              "detail": "Microsoft tools require separate tenancies and logins per client. 1Secure was architected from day one for MSPs managing multiple environments from one place."
+            },
+            {
+              "headline": "Netwrix AI takes it further.",
+              "detail": "1Secure includes Netwrix AI — autonomous agents, embedded copilots, and conversational AI. Microsoft AI requires Copilot licensing on top of existing tool costs."
+            }
+          ]
+        },
+        {
+          "key": "sentinel",
+          "label": "Sentinel",
+          "points": [
+            {
+              "headline": "No KQL required — answers out of the box.",
+              "detail": "Sentinel delivers raw events requiring KQL skills and significant tuning. 1Secure ships pre-built reports, risk scoring, and AI remediation ready on day one."
+            },
+            {
+              "headline": "Cost is predictable.",
+              "detail": "Sentinel charges per GB ingested — AD audit logs are high volume and costs can spike sharply. 1Secure is a flat SaaS licence regardless of data volume."
+            },
+            {
+              "headline": "They work together.",
+              "detail": "1Secure and Sentinel are complementary. 1Secure provides the contextualised investigation-ready findings — Sentinel handles correlation at scale."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "auditor",
+      "name": "Netwrix Auditor — FS + AD",
+      "tagline": "File Servers and Active Directory Auditing",
+      "family": "Netwrix Auditor",
+      "moduleLabel": "File Servers & Active Directory",
+      "closingQuestion": "If you had this level of visibility across your environment today — what is the first problem it would solve for you?",
+      "resonatedOptions": [
+        "Risk Assessment dashboard",
+        "Inactive accounts report",
+        "Admin permissions report",
+        "Behaviour Anomalies",
+        "Threshold-based alerts",
+        "Response Actions (auto PowerShell)",
+        "File Server permissions",
+        "AD change audit trail"
+      ],
+      "steps": [
+        {
+          "title": "Introduction and Risk Assessment Dashboard",
+          "durationMinutes": 4,
+          "optional": false,
+          "talkTrack": [
+            "Netwrix Auditor is an auditing and compliance solution that gives your IT team a full, searchable audit trail — a complete record of who did what, where, and when across your entire infrastructure.",
+            "This main dashboard gives you a high-level view of your environment security posture at a glance — live alerts, data source health status, and activity trends so you can spot unusual behaviour quickly before it becomes a problem.",
+            "Each report is assigned Low, Medium, or High risk — green, orange, red. Netwrix ships with predefined thresholds out of the box, but you can tweak them to reflect your specific environment and risk tolerance in seconds."
+          ],
+          "doSteps": [
+            {
+              "action": "Open Netwrix Auditor and land on the home dashboard",
+              "nav": "Launch Netwrix Auditor → home screen → review the three areas: live alerts, data source health, activity trends",
+              "tip": "Frame it: this is your environment right now — live"
+            },
+            {
+              "action": "Click Risk Assessment on the dashboard to open it",
+              "nav": "Home dashboard → Risk Assessment tile or button → Risk Assessment view opens",
+              "tip": "This is the aggregated security posture view — everything pulled into one prioritised list"
+            },
+            {
+              "action": "Select any report and show the Modify Thresholds option on the right panel",
+              "nav": "Select any risk report → right-hand panel → Modify Thresholds → show the input fields",
+              "tip": "You do not need to save — just demonstrate the capability exists"
+            }
+          ],
+          "keyPoints": [
+            "Full audit trail: who did what, where, when — searchable",
+            "Dashboard: live alerts, data source health, activity trends",
+            "Risk Assessment aggregates all risks Low, Medium, High with colour coding",
+            "Thresholds adjustable per report — reflect your organisation risk tolerance"
+          ],
+          "why": "Establish the framing before touching any feature. The homepage sets expectation — this is an investigation and compliance tool, not just a report generator. Ask them about their current audit process.",
+          "checkIn": "When something goes wrong in your environment today — a breach or an accidental deletion — where do you start the investigation?"
+        },
+        {
+          "title": "Risk Assessment — Inactive Accounts and Password Policy",
+          "durationMinutes": 5,
+          "optional": false,
+          "talkTrack": [
+            "Attackers often leverage inactive user and computer accounts to get access to resources without being noticed. If nobody is monitoring the account, a takeover can go undetected for a long time. These accounts should be disabled — and crucially, the permissions those users held persist even when dormant. An attacker can re-enable the account and immediately have full access to whatever that user could reach.",
+            "Passwords that never expire increase the risk of compromise considerably. If a password is never changed, it remains valid indefinitely — even if it has been exposed through a breach or credential stuffing attack. That credential could be circulating on the dark web right now and still work against this account."
+          ],
+          "doSteps": [
+            {
+              "action": "Open the Inactive Users report from the Risk Assessment Overview",
+              "nav": "Risk Assessment → Users and Computers section → Inactive Users → open report",
+              "tip": "Before interpreting results, ask: are there inactive user accounts in your environment? Let them look first."
+            },
+            {
+              "action": "Back to Risk Assessment — open User Accounts with Passwords Set to Never Expire",
+              "nav": "Risk Assessment overview → Users and Computers → Passwords Never Expire → open report",
+              "tip": "Point to the enabled/disabled column on the right — enabled non-expiring passwords are the critical risk"
+            },
+            {
+              "action": "Navigate to Permissions section and open User Accounts with Administrative Permissions",
+              "nav": "Risk Assessment → Permissions section → User Accounts with Administrative Permissions → open",
+              "tip": "Ask: do you know who ALL your admin accounts are? Let them look at the results before you comment"
+            }
+          ],
+          "keyPoints": [
+            "Inactive accounts with lingering permissions are a common exploitable attack path",
+            "Never-expire passwords may already be compromised and still valid",
+            "Admin accounts report answers: who has privilege, are they enabled, should they have it"
+          ],
+          "why": "These three reports land the hardest. Customers almost always find something they did not know about. Keep your questions short — Did you know that account was enabled — and let the results speak.",
+          "checkIn": "Are there accounts in your environment that have admin rights they should not have?"
+        },
+        {
+          "title": "Permissions and Data Risk Reports",
+          "durationMinutes": 4,
+          "optional": false,
+          "talkTrack": [
+            "Under Permissions, these reports surface risks related to elevated privileges and improper permissions. Excessive or misaligned permissions are one of the most common root causes of a security breach. This section is often where customers find the most eye-opening results.",
+            "Under Data, the files and folders accessible by everyone report shows broad Everyone access — a classic misconfiguration that can quietly expose sensitive data across the entire organisation.",
+            "The next report surfaces folders with names like Payroll, Passwords, or Confidential that suggest they hold sensitive information. Review the list, note where the files are, determine the owners, and then engage those owners to delete, rename, or relocate the files."
+          ],
+          "doSteps": [
+            {
+              "action": "Open Permissions section — User Accounts with Administrative Permissions",
+              "nav": "Risk Assessment → Permissions section → open the report",
+              "tip": "Already viewed this — quickly summarise and move to SharePoint"
+            },
+            {
+              "action": "Show the SharePoint Site Collections option in the Permissions section",
+              "nav": "Risk Assessment → Permissions → scroll to SharePoint coverage — show external access findings",
+              "tip": "Explain: this surfaces SharePoint permissions granted outside IT knowledge — by project teams or business users"
+            },
+            {
+              "action": "Navigate to Data section — open Files and Folders Accessible by Everyone",
+              "nav": "Risk Assessment → Data section → Files/Folders Accessible by Everyone → open report",
+              "tip": ""
+            },
+            {
+              "action": "Then open the file and folder names containing sensitive data report",
+              "nav": "Risk Assessment → Data → Sensitive folder names report (Payroll, Passwords, Confidential)",
+              "tip": "These folder names tell you where to look even before content scanning"
+            }
+          ],
+          "keyPoints": [
+            "Permissions: over-privileged accounts and complex admin group structures",
+            "SharePoint: external access and direct permissions visible alongside on-prem",
+            "Data: Everyone access is a classic misconfiguration that exposes everything",
+            "Sensitive folder names: immediate risk inventory from naming alone",
+            "All reports are subscribable — receive them automatically on a schedule"
+          ],
+          "why": "The combination of over-broad permissions plus sensitive folder names in one session makes the data risk tangible. It is not abstract — it is your payroll folder is accessible by everyone in the organisation.",
+          "checkIn": "When you think about your last audit or incident response — what would having this visibility have made easier?"
+        },
+        {
+          "title": "AD Reports — Change Audit Trail and Logon Activity",
+          "durationMinutes": 5,
+          "optional": false,
+          "talkTrack": [
+            "This section gives you a full change audit trail across Active Directory — group changes, user changes, FSMO role modifications. If something goes wrong, this is where you start the investigation. You can trace exactly what changed, when, and who made it.",
+            "Accounts with Most Logon Activity gives you a ranked list of all domain authentications. A quick way to spot a potential dictionary attack — especially if you see unfamiliar accounts with a string of failed attempts.",
+            "The User Account Status Changes report lets you review accounts that have been re-enabled. If an account comes back active that should not be, you want to know immediately."
+          ],
+          "doSteps": [
+            {
+              "action": "Navigate to Reports then Active Directory then Active Directory Changes then Overview",
+              "nav": "Reports section → Active Directory → Active Directory Changes → Overview report",
+              "tip": "Show: activity by date chart, top 5 most active users, servers with most changes — fully interactive"
+            },
+            {
+              "action": "Click the user with the most changes to drill into their activity detail",
+              "nav": "AD Overview → Top 5 most active users widget → click the top user name",
+              "tip": "Point to the timestamp on each action — this is the legal-grade audit trail"
+            },
+            {
+              "action": "Open Accounts with Most Logon Activity",
+              "nav": "Reports → AD → Logon Activity → Accounts with Most Logon Activity → open",
+              "tip": "Drill into any user to show each logon attempt: succeeded/failed, source workstation, logon type"
+            },
+            {
+              "action": "Open Account Status Changes — show re-enabled accounts",
+              "nav": "Reports → AD → User Account Status Changes → open report",
+              "tip": "This is where re-enabled dormant admin accounts appear — the scenario from the Risk Assessment becomes real here"
+            }
+          ],
+          "keyPoints": [
+            "Full AD change audit: every group, user, policy change — who, what, when",
+            "Interactive Overview: spot activity spikes and top users instantly",
+            "Logon Activity: dictionary attacks and brute force attempts become visible",
+            "Account Status Changes: re-enabled dormant accounts flagged immediately"
+          ],
+          "why": "The account re-enablement report is where security incidents often start making sense in hindsight. Frame it as: this is what an incident investigation looks like with Netwrix versus without it.",
+          "checkIn": "Would this type of alerting give your team more confidence about what is happening in AD day to day?"
+        },
+        {
+          "title": "File Server Reports — Permissions and Activity",
+          "durationMinutes": 4,
+          "optional": false,
+          "talkTrack": [
+            "Netwrix Auditor gives you the ability to review permissions to data alongside who is actively accessing it. This bridges the gap between what is permitted on paper and what is actually happening day to day.",
+            "The Excessive Access Permissions report is very useful for understanding who has access to data but is not actively using those rights. If a user has never accessed a folder they are granted rights to, those rights can almost certainly be removed safely. This report gives you the evidence to make that call."
+          ],
+          "doSteps": [
+            {
+              "action": "Open Folder Permissions report and set UNC path to accounting share",
+              "nav": "Reports → File Server → State-in-Time → Folder Permissions → filters → UNC path: \\FSN01accounting → Show Subfolders: Yes → run",
+              "tip": "Shows every permission on every subfolder in one report"
+            },
+            {
+              "action": "Open Excessive Access Permissions report",
+              "nav": "Reports → File Server → State-in-Time → Excessive Access Permissions → run",
+              "tip": "Set times accessed: 0 to 1000, period: 100 days → run → click any count to see actual file activity"
+            },
+            {
+              "action": "Open File Server Activity then All File Activity",
+              "nav": "Reports → File Server → File Server Activity → All File Activity",
+              "tip": "This is the forensic change record: what was added, modified, or deleted, by whom, when"
+            }
+          ],
+          "keyPoints": [
+            "Folder Permissions: who has access to what via group or direct assignment",
+            "Excessive Access: who has rights they have never used — least privilege evidence",
+            "File activity log: every addition, modification, deletion — with user and timestamp"
+          ],
+          "why": "Excessive Access is often where compliance teams get their access review evidence. Showing 47 users have access to Finance who have not touched it in 100 days is exactly what a quarterly access review needs.",
+          "checkIn": ""
+        },
+        {
+          "title": "Alerts, Threshold Alerts and Response Actions",
+          "durationMinutes": 5,
+          "optional": false,
+          "talkTrack": [
+            "Netwrix Auditor ships with a predefined alert library — you do not need to build your alerting framework from scratch. You have a solid starting library ready on day one.",
+            "You can define threshold-based alerts. A great example is mass data removal — if a user deletes 10 files within 10 minutes, the alert triggers. That is the kind of early warning that could stop a ransomware attack or malicious insider before they cause serious damage.",
+            "The Response Action feature lets you execute a PowerShell script automatically when an alert fires. For example — if a mass deletion event occurs, you could automatically disable the user who triggered it before they do any further damage. Proactive, not reactive."
+          ],
+          "doSteps": [
+            {
+              "action": "Open Alerts from the configuration box on the home page",
+              "nav": "Home page → Configuration box → Alerts",
+              "tip": ""
+            },
+            {
+              "action": "Filter by Active Directory tag and open Member Added to Privileged Group",
+              "nav": "All Alerts → filter by Tag: Active Directory → click Member Added to Privileged Group",
+              "tip": "Show: enable toggle, recipient config email or SMS, and the Risk Score field"
+            },
+            {
+              "action": "Go back and filter by File Server tag — open Mass Data Removal alert",
+              "nav": "All Alerts → filter by Tag: File Server → click Mass Data Removal",
+              "tip": "Show the threshold: 10 files deleted within 10 minutes. Frame it: this is the ransomware early warning system"
+            },
+            {
+              "action": "Click Response Action to show the PowerShell auto-response capability",
+              "nav": "Mass Data Removal alert → Response Action tab → PowerShell script field",
+              "tip": "Frame: instead of getting an email and then having to react, Netwrix disables the user automatically while the event is still happening"
+            },
+            {
+              "action": "Open Behaviour Anomalies from home then click one user to show risk score accumulation",
+              "nav": "Home → Behaviour Anomalies → Risk by Top 5 Users → click one user → daily risk score view",
+              "tip": "Then: Show user activity in new window — full cross-source activity history for that user"
+            }
+          ],
+          "keyPoints": [
+            "Pre-built alert library — no blank-page setup needed",
+            "Threshold alerts: mass deletion, unusual logon times, privilege escalation",
+            "Response Actions: auto-execute PowerShell on alert — disable user, kill process, etc",
+            "Behaviour Anomalies: cumulative risk scoring per user — surfaces patterns not just individual events"
+          ],
+          "why": "Response Actions are the moment most audiences understand this is active security not just passive logging. Automatically disabling a user during a mass deletion event is the difference between a security incident and a full-scale breach.",
+          "checkIn": "If a mass deletion event started on one of your file servers right now — what is your current response time?"
+        },
+        {
+          "title": "Close and Next Steps",
+          "durationMinutes": 3,
+          "optional": false,
+          "talkTrack": [
+            "What you have seen today is a complete searchable audit trail across Active Directory and file servers — with risk assessment, compliance reporting, behaviour anomalies, and the ability to automatically respond to threats before they escalate.",
+            "If you had this level of visibility across your environment today — what is the first problem it would solve for you?"
+          ],
+          "doSteps": [
+            {
+              "action": "Return to the home dashboard",
+              "nav": "Home page → leave the Alerts dashboard or Risk Assessment visible as closing screen",
+              "tip": ""
+            },
+            {
+              "action": "Ask the closing question and stop talking",
+              "nav": "Stop sharing screen if helpful — make it a conversation",
+              "tip": "Let them answer fully. What they say next tells you everything about next steps."
+            }
+          ],
+          "keyPoints": [
+            "Recap with outcomes: visibility, faster investigations, easier compliance, less manual effort",
+            "Tie back to the specific pain points they raised at the start of the call",
+            "Clear next step: POC, deeper dive, or follow-up call"
+          ],
+          "why": "Do not summarise with features — summarise with outcomes. What would their Monday morning look like if they had this?",
+          "checkIn": ""
+        }
+      ],
+      "discovery": [
+        {
+          "question": "Do they currently have a central audit trail for AD changes?",
+          "hint": "Ask: 'If a privileged group membership changed overnight, how would you know about it by morning?'",
+          "options": [
+            {
+              "label": "No — nothing in place",
+              "impactType": "ok",
+              "impactText": "Lead hard with the AD change audit trail and inactive accounts report."
+            },
+            {
+              "label": "Windows Event Logs only",
+              "impactType": "ok",
+              "impactText": "Frame Auditor as the layer that makes Event Logs actionable — structured reports vs raw data."
+            },
+            {
+              "label": "Partial — some logging",
+              "impactType": "info",
+              "impactText": "Ask what gaps they have. Focus on behaviour anomalies and threshold alerts."
+            },
+            {
+              "label": "Yes — already auditing",
+              "impactType": "warn",
+              "impactText": "Probe what tool. If SIEM: position as the investigation layer."
+            }
+          ]
+        },
+        {
+          "question": "What is the primary driver — compliance, security investigation, or both?",
+          "hint": "Ask: 'Is the main pressure an upcoming audit, a specific incident, or building proactive security visibility?'",
+          "options": [
+            {
+              "label": "Upcoming compliance audit",
+              "impactType": "ok",
+              "impactText": "Lead with the compliance report packs — HIPAA, GDPR, SOX, PCI. Emphasise the 75% audit prep reduction."
+            },
+            {
+              "label": "Post-incident / breach",
+              "impactType": "warn",
+              "impactText": "Lead with investigation speed. Show the AD Overview drill-down and the logon activity reports."
+            },
+            {
+              "label": "Proactive security programme",
+              "impactType": "ok",
+              "impactText": "Start with Risk Assessment dashboard."
+            },
+            {
+              "label": "Replacing an existing tool",
+              "impactType": "info",
+              "impactText": "Ask what they're replacing and why."
+            }
+          ]
+        },
+        {
+          "question": "Do they have a SIEM in place?",
+          "hint": "Ask: 'Are you currently running a SIEM?'",
+          "options": [
+            {
+              "label": "No SIEM",
+              "impactType": "ok",
+              "impactText": "Auditor fills the gap. Position as right-sized for IT teams without a SOC or SIEM budget."
+            },
+            {
+              "label": "Microsoft Sentinel",
+              "impactType": "warn",
+              "impactText": "Camera vs investigator framing. Mention the free SIEM add-ons for CEF export."
+            },
+            {
+              "label": "Splunk",
+              "impactType": "info",
+              "impactText": "Complementary — Auditor feeds enriched AD data into Splunk."
+            },
+            {
+              "label": "Other SIEM",
+              "impactType": "info",
+              "impactText": "Emphasise the free CEF SIEM add-ons."
+            }
+          ]
+        },
+        {
+          "question": "Cloud only, on-premises, or hybrid?",
+          "hint": "Ask: 'Are you primarily on-premises, fully in Microsoft 365, or a mix?'",
+          "options": [
+            {
+              "label": "Fully on-premises",
+              "impactType": "info",
+              "impactText": "Keep focus on AD and File Server steps."
+            },
+            {
+              "label": "Hybrid (on-prem + M365)",
+              "impactType": "ok",
+              "impactText": "Show both AD and Entra ID steps. The hybrid licence covering both from one tool is the headline value."
+            },
+            {
+              "label": "Mostly cloud / M365",
+              "impactType": "info",
+              "impactText": "Suggest the Entra ID demo might be a better fit."
+            },
+            {
+              "label": "Multi-site / complex",
+              "impactType": "ok",
+              "impactText": "Emphasise scalability — hundreds of DCs, agentless, low DC impact."
+            }
+          ]
+        },
+        {
+          "question": "Have they evaluated any competitors?",
+          "hint": "Ask: 'Have you looked at Varonis, ManageEngine, or native Microsoft tools?'",
+          "options": [
+            {
+              "label": "No — first look",
+              "impactType": "ok",
+              "impactText": "No battle card needed."
+            },
+            {
+              "label": "Varonis",
+              "impactType": "warn",
+              "impactText": "Pre-loading Varonis battle card. Lead with: deployment weeks not months."
+            },
+            {
+              "label": "ManageEngine",
+              "impactType": "warn",
+              "impactText": "Pre-loading ManageEngine battle card. Purpose-built for security not IT ops."
+            },
+            {
+              "label": "Microsoft native tools",
+              "impactType": "warn",
+              "impactText": "Pre-loading Microsoft battle card. Event logs alone are the camera."
+            }
+          ]
+        }
+      ],
+      "objections": [
+        {
+          "question": "We have a SIEM — does not that cover this?",
+          "answer": "SIEMs collect events — Auditor adds context. It gives you structured searchable audit trails with risk scoring and compliance reports built in, without the noise-to-signal problem SIEMs often create. Most customers run both and treat Auditor as the investigation layer."
+        },
+        {
+          "question": "Can it generate compliance reports automatically?",
+          "answer": "Yes — SOX, HIPAA, GDPR, and PCI DSS compliance reports are included out of the box. You can subscribe to any of them and have them delivered on a schedule, or run them on demand for an audit."
+        },
+        {
+          "question": "Will this slow down our domain controllers?",
+          "answer": "Netwrix uses a lightweight asynchronous collection agent designed not to impact DC performance. Many customers run it across hundreds of DCs without issue."
+        }
+      ],
+      "competitors": [
+        {
+          "key": "varonis",
+          "label": "Varonis",
+          "points": [
+            {
+              "headline": "Deployment in weeks, not months.",
+              "detail": "Varonis typically requires professional services engagement. Netwrix Auditor is agent-based and most customers are seeing data within hours — no PS required."
+            },
+            {
+              "headline": "Data source licensing, not per-user.",
+              "detail": "Varonis prices per monitored user — costs scale uncomfortably. Netwrix Auditor licenses by data source, which is predictable as the organisation grows."
+            },
+            {
+              "headline": "Full AD coverage, not just data.",
+              "detail": "Varonis is strongest on file and email data. Netwrix Auditor covers Active Directory, Entra ID, file servers, Exchange, Windows Server, and SQL in one platform."
+            }
+          ]
+        },
+        {
+          "key": "microsoft",
+          "label": "Microsoft",
+          "points": [
+            {
+              "headline": "Raw events vs actionable intelligence.",
+              "detail": "Windows Event Logs give you raw data. Netwrix turns them into structured, searchable audit trails with risk scoring, behaviour anomaly detection, and compliance reports."
+            },
+            {
+              "headline": "Compliance reports built in.",
+              "detail": "Getting compliance-ready reports from native Microsoft tools requires significant investment. Netwrix Auditor ships HIPAA, GDPR, SOX, and PCI DSS reports out of the box."
+            },
+            {
+              "headline": "Response Actions go beyond logging.",
+              "detail": "Microsoft tools alert — Netwrix Auditor can automatically respond via PowerShell. Disable a user during a mass deletion event while it is still happening."
+            }
+          ]
+        },
+        {
+          "key": "manageengine",
+          "label": "ManageEngine",
+          "points": [
+            {
+              "headline": "Built for security, not IT ops.",
+              "detail": "ManageEngine is an IT management suite with audit features. Netwrix Auditor is purpose-built for security auditing and compliance — the depth of AD coverage reflects that."
+            },
+            {
+              "headline": "Behaviour anomalies out of the box.",
+              "detail": "ManageEngine requires significant configuration for behavioural analytics. Netwrix ships with cumulative risk scoring and behaviour anomaly detection ready to use."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "entraid",
+      "name": "Netwrix Auditor — Entra ID",
+      "tagline": "Cloud Identity and Hybrid Visibility",
+      "family": "Netwrix Auditor",
+      "moduleLabel": "Entra ID",
+      "closingQuestion": "If you had this level of visibility across your environment today — what is the first problem it would solve for you?",
+      "resonatedOptions": [
+        "Entra ID Roles and Members report",
+        "Guest account detection",
+        "Account Attributes including MFA status",
+        "Group Membership Changes",
+        "Interactive Search",
+        "Custom reports",
+        "Hybrid licence covering cloud and on-prem"
+      ],
+      "steps": [
+        {
+          "title": "Introduction and Admin Role Visibility",
+          "durationMinutes": 3,
+          "optional": false,
+          "talkTrack": [
+            "The Entra ID reports operate on a hybrid licence — so you get visibility across both your on-premises environment and the cloud within a single solution. No need to switch between tools or stitch together reports from different places.",
+            "We are going to start with the Entra ID Roles and Members report. This gives you a clear picture of who holds what administrative role — your Team Admins, Exchange Admins, SharePoint Admins, and so on.",
+            "The key questions to ask here: can you see the current membership of each role? What is the user type for each member? And critically — do you have any guest accounts that have been granted access to a role they should not have?"
+          ],
+          "doSteps": [
+            {
+              "action": "Open Reports then Entra ID then State-in-Time",
+              "nav": "Reports section → Entra ID → State-in-Time category",
+              "tip": "Emphasise the hybrid angle: same interface, same licence, covers both on-prem and cloud"
+            },
+            {
+              "action": "Open Entra ID Roles and Members report",
+              "nav": "State-in-Time → Entra ID Roles and Members → run report",
+              "tip": "Ask them to look at the results before you interpret them"
+            },
+            {
+              "action": "Open Filters then deselect Member and keep Guest ticked then View Report",
+              "nav": "Filters panel → User Type box → uncheck Member → keep Guest checked → View Report",
+              "tip": "If no results: good outcome — show the filter exists and can be run on a schedule"
+            }
+          ],
+          "keyPoints": [
+            "Hybrid licence: one solution covering both on-prem AD and Entra ID cloud",
+            "Roles and Members report: every admin role and exactly who holds it",
+            "Guest accounts in admin roles are a critical risk — this report surfaces them instantly"
+          ],
+          "why": "Guest admin access is one of the most common and most overlooked risks in Entra ID environments. Lead with it because prospects often do not know it exists until you show them.",
+          "checkIn": "Do you currently have a way to see which guest accounts exist in your Entra ID tenant?"
+        },
+        {
+          "title": "Account Attributes — Licences and MFA",
+          "durationMinutes": 4,
+          "optional": false,
+          "talkTrack": [
+            "Before looking at the results, I am going to jump into the filters first. In the Account details to show box, I will expand that and select all. This ensures we pull through the full picture for each account.",
+            "In the Other column, you can see whether users are licensed and what specific licences they have. The Security column tells you whether MFA is required. And in the Account column, you can see their role membership along with whether the account is enabled or disabled.",
+            "You can also narrow this down to show all guest accounts — even disabled guest accounts are worth reviewing, because disabled accounts can be re-enabled."
+          ],
+          "doSteps": [
+            {
+              "action": "Open Entra ID Accounts and Attributes report",
+              "nav": "Reports → Entra ID → State-in-Time → Entra ID Accounts and Attributes",
+              "tip": ""
+            },
+            {
+              "action": "Open Filters then expand Account Details to Show then select all then View Report",
+              "nav": "Filters → Account details to show → expand → tick all → View Report",
+              "tip": ""
+            },
+            {
+              "action": "Point to the Other column and hover over Licenses to show licence details",
+              "nav": "Results table → Other column → hover over Licenses field for any user",
+              "tip": ""
+            },
+            {
+              "action": "Point to the Security column to show MFA status",
+              "nav": "Results → Security column → shows MFA required or not required per user",
+              "tip": ""
+            },
+            {
+              "action": "Set Attribute 3 to User Type, value to guest, then View Report",
+              "nav": "Filters → Attribute 3 → User Type → value: guest → View Report",
+              "tip": ""
+            },
+            {
+              "action": "Set Attribute 1 to none to show all guest accounts including disabled ones",
+              "nav": "Filters → Attribute 1 → set to none → View Report",
+              "tip": "Explains why disabled guests still matter"
+            }
+          ],
+          "keyPoints": [
+            "Single report shows licences, MFA status, role membership, account status — all together",
+            "Spot unlicensed accounts or licence waste across the tenant",
+            "Guest accounts including disabled ones surface in one filtered view"
+          ],
+          "why": "The licence column often surprises IT managers — they have never seen licence assignment and account status side by side. Quick win for anyone doing licence audits.",
+          "checkIn": "Is licence assignment something your team reviews regularly, or is it more set-and-forget?"
+        },
+        {
+          "title": "Entra ID Change Activity",
+          "durationMinutes": 5,
+          "optional": false,
+          "talkTrack": [
+            "Under Entra ID Changes we move from state-in-time into activity — this is your audit trail of everything that has changed. The Overview dashboard gives you a high-level view: who is making the most changes, which users have the most failed logons. A quick way to spot anything that warrants a closer look.",
+            "Drilling in gives us a much more detailed result. Here you can see what object type was involved, the specific action that took place, where the change was made, and exactly when it occurred.",
+            "Another report worth reviewing is Group Membership Changes in Entra ID. You can also filter by origin — for example, if you only want to see what has been done directly in Azure rather than changes replicated from on-premises Active Directory."
+          ],
+          "doSteps": [
+            {
+              "action": "Navigate to Entra ID Changes then Overview dashboard",
+              "nav": "Reports → Entra ID → Changes → Overview dashboard",
+              "tip": "Point out: most active users and most failed logons are the two columns to scan first"
+            },
+            {
+              "action": "Click the user with the most changes to drill into their activity detail",
+              "nav": "Overview → Top 5 most active users widget → click the top user name",
+              "tip": "Every Entra ID action that user has taken is recorded and searchable"
+            },
+            {
+              "action": "Review the detail: object type, action, where it happened, exact timestamp",
+              "nav": "Drill-down results → columns: Object Type, Action, Where, When",
+              "tip": ""
+            },
+            {
+              "action": "Open Group Membership Changes in Entra ID",
+              "nav": "Reports → Entra ID → Changes → Group Membership Changes → navigate to historical date if no current activity",
+              "tip": "Show the Origin filter — use it to separate Azure-initiated changes from on-prem AD replications"
+            }
+          ],
+          "keyPoints": [
+            "Changes Overview: most active users, most failed logons — anomaly detection at a glance",
+            "Per-change detail: object type, action, where, exact timestamp",
+            "Group Membership Changes: filterable by origin — Azure native vs replicated from on-prem"
+          ],
+          "why": "The Origin filter is often a reveal moment — many organisations do not realise how many of their Entra ID group changes are actually originating from on-prem AD. This helps them understand where to focus hardening effort.",
+          "checkIn": "If a group membership changed in Entra ID overnight, how would you know about it — and how would you trace who made the change?"
+        },
+        {
+          "title": "Interactive Search and Custom Reports",
+          "durationMinutes": 5,
+          "optional": false,
+          "talkTrack": [
+            "From the home page we can use the interactive search to build ad-hoc queries across Entra ID data. I will filter to the Entra ID data source and run the search.",
+            "If I want to narrow to a specific object type — say users — I select a relevant result, then at the bottom right click Include in search and choose Object type. That gets added to the filter immediately.",
+            "And if I want to save this as a reusable report, I click Tools and select Save as report. It appears in the Custom category under Reports — ready to run whenever I need it, or delivered on a schedule automatically."
+          ],
+          "doSteps": [
+            {
+              "action": "Open Interactive Search from the home page",
+              "nav": "Home page → Search Activity Records or Interactive Search link",
+              "tip": ""
+            },
+            {
+              "action": "Set filter: Data Source equals Entra ID then Search",
+              "nav": "Filter panel → Data Source → select Entra ID → Search button",
+              "tip": "After results load, exclude known service accounts to clean up the view"
+            },
+            {
+              "action": "Build a filter from results: select a user result then Include in search then Object type then Search",
+              "nav": "Results → click a user result → bottom right → Include in search → Object type → Search",
+              "tip": "Scope is now narrowed to that object type only"
+            },
+            {
+              "action": "Click Tools then Save as report then show the naming dialogue then Cancel",
+              "nav": "Top right → Tools button → Save as report → name field appears → Cancel (do not save in demo)",
+              "tip": ""
+            },
+            {
+              "action": "Navigate to Reports then expand Custom category to show any saved reports",
+              "nav": "Reports → expand Custom category → saved reports listed at bottom",
+              "tip": ""
+            }
+          ],
+          "keyPoints": [
+            "Interactive Search: ad-hoc queries across all Entra ID data without needing pre-built reports",
+            "Filter by any combination: data source, object type, action, time range, specific user",
+            "Any search can be saved as a custom report or turned into an automatic alert"
+          ],
+          "why": "Custom reports built from the Interactive Search are how power users make Netwrix their own. Frame it as: whatever you want to monitor regularly, you can turn into a report in about 30 seconds.",
+          "checkIn": "Would being able to build and save custom reports like this save your team time during audits or compliance reviews?"
+        },
+        {
+          "title": "Close and Next Steps",
+          "durationMinutes": 5,
+          "optional": false,
+          "talkTrack": [
+            "What you have seen today is hybrid visibility across both on-prem and cloud in one place — Entra ID role reporting, guest account detection, group membership change tracking, and the ability to build custom reports on anything you care about.",
+            "If you had this level of visibility across your environment today — what is the first problem it would solve for you?"
+          ],
+          "doSteps": [
+            {
+              "action": "Return to Reports home",
+              "nav": "Reports section → home screen showing all report categories",
+              "tip": ""
+            },
+            {
+              "action": "Ask the closing question and stop talking",
+              "nav": "Stop sharing screen — make it a conversation",
+              "tip": "Let them answer. Do not jump in."
+            }
+          ],
+          "keyPoints": [
+            "Recap: hybrid visibility, faster investigations, cleaner cloud access control",
+            "Connect back to guest accounts or MFA findings they reacted to",
+            "Agree the next step: POC, deeper FS+AD session, or follow-up call"
+          ],
+          "why": "If they also have on-prem AD, connect the hybrid story. The same licence covers everything — they do not have to choose between cloud and on-prem visibility.",
+          "checkIn": ""
+        }
+      ],
+      "discovery": [
+        {
+          "question": "Are they aware of what guest accounts exist in their Entra ID tenant?",
+          "hint": "Ask: 'Do you know how many guest accounts are in your Entra ID tenant right now?'",
+          "options": [
+            {
+              "label": "No visibility",
+              "impactType": "ok",
+              "impactText": "Lead with the Entra ID Roles and Members report filtered to guests."
+            },
+            {
+              "label": "Manual process",
+              "impactType": "ok",
+              "impactText": "Show how the guest account report runs in seconds vs their manual process."
+            },
+            {
+              "label": "Partial visibility",
+              "impactType": "info",
+              "impactText": "Focus on the MFA status column alongside the guest filter."
+            },
+            {
+              "label": "Yes — fully tracked",
+              "impactType": "warn",
+              "impactText": "Probe how they track it."
+            }
+          ]
+        },
+        {
+          "question": "Is MFA enforced for all accounts in Entra ID?",
+          "hint": "Ask: 'Are you confident MFA is required for every user?'",
+          "options": [
+            {
+              "label": "Not sure",
+              "impactType": "ok",
+              "impactText": "The Accounts and Attributes report with MFA status column will be an eye-opener."
+            },
+            {
+              "label": "No — not enforced everywhere",
+              "impactType": "warn",
+              "impactText": "MFA status column is your strongest moment."
+            },
+            {
+              "label": "Partially enforced",
+              "impactType": "info",
+              "impactText": "Show how to filter to only show accounts where MFA is not required."
+            },
+            {
+              "label": "Yes — enforced for all",
+              "impactType": "info",
+              "impactText": "Pivot to licence management and guest account review."
+            }
+          ]
+        },
+        {
+          "question": "Do they need to track group membership changes in Entra ID?",
+          "hint": "Ask: 'If a user was added to a security group overnight, would you know about it?'",
+          "options": [
+            {
+              "label": "No capability today",
+              "impactType": "ok",
+              "impactText": "The Group Membership Changes report with the Origin filter is a clear win."
+            },
+            {
+              "label": "Relies on Microsoft portal",
+              "impactType": "ok",
+              "impactText": "Portal shows current state. Auditor shows the change history."
+            },
+            {
+              "label": "Partial alerting",
+              "impactType": "info",
+              "impactText": "Custom reports saved from Interactive Search will likely fill their gaps."
+            },
+            {
+              "label": "Yes — already tracking",
+              "impactType": "warn",
+              "impactText": "Probe the source."
+            }
+          ]
+        },
+        {
+          "question": "Is this a cloud-only or hybrid environment?",
+          "hint": "Ask: 'Are you fully in Entra ID / Microsoft 365, or do you still have on-premises AD?'",
+          "options": [
+            {
+              "label": "Cloud only",
+              "impactType": "ok",
+              "impactText": "Full Entra ID demo. All four steps are relevant."
+            },
+            {
+              "label": "Hybrid — both",
+              "impactType": "ok",
+              "impactText": "Lead with the hybrid licence story — same tool, same interface, covers both."
+            },
+            {
+              "label": "Migrating to cloud",
+              "impactType": "ok",
+              "impactText": "Perfect timing. Auditor covers the on-prem estate now and Entra ID as they migrate."
+            },
+            {
+              "label": "Not sure",
+              "impactType": "info",
+              "impactText": "Show both sides."
+            }
+          ]
+        },
+        {
+          "question": "Have they evaluated any competitors?",
+          "hint": "Ask: 'Have you looked at anything else for cloud identity visibility?'",
+          "options": [
+            {
+              "label": "No — first look",
+              "impactType": "ok",
+              "impactText": "No battle card needed."
+            },
+            {
+              "label": "Microsoft native (Entra portal)",
+              "impactType": "warn",
+              "impactText": "Portal is current state — Auditor adds the change history and audit trail."
+            },
+            {
+              "label": "Varonis",
+              "impactType": "warn",
+              "impactText": "Per-user pricing vs data source licensing is a key differentiator."
+            },
+            {
+              "label": "Other",
+              "impactType": "info",
+              "impactText": "Use Rescue Me if you need a differentiator."
+            }
+          ]
+        }
+      ],
+      "objections": [
+        {
+          "question": "Microsoft Entra ID already has audit logs",
+          "answer": "Entra ID audit logs are raw events — Netwrix gives you structured searchable reports with context. The Guest Roles report, licence assignment view, and custom report builder are not things you can easily get from the Azure portal alone."
+        },
+        {
+          "question": "Is this a separate licence from the on-prem Auditor?",
+          "answer": "No — it is a hybrid licence. You get visibility across both on-prem and cloud within the same solution, same interface, same billing. No need to manage two separate tools."
+        }
+      ],
+      "competitors": [
+        {
+          "key": "microsoft",
+          "label": "Microsoft",
+          "points": [
+            {
+              "headline": "Current state vs change history.",
+              "detail": "The Entra ID portal shows you what exists right now. Netwrix Auditor shows you what changed, who changed it, when, and from where — that is the audit trail the portal does not give you."
+            },
+            {
+              "headline": "30-90 day retention vs years.",
+              "detail": "Microsoft retains Entra ID audit logs for 30-90 days. Netwrix Long-Term Archive can store events for up to 10 years — critical for compliance obligations."
+            },
+            {
+              "headline": "Hybrid in one place.",
+              "detail": "Microsoft tools require separate interfaces for on-prem AD and Entra ID. Netwrix Auditor covers both under a hybrid licence — one interface, one report."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "privilege",
+      "name": "Netwrix Privilege Secure",
+      "tagline": "Privileged Access Management — Just-In-Time",
+      "family": "Netwrix Privilege Secure — PAM",
+      "moduleLabel": null,
+      "closingQuestion": "If you had this level of visibility and control over every privileged session in your environment today — what is the first risk it would take off your plate?",
+      "resonatedOptions": [
+        "Just-in-time access model",
+        "Ephemeral account creation",
+        "Session recording and keystroke logging",
+        "Live session monitoring and termination",
+        "Application elevation from endpoint",
+        "Existing tool integration via PAM proxy",
+        "Linux and Sudoers support"
+      ],
+      "steps": [
+        {
+          "title": "Introduction — Zero Standing Privileges",
+          "durationMinutes": 3,
+          "optional": false,
+          "talkTrack": [
+            "With Netwrix Privilege Secure, everything starts with policies specific to the user. The core principle is just-in-time access — what we give you at the start of a session, we always remove at the end. There is no standing access — ever.",
+            "With Entra ID as an example: we enable this user admin account, grant it specific rights for the duration of the session, record everything they do, and then at the end bring that account back down. Post session, we remove it from that directory role and disable the account."
+          ],
+          "doSteps": [
+            {
+              "action": "Open Netwrix Privilege Secure and navigate to the Activities section",
+              "nav": "Login → Activities tab in the left navigation",
+              "tip": "Point to the Entra ID activity first — it is the clearest visual for the JIT model"
+            },
+            {
+              "action": "Click any activity to show the pre-session grants and post-session removes side by side",
+              "nav": "Activities list → click any activity → pre-session panel on left, post-session panel on right",
+              "tip": "Hover over Post Session Remove — this is the moment that explains the whole product"
+            },
+            {
+              "action": "Select Add to Entra ID Directory Role and assign Global Administrator as the example",
+              "nav": "Entra ID activity → pre-session → Add → Entra ID Directory Role → Global Administrator → see the pair created",
+              "tip": "Then show Domain Admin Access as the on-prem equivalent — same principle, different privilege type"
+            }
+          ],
+          "keyPoints": [
+            "Zero standing privileges — access granted for this session only",
+            "Pre-session grants specific rights — Post-session removes them automatically",
+            "Covers Entra ID directory roles, AD domain groups, local groups, Linux sudoers",
+            "Ephemeral accounts created per session — every action attributed"
+          ],
+          "why": "When you show the pre/post session pairing, most audiences immediately understand why just vaulting passwords is not enough. Vaulting a credential does not remove standing access. This does.",
+          "checkIn": "Do your admins currently have standing domain admin access, or do you already have something in place to control when that is granted?"
+        },
+        {
+          "title": "Privilege Orchestration — Granular Control",
+          "durationMinutes": 4,
+          "optional": false,
+          "talkTrack": [
+            "This solution is not just about domain admin access — it is a privilege orchestration engine. You can add any group membership, ADUC permissions, Linux sudoers rules, or custom PowerShell actions as part of any session policy.",
+            "For Linux environments, we drop a file containing the sudoers permission set for the duration of the session. You can be specific about which commands are allowed. The moment the session ends, that sudoers rule is gone.",
+            "And the custom PowerShell capability means this is more than PAM — it is workflow automation built around privilege. Turning services on or off on endpoints, enabling shares, sending Teams notifications. Any task you need to run at session start or end."
+          ],
+          "doSteps": [
+            {
+              "action": "Add Event Log Readers to a session: pre-session plus button then Add user to local group then Event Log Readers then OK",
+              "nav": "Domain Admin Access → pre-session panel → (+) → Add user to local group → Event Log Readers → OK",
+              "tip": "Point out: the post-session removal is created automatically. You cannot accidentally leave access in place."
+            },
+            {
+              "action": "Demonstrate the enforcement rule: delete the post-session remove and observe it also removes from pre-session",
+              "nav": "Post-session panel → select Event Log Readers remove → Delete → watch pre-session also removes",
+              "tip": "The system prevents you from breaking the JIT model even accidentally"
+            },
+            {
+              "action": "Show Linux sudoers support from the Action Types dropdown",
+              "nav": "Action Types dropdown → Sudoers Rule → expand to show command scoping options",
+              "tip": "Emphasise: rule exists only for the life of the session"
+            },
+            {
+              "action": "Show custom PowerShell from the Action Types dropdown",
+              "nav": "Action Types → Run Custom PowerShell Script → scroll through the available scripts list",
+              "tip": "Frame as orchestration: any workflow task at session start or end"
+            }
+          ],
+          "keyPoints": [
+            "Any AD group, local group, or Entra ID role can be added to a session",
+            "ADUC permissions scoped to specific OUs for specific purposes",
+            "Linux sudoers rules: dynamic, session-scoped, auto-removed on exit",
+            "Policy enforcement: can not accidentally leave access in place",
+            "Custom PowerShell: any workflow task at session start or end"
+          ],
+          "why": "The ADUC scoped permission example is powerful for helpdesk-heavy organisations. A user covering password resets during a vacation does not need domain admin — they get password reset rights for the right OU, for the right period, nothing more.",
+          "checkIn": ""
+        },
+        {
+          "title": "User Experience — Creating a Privileged Session",
+          "durationMinutes": 4,
+          "optional": false,
+          "talkTrack": [
+            "From the user perspective, they see only the activities available to them. If they need domain admin access, they can see that activity here. Under operating systems it shows the systems they have access to. They add notes if needed and create the session.",
+            "The person logged in is Lana Rey, and the identity created starts with her name — a randomly generated account so every action is fully attributed. To access the session, they click Available — it downloads and logs them on automatically, passing the credentials through the PAM solution. No manual credential entry. This is a 2-hour session and recording begins the moment it opens."
+          ],
+          "doSteps": [
+            {
+              "action": "Open a new browser tab and log in as the end user such as Lana Rey",
+              "nav": "New browser tab → Privilege Secure login → enter Lana Rey credentials",
+              "tip": "Point out: the user sees only their permitted activities — not the admin backend"
+            },
+            {
+              "action": "Select Domain Admin Access and choose the target system",
+              "nav": "Activities → Domain Admin Access → select operating system or server → optional notes → Create Session",
+              "tip": "Before clicking: hover over the session link such as NWX18 to show the ephemeral account name"
+            },
+            {
+              "action": "Click Available to launch the session with automatic login",
+              "nav": "Session → Available link → file downloads → session opens → auto-login via PAM",
+              "tip": "Point out the session timer — 2 hours remaining, recording active. The user never saw or typed the password."
+            }
+          ],
+          "keyPoints": [
+            "User sees only their permitted activities — clean and simple interface",
+            "Session creation is three steps: select activity, select system, optional notes",
+            "Ephemeral account auto-created with generated name",
+            "Auto-login via PAM: no credentials entered, no password ever visible to the user",
+            "Recording begins immediately from session open"
+          ],
+          "why": "The auto-login is the experience moment that surprises most users. They do not see the password, do not type it, cannot copy it. The PAM system handles it entirely. That is credential protection without any user friction.",
+          "checkIn": "If a privileged session went wrong today, how quickly would you know about it — and how would you respond?"
+        },
+        {
+          "title": "Live Monitoring, Keystroke Logging and Termination",
+          "durationMinutes": 4,
+          "optional": false,
+          "talkTrack": [
+            "Back in the admin account under Dashboards, you can see all active sessions in real time — who is logged in, what they requested, what host they are on, what account is in use. Full live visibility across the organisation.",
+            "Sessions are also keystroke-logging everything. I will type something destructive to illustrate — the word format as in formatting the C drive. Back in the admin view I can drop into that session live, see exactly what is happening, see the keystrokes — and if I do not like what I see, I click the lock icon to immediately terminate the session."
+          ],
+          "doSteps": [
+            {
+              "action": "Switch to admin account and go to Dashboards then Active Sessions",
+              "nav": "Admin account → Dashboards tab → Active Sessions view",
+              "tip": "Point to each column: who requested, what activity, what host, what logon account"
+            },
+            {
+              "action": "In the user session window open Command Prompt and type format",
+              "nav": "User session → right-click Start → Run → cmd → in cmd type: format",
+              "tip": "This is purely illustrative — showing what a suspicious command looks like"
+            },
+            {
+              "action": "Back in admin account expand the session and click the green eye icon to go live",
+              "nav": "Active Sessions → expand Lana entry → click green eye icon → live session view opens",
+              "tip": ""
+            },
+            {
+              "action": "Show the keystroke log where format appears — then click the lock icon and OK to terminate",
+              "nav": "Live view → Keystrokes tab → format visible → Lock icon → OK to terminate",
+              "tip": "Lana is now locked out instantly"
+            }
+          ],
+          "keyPoints": [
+            "Live session view: every active privileged session visible to admins",
+            "Keystroke logging: every command typed is captured and searchable",
+            "One-click lock: terminate a session mid-flight if suspicious activity is observed",
+            "Full deprovision: all access removed immediately on termination"
+          ],
+          "why": "The ability to terminate a session while watching keystrokes in real time is the moment that converts security-focused audiences. This is active oversight not just auditing after the fact.",
+          "checkIn": "Is session recording and audit trail a requirement for your compliance obligations — for example Cyber Essentials, ISO 27001, or internal audit?"
+        },
+        {
+          "title": "Application Elevation from the Endpoint",
+          "durationMinutes": 4,
+          "optional": true,
+          "talkTrack": [
+            "Admins do not have to stop using the tools they are already comfortable with. Whether it is Remote Desktop Manager, MobaXterm, or any RDP or SSH tool — as long as the connection passes through the PAM proxy, it provides just-in-time access and records the session.",
+            "There is also another way to elevate — directly from the endpoint. Lana Rey is a regular domain user with no special access. She needs to run an AD task. Right-clicking gives her the option to Run with Netwrix Privilege Secure. She authenticates, and the system releases a managed account and elevates its rights specifically for this task."
+          ],
+          "doSteps": [
+            {
+              "action": "Show the RDP connection via proxy — point to the user@activity@server format",
+              "nav": "Home screen → remote tool → RDP connection → username field shows: user@activity@server format",
+              "tip": "Same tool, same muscle memory for the admin, but now fully JIT-audited"
+            },
+            {
+              "action": "On workstation WK01 logged in as Lana, open ADUC normally to show it fails",
+              "nav": "WK01 → ADUC opens → try to perform any admin action → fails: insufficient rights",
+              "tip": "Establish the baseline: she is a standard user with no privilege"
+            },
+            {
+              "action": "Right-click an AD object and select Run with Netwrix Privilege Secure",
+              "nav": "ADUC → right-click any user → context menu → Run with Netwrix Privilege Secure → authenticate",
+              "tip": ""
+            },
+            {
+              "action": "Show Task Manager where MMC is now running as Managed Admin 1",
+              "nav": "Task Manager → Details tab → MMC.exe → User Name column → Managed Admin 1",
+              "tip": "The elevation is visible and attributed — every action is audited"
+            }
+          ],
+          "keyPoints": [
+            "Existing tools RDP and SSH work unchanged via PAM proxy — no retraining",
+            "Right-click elevation on any application from the endpoint",
+            "Managed account released and elevated for the specific task",
+            "Task Manager confirms elevation — every action attributed correctly"
+          ],
+          "why": "You do not retrain anyone, you do not replace their tools. You wrap what they already use in PAM, and they barely notice the difference.",
+          "checkIn": ""
+        },
+        {
+          "title": "Close and Next Steps",
+          "durationMinutes": 2,
+          "optional": false,
+          "talkTrack": [
+            "What you have seen today covers the full just-in-time access lifecycle: zero standing privileges, ephemeral accounts, session recording, live monitoring, application elevation, and the ability to terminate a session the moment something looks wrong.",
+            "If you had this level of visibility and control over every privileged session in your environment today — what is the first risk it would take off your plate?"
+          ],
+          "doSteps": [
+            {
+              "action": "Return to the admin dashboard",
+              "nav": "Admin account → Dashboards → Active Sessions",
+              "tip": ""
+            },
+            {
+              "action": "Ask the closing question and stop talking",
+              "nav": "Stop sharing screen — make it conversational",
+              "tip": "Let them answer fully. What they say next drives the next conversation."
+            }
+          ],
+          "keyPoints": [
+            "Recap: JIT access, no standing privilege, session recording, live monitoring, application elevation",
+            "Tie back: which privileged access risks did they mention at the start of the call",
+            "Next step: POC — offer a scoping conversation to size the environment"
+          ],
+          "why": "PAM deals often hinge on a POC. Do not let the call end without agreeing a scoping conversation or sending the POC framework. The product earns its place in a lab environment.",
+          "checkIn": ""
+        }
+      ],
+      "discovery": [
+        {
+          "question": "Do admins currently have standing (always-on) domain admin access?",
+          "hint": "Ask: 'Do your administrators have persistent domain admin rights?'",
+          "options": [
+            {
+              "label": "Yes — standing admin access",
+              "impactType": "ok",
+              "impactText": "Lead with the zero standing privileges concept."
+            },
+            {
+              "label": "Shared admin accounts",
+              "impactType": "warn",
+              "impactText": "Shared accounts mean no attribution. The ephemeral account model solves this directly."
+            },
+            {
+              "label": "Some controls in place",
+              "impactType": "info",
+              "impactText": "Probe what controls. Focus on JIT and session recording as the upgrade."
+            },
+            {
+              "label": "Already using PAM",
+              "impactType": "warn",
+              "impactText": "Ask what they use. If CyberArk/BeyondTrust: lead with deployment simplicity and BYOV support."
+            }
+          ]
+        },
+        {
+          "question": "Do third parties or contractors need access to internal systems?",
+          "hint": "Ask: 'Do contractors or vendors ever need access to your internal environment?'",
+          "options": [
+            {
+              "label": "No external access needed",
+              "impactType": "info",
+              "impactText": "Focus on the internal admin use case."
+            },
+            {
+              "label": "Occasional contractor access",
+              "impactType": "ok",
+              "impactText": "The temporary, time-limited session model is perfect for this."
+            },
+            {
+              "label": "Regular vendor/partner access",
+              "impactType": "ok",
+              "impactText": "Show the Bring Your Own Vault capability."
+            },
+            {
+              "label": "Managed service provider access",
+              "impactType": "ok",
+              "impactText": "MSP access with full session recording and auto-deprovision."
+            }
+          ]
+        },
+        {
+          "question": "Is session recording a compliance requirement?",
+          "hint": "Ask: 'Have auditors or cyber insurers asked about privileged session monitoring?'",
+          "options": [
+            {
+              "label": "Not currently required",
+              "impactType": "info",
+              "impactText": "Plant the seed — session recording is becoming standard expectation."
+            },
+            {
+              "label": "Cyber insurer requirement",
+              "impactType": "ok",
+              "impactText": "Session recording and the full audit trail is exactly what insurers are asking for."
+            },
+            {
+              "label": "ISO 27001 / Cyber Essentials",
+              "impactType": "ok",
+              "impactText": "Privileged access control and monitoring is a specific ISO 27001 control."
+            },
+            {
+              "label": "SOX / HIPAA / PCI requirement",
+              "impactType": "warn",
+              "impactText": "Lead with the audit trail, then the auto-deprovision."
+            }
+          ]
+        },
+        {
+          "question": "Have they evaluated any PAM competitors?",
+          "hint": "Ask: 'Have you looked at CyberArk, BeyondTrust, or Delinea?'",
+          "options": [
+            {
+              "label": "No — first look",
+              "impactType": "ok",
+              "impactText": "No battle card needed."
+            },
+            {
+              "label": "CyberArk",
+              "impactType": "warn",
+              "impactText": "Pre-loading CyberArk battle card. Weeks not months deployment, BYOV support."
+            },
+            {
+              "label": "BeyondTrust / Delinea",
+              "impactType": "warn",
+              "impactText": "Pre-loading BeyondTrust battle card. Simpler architecture, faster deployment."
+            },
+            {
+              "label": "Another PAM tool",
+              "impactType": "info",
+              "impactText": "Focus on deployment simplicity and the just-in-time model."
+            }
+          ]
+        }
+      ],
+      "objections": [
+        {
+          "question": "We already have CyberArk or BeyondTrust",
+          "answer": "Privilege Secure is significantly lighter to deploy and operate. Most PAM projects with legacy vendors take 12 to 18 months to fully deploy. Privilege Secure can be running in weeks, and the JIT model eliminates standing access from day one rather than just vaulting credentials."
+        },
+        {
+          "question": "Our admins will not want to change how they work",
+          "answer": "They do not have to. Your admins continue using Remote Desktop Manager, MobaXterm, or whatever tool they use today — they just route it through the PAM proxy. Same workflow, fully audited, no retraining."
+        },
+        {
+          "question": "Does it work for Linux as well as Windows?",
+          "answer": "Yes — dynamic sudoers rules are built in. The rule is dropped for the session and removed automatically at the end. No standing permissions on Linux, same zero-standing-privilege model as Windows and Entra ID."
+        }
+      ],
+      "competitors": [
+        {
+          "key": "cyberark",
+          "label": "CyberArk",
+          "points": [
+            {
+              "headline": "Weeks to deploy, not 12-18 months.",
+              "detail": "CyberArk PAM projects notoriously run 12-18 months with significant PS cost. Privilege Secure is up and running in weeks — same just-in-time outcome, fraction of the deployment overhead."
+            },
+            {
+              "headline": "Admins keep their existing tools.",
+              "detail": "CyberArk typically forces workflow changes on admins. Privilege Secure wraps existing tools — RDP, MobaXterm, SSH — via the PAM proxy. Same workflow, fully audited, zero retraining."
+            },
+            {
+              "headline": "Bring Your Own Vault.",
+              "detail": "Already invested in a CyberArk vault? Privilege Secure supports BYOV — just-in-time access controls and session recording can wrap credentials already stored in CyberArk."
+            }
+          ]
+        },
+        {
+          "key": "beyondtrust",
+          "label": "BeyondTrust",
+          "points": [
+            {
+              "headline": "Simpler architecture, lower TCO.",
+              "detail": "BeyondTrust can require significant infrastructure investment. Privilege Secure is lightweight and agentless — no massive overhaul, lower total cost of ownership."
+            },
+            {
+              "headline": "Zero standing privileges from day one.",
+              "detail": "BeyondTrust's core model is credential vaulting — standing access still exists, it is just locked away. Privilege Secure eliminates standing access entirely via just-in-time ephemeral accounts."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "dataclass",
+      "name": "Netwrix Data Classification",
+      "tagline": "Sensitive Data Discovery and Risk Reduction",
+      "family": "Netwrix Data Classification",
+      "moduleLabel": null,
+      "closingQuestion": "If you had this level of visibility across your environment today — what is the first problem it would solve for you?",
+      "resonatedOptions": [
+        "Dashboard total files needing protection",
+        "Document Classification report",
+        "DSAR capability",
+        "Duplicate Detection",
+        "Automated workflows: migrate, archive, redact",
+        "Data tagging and DLP integration",
+        "Taxonomy customisation"
+      ],
+      "steps": [
+        {
+          "title": "Introduction and Dashboard Overview",
+          "durationMinutes": 3,
+          "optional": false,
+          "talkTrack": [
+            "Netwrix Data Classification gives you the ability to look at both structured and unstructured data — on-premises and in the cloud. It goes into the actual contents of your data, extracts and indexes everything, and gives you a searchable actionable view of what you have and where it lives.",
+            "The paper icon on the dashboard shows total files scanned. The exclamation mark icon represents the data that needs protecting. That is your starting point — and most organisations have no idea what that number is until they run this."
+          ],
+          "doSteps": [
+            {
+              "action": "Log in and let the main dashboard load fully",
+              "nav": "Login → wait for dashboard widgets to populate",
+              "tip": "Point to the two headline numbers first: total files scanned, and files that need protecting"
+            },
+            {
+              "action": "Hover over Sensitive Files by Score chart to show top 5 data sources",
+              "nav": "Dashboard → Sensitive Files by Score widget → hover to show tooltips per source",
+              "tip": "This shows WHERE the risk is distributed across your data sources"
+            },
+            {
+              "action": "Hover over the Top 5 Taxonomies chart and point out GDPR, PCI, PII",
+              "nav": "Dashboard → Top 5 Taxonomies chart → hover over each bar to show label and count",
+              "tip": "This shows WHAT kind of sensitive data dominates in this environment"
+            }
+          ],
+          "keyPoints": [
+            "Scans structured and unstructured data: file servers, SharePoint, SQL, OneDrive",
+            "Dashboard: total scanned vs data that needs protecting",
+            "Top 5 data sources with sensitive content — where to focus first",
+            "Top 5 taxonomy types — GDPR, PCI, PII immediately visible"
+          ],
+          "why": "The needs protecting number is the opening hook. Most organisations have no idea what that number is. Whatever it shows on their environment, it is almost always more than they expected.",
+          "checkIn": "Where does your organisation currently store its most sensitive data — and do you have a way to know how much of it there is?"
+        },
+        {
+          "title": "Document Classification Report",
+          "durationMinutes": 4,
+          "optional": false,
+          "talkTrack": [
+            "The Document Classification report gives detailed information about what each piece of data was classified as. Let us select GDPR and generate the report.",
+            "Drilling into the GDPR data specifically, the bulk of it is in the HR folder, with the remainder in accounting and public folders. Those locations immediately tell you where the highest risk is concentrated.",
+            "Within each result I can see the associated source — where the data physically lives. Under Auto Classifications, I can see what sensitive data was discovered: UK passport data, and a Generic GDPR file containing name, address, or marital status information."
+          ],
+          "doSteps": [
+            {
+              "action": "Navigate to Document Reports then expand and select Document Classification",
+              "nav": "Left nav → Document Reports → expand → Document Classification",
+              "tip": ""
+            },
+            {
+              "action": "Select GDPR as the taxonomy and click Generate",
+              "nav": "Taxonomy picker → select GDPR → Generate button",
+              "tip": "Show the breakdown chart first: where is GDPR data concentrated across sources?"
+            },
+            {
+              "action": "Drill into the HR folder result to show the file list and auto-classification tags",
+              "nav": "Results → HR folder row → click to expand → file list with GDPR classification tags",
+              "tip": "HR folder plus GDPR data plus public access is the key risk combination"
+            },
+            {
+              "action": "Click Save Report blue button to show subscription scheduling options",
+              "nav": "Top of report → Save Report button → subscription options appear: daily, weekly, monthly",
+              "tip": ""
+            },
+            {
+              "action": "Expand filters then Select term then expand GDPR then tick UK Passport and UK Drivers Licence then Generate",
+              "nav": "Filters → Select term → expand GDPR → United Kingdom → tick UK Passport + UK Drivers Licence → Generate",
+              "tip": "This demonstrates surgical precision — not a broad sweep, it finds exactly that data type"
+            }
+          ],
+          "keyPoints": [
+            "See every GDPR, PCI, and PII document and exactly where it lives",
+            "Drill to folder level: HR, Accounting, Public shares — concentration per location",
+            "Filter to specific data types: UK Passport, NHS number, credit card number",
+            "Subscriptions: automated delivery on a schedule"
+          ],
+          "why": "The folder-level drill-down is where compliance officers stop and take notes. Saying your HR folder has 847 GDPR documents and the public share has 23 of them accessible by everyone is not something any manual review produces.",
+          "checkIn": "How do you currently identify which files contain regulated or sensitive information — is that a manual process today?"
+        },
+        {
+          "title": "How Classification Works — Taxonomy and Scoring",
+          "durationMinutes": 4,
+          "optional": false,
+          "talkTrack": [
+            "The taxonomy contains terms, and each term has clues that tell the platform what to look for. A document must reach 50 points or more before it is tagged and classified. That scoring system is what keeps false positives to a minimum.",
+            "For MasterCard, the key clue is a regular expression looking for that 16-digit card number. But it is marked mandatory — this clue must be present for the classification to apply. On its own it scores 40 points — not enough to classify. The platform deliberately requires additional signals before tagging.",
+            "We also do OCR scanning — so if someone has scanned a credit card image and saved it as a JPEG, we extract the text from that image and classify it. We process archive files too — ZIP, WinZip, 7-Zip, WinRAR."
+          ],
+          "doSteps": [
+            {
+              "action": "Navigate to Content tab then Taxonomies",
+              "nav": "Top nav → Content → Taxonomies",
+              "tip": ""
+            },
+            {
+              "action": "Select Credentials in the left panel then scroll to PCI DSS then select MasterCard",
+              "nav": "Taxonomy tree → Credentials → PCI DSS → MasterCard entry",
+              "tip": "Show the clues list and point to the 50-point threshold rule"
+            },
+            {
+              "action": "Click the i icon next to Standard to show clue types",
+              "nav": "Clue type column → (i) info icon → types: single keyword, multi-word, regex, dictionary",
+              "tip": "Word stemming example: Coal Miner also matches Coal Miners and Coal Mining"
+            },
+            {
+              "action": "Show the Mandatory checkbox on the regex clue",
+              "nav": "Regex clue row → Mandatory checkbox on the right side",
+              "tip": "Explain: must be present to classify — prevents over-classification on 16-digit numbers alone"
+            },
+            {
+              "action": "Browse tab to show classified file types including OCR and archive files",
+              "nav": "MasterCard term → Browse tab → file type icons visible: text, Excel, Word, PDF, images",
+              "tip": "Highlight: OCR scans images, and archives like ZIP and RAR are scanned inside too"
+            }
+          ],
+          "keyPoints": [
+            "50-point threshold before classification — minimises false positives by design",
+            "Mandatory clues: certain patterns must be present, not just nearby",
+            "Word stemming: catches linguistic variations automatically",
+            "OCR: scans images and embedded pictures — a JPEG of a credit card is classified",
+            "Archives: scanned inside ZIP, RAR, 7-Zip — no hiding sensitive data in compressed files"
+          ],
+          "why": "The OCR capability is a consistent surprise. A scanned credit card image saved as a JPEG is classified. Most customers assumed you could hide sensitive data in an image to evade classification tools. Show them otherwise.",
+          "checkIn": ""
+        },
+        {
+          "title": "Workflows — Migrate, Archive and Redact",
+          "durationMinutes": 5,
+          "optional": false,
+          "talkTrack": [
+            "Workflows allow you to start actively mitigating risk. You are not just identifying the problem — you are automatically moving data to safety.",
+            "For a migration workflow: I pick the public share as the source and the destination is a quarantine location with access completely stripped. I want to Move the documents — because I want to actively remove the risk from the original location.",
+            "Workflows always start disabled — you decide when to activate them. They never run automatically on setup."
+          ],
+          "doSteps": [
+            {
+              "action": "Navigate to Content tab then Workflows",
+              "nav": "Top nav → Content → Workflows",
+              "tip": ""
+            },
+            {
+              "action": "Click plus Add then Launch Wizard then source: file systems then public share",
+              "nav": "Workflows → + Add → Launch Wizard → Source: File Systems → select public share → Next",
+              "tip": ""
+            },
+            {
+              "action": "Set destination to Data Quarantine then Move not Copy",
+              "nav": "Destination: File System → Data Quarantine → action: Move → Next",
+              "tip": ""
+            },
+            {
+              "action": "Enable Create stub file and show the placeholder message option",
+              "nav": "Options step → Stub file: Yes → stub message field appears → Next",
+              "tip": "The stub file is a nice touch — shows users something was there, prevents confusion"
+            },
+            {
+              "action": "Target Specific Classifications then GDPR plus PCI DSS plus PHI then Any condition then name the workflow",
+              "nav": "Targeting → Specific Classifications → GDPR, PCI DSS, PHI → match: Any → Next → name: Mitigate Risk to Sensitive Data from Public → Cancel",
+              "tip": "Emphasise: always created disabled. You activate when ready. Never auto-runs."
+            },
+            {
+              "action": "Create a second workflow for stale data: Document Age then Last Modified then 10 years or older",
+              "nav": "+ Add → Launch Wizard → file system → all sources → Document Age → Last Modified → 10+ years → Cancel",
+              "tip": "This is the stale data story — automatic archival of anything untouched for a decade"
+            }
+          ],
+          "keyPoints": [
+            "Migration: moves sensitive data to a restricted quarantine automatically",
+            "Stub file: leaves a placeholder so users know the file has moved",
+            "Archive: targets by document age — automates stale data cleanup",
+            "Always starts disabled — you control when it runs",
+            "Redaction: copy documents with sensitive content masked or fully removed"
+          ],
+          "why": "Workflows move Data Classification from a nice to know tool to we are actively reducing our data risk every day. The compliance team loves the quarantine migration. The IT team loves automated archiving.",
+          "checkIn": "If you knew exactly where all your sensitive data lived today — what would you do differently with it?"
+        },
+        {
+          "title": "DSARs — Data Subject Access Requests",
+          "durationMinutes": 4,
+          "optional": false,
+          "talkTrack": [
+            "Whether or not you have been subject to a DSAR before, this makes responding to one significantly easier. Give it a Case ID, add the subject name, and submit. The platform searches for any documents containing information about that individual using compound term processing — looking for variations, initials, different orderings of the name.",
+            "There are different access levels for DSARs — a DSAR User can submit but not see results. A DSAR Manager can both submit and review. That separation of duties is important for compliance."
+          ],
+          "doSteps": [
+            {
+              "action": "Navigate to Analysis tab then filter to DSAR",
+              "nav": "Top nav → Analysis → DSAR section",
+              "tip": ""
+            },
+            {
+              "action": "Click Add to create a new DSAR and enter Case ID plus last name plus first name plus optional email",
+              "nav": "DSAR → Add button → Case ID + Last Name + First Name + optional Email + Date Since filter → Submit",
+              "tip": "The date filter limits scope to data from after a specific point — common in GDPR responses"
+            },
+            {
+              "action": "Click All to view completed results and select Claire Dennis as the example",
+              "nav": "DSAR → All tab → completed requests list → click Claire Dennis → View",
+              "tip": ""
+            },
+            {
+              "action": "Show Results tab: file locations found and the export button",
+              "nav": "Claire Dennis DSAR → Results tab → file locations listed → Export button visible",
+              "tip": "Emphasise: copies only — original files stay in place"
+            }
+          ],
+          "keyPoints": [
+            "DSAR search uses compound term processing — matches name variations, initials, ordering",
+            "Results are copies only — originals untouched",
+            "DSAR User vs DSAR Manager roles — separation of duties built in",
+            "Date filter: limit scope to data from a specific period"
+          ],
+          "why": "DSARs are a significant compliance burden when done manually. Turning a potentially days-long search into an overnight automated process is a concrete quantifiable time saving — especially for organisations receiving multiple DSARs per month.",
+          "checkIn": "Have you ever had to respond to a DSAR — and how long did that process take?"
+        },
+        {
+          "title": "Close and Next Steps",
+          "durationMinutes": 2,
+          "optional": false,
+          "talkTrack": [
+            "What you have seen today covers the full data security lifecycle: discovering what sensitive data you have, where it lives, classifying it automatically, reducing exposure through workflows, and responding to compliance obligations like DSARs — all from one platform.",
+            "If you had this level of visibility across your environment today — what is the first problem it would solve for you?"
+          ],
+          "doSteps": [
+            {
+              "action": "Return to the main dashboard",
+              "nav": "Main dashboard — leave the sensitive files overview visible as closing screen",
+              "tip": ""
+            },
+            {
+              "action": "Ask the closing question and stop talking",
+              "nav": "Make it conversational",
+              "tip": ""
+            }
+          ],
+          "keyPoints": [
+            "Recap: discovery, classification, risk reduction, DSAR, DLP integration",
+            "Tie back to their specific compliance obligations from the start of the call",
+            "Next step: a POC scan on real data is the most compelling move — offer to scope it"
+          ],
+          "why": "A POC with real data is always more powerful than a demo environment. If they are open to it, offer to run a scan on a sample file share or SharePoint site to show them their own results.",
+          "checkIn": ""
+        }
+      ],
+      "discovery": [
+        {
+          "question": "Do they know where their sensitive data lives right now?",
+          "hint": "Ask: 'If I asked you where all your GDPR-regulated personal data is stored today, how confident would you be?'",
+          "options": [
+            {
+              "label": "No idea",
+              "impactType": "ok",
+              "impactText": "The dashboard opening is your strongest moment. The 'data that needs protecting' number will be an immediate impact."
+            },
+            {
+              "label": "Some idea — educated guess",
+              "impactType": "ok",
+              "impactText": "Lead with the Document Classification report — show how specific it gets: folder level."
+            },
+            {
+              "label": "Partial visibility",
+              "impactType": "info",
+              "impactText": "Focus on the coverage gaps — OCR scanning and archive file scanning are typically blind spots."
+            },
+            {
+              "label": "Yes — fully mapped",
+              "impactType": "warn",
+              "impactText": "Probe how. If manual: show the scalability and automation gap."
+            }
+          ]
+        },
+        {
+          "question": "What regulation or compliance framework is driving this?",
+          "hint": "Ask: 'Is there a specific regulation driving this?'",
+          "options": [
+            {
+              "label": "GDPR",
+              "impactType": "ok",
+              "impactText": "Lead with the GDPR taxonomy and the DSAR module."
+            },
+            {
+              "label": "HIPAA / PHI",
+              "impactType": "ok",
+              "impactText": "PHI is a built-in taxonomy. Show the workflow to migrate PHI to a restricted quarantine."
+            },
+            {
+              "label": "PCI DSS",
+              "impactType": "ok",
+              "impactText": "Credit card data detection is built in. Show the High Risk Permissions on Documents report."
+            },
+            {
+              "label": "Internal governance / risk reduction",
+              "impactType": "info",
+              "impactText": "Lead with the ROT detection and the archive workflow."
+            }
+          ]
+        },
+        {
+          "question": "Are they concerned about sensitive data in the wrong locations?",
+          "hint": "Ask: 'Are you worried about regulated files sitting on public file shares?'",
+          "options": [
+            {
+              "label": "Yes — a known problem",
+              "impactType": "ok",
+              "impactText": "Go straight to Document Classification then show the Migration workflow to quarantine."
+            },
+            {
+              "label": "Suspected but unconfirmed",
+              "impactType": "ok",
+              "impactText": "The discovery angle — you'll be surprised what you find."
+            },
+            {
+              "label": "Not currently a concern",
+              "impactType": "info",
+              "impactText": "Plant the seed with the ROT detection."
+            },
+            {
+              "label": "Post-incident concern",
+              "impactType": "warn",
+              "impactText": "Lead with eDiscovery and full-text search."
+            }
+          ]
+        },
+        {
+          "question": "Have they evaluated any competitors?",
+          "hint": "Ask: 'Have you looked at Varonis or Microsoft Purview?'",
+          "options": [
+            {
+              "label": "No — first look",
+              "impactType": "ok",
+              "impactText": "No battle card needed."
+            },
+            {
+              "label": "Microsoft Purview",
+              "impactType": "warn",
+              "impactText": "Pre-loading Purview battle card. NDC covers on-prem file servers, OCR images, archives."
+            },
+            {
+              "label": "Varonis",
+              "impactType": "warn",
+              "impactText": "Pre-loading Varonis battle card. Deployment time and per-user pricing are key."
+            },
+            {
+              "label": "Other",
+              "impactType": "info",
+              "impactText": "Use Rescue Me if you need a specific differentiator."
+            }
+          ]
+        }
+      ],
+      "objections": [
+        {
+          "question": "We already have Microsoft Purview for classification",
+          "answer": "Purview and NDC complement each other — NDC can feed classification labels into Purview for DLP enforcement. NDC strength is depth of coverage: it handles on-prem file servers, older document formats, OCR of scanned images, and archive files that Purview does not reach."
+        },
+        {
+          "question": "How do you handle false positives?",
+          "answer": "The scoring system requires documents to reach 50 points before they are classified, and certain clues can be made mandatory. Every classification is transparent — you can see exactly why a file was tagged, adjust the score, and review near-misses."
+        }
+      ],
+      "competitors": [
+        {
+          "key": "purview",
+          "label": "Microsoft Purview",
+          "points": [
+            {
+              "headline": "On-prem, archives, and images — covered.",
+              "detail": "Purview is excellent for M365 cloud content. NDC covers on-premises file servers, archive files (ZIP, RAR), and OCR scanning of images — content Purview cannot reach."
+            },
+            {
+              "headline": "They complement each other.",
+              "detail": "NDC can write classification results as MIP sensitivity labels, which Purview then enforces via DLP policies. Use both — NDC classifies, Purview enforces."
+            },
+            {
+              "headline": "False positive reduction built in.",
+              "detail": "NDC uses a 50-point scoring threshold with mandatory clues before classifying — this minimises false positives that plague broad auto-labelling approaches."
+            }
+          ]
+        },
+        {
+          "key": "varonis",
+          "label": "Varonis",
+          "points": [
+            {
+              "headline": "No professional services required.",
+              "detail": "Varonis typically requires a PS engagement. NDC includes a virtual appliance for POC that can be running in hours — and the built-in taxonomy covers PII, PHI, and PCI from day one."
+            },
+            {
+              "headline": "Data source licensing, not per-user.",
+              "detail": "Varonis per-user pricing scales painfully. NDC licenses by data source — costs remain predictable regardless of how many users access the classified data."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "epp",
+      "name": "Netwrix Endpoint Protector",
+      "tagline": "Data Loss Prevention — Cross-Platform DLP",
+      "family": "Netwrix Endpoint Protector — DLP",
+      "moduleLabel": null,
+      "closingQuestion": "If you had full visibility and control over every data transfer happening across your endpoints today — what is the first risk it would take off your plate?",
+      "resonatedOptions": [
+        "Device Control covering 40+ device types",
+        "iPhone charge-only policy",
+        "Content Aware Protection",
+        "DLP block demonstrated live",
+        "Cross-platform Windows Mac and Linux",
+        "Clipboard control",
+        "Agent monitoring and tamper alerts"
+      ],
+      "steps": [
+        {
+          "title": "Introduction — Four DLP Components",
+          "durationMinutes": 3,
+          "optional": false,
+          "talkTrack": [
+            "With this DLP solution we are covering Windows, Mac OS, and Linux. And this is the only DLP tool out there that covers all three operating systems in the same consistent way. Some solutions cover just Windows, very few cover Linux properly — Endpoint Protector handles all three.",
+            "The four components: Device Control manages all devices connected to a workstation. Content Aware Protection is the core DLP engine monitoring exit points like email, cloud storage, USB, and messaging apps. Enforced Encryption automatically encrypts USB drives. And eDiscovery finds sensitive data already sitting on endpoints."
+          ],
+          "doSteps": [
+            {
+              "action": "Log in to the Endpoint Protector web interface",
+              "nav": "Browser → EPP URL → login → main dashboard",
+              "tip": "Point to the four component tabs as you introduce them"
+            },
+            {
+              "action": "Navigate to Device Control then Global Rights",
+              "nav": "Left nav → Device Control → Global Rights",
+              "tip": "Frame it: this is the default baseline policy — applies to all users from day one"
+            }
+          ],
+          "keyPoints": [
+            "Cross-platform: Windows, Mac, Linux — equal depth of coverage on all three",
+            "Four components: Device Control, Content Aware Protection, Enforced Encryption, eDiscovery",
+            "Global Rights is the default baseline applied to all users unless overridden",
+            "USB storage devices are blocked by default out of the box"
+          ],
+          "why": "Lead with cross-platform. If they have Mac or Linux endpoints — and most organisations do — this is the first thing that matters to them. It immediately differentiates from most competitors.",
+          "checkIn": "Do you need to cover Windows only, or do you also have Mac or Linux endpoints that need the same level of protection?"
+        },
+        {
+          "title": "Device Control — 40 Plus Device Types",
+          "durationMinutes": 4,
+          "optional": false,
+          "talkTrack": [
+            "Under Device Control we can see the full list of device types Endpoint Protector can manage — over 40. USB storage, card readers, cameras, smartphones, webcams, iPhones, iPads, Wi-Fi, Bluetooth, and more. If a device can connect to a computer and be recognised by the OS, Endpoint Protector can control it.",
+            "For Wi-Fi there is an option to block it only when a wired network connection is present — so a laptop at the office desk loses Wi-Fi, but the same laptop on the road keeps it. Very practical.",
+            "And for the iPhone: Deny Access but Allow Charging. The phone stays connected via USB, charges normally, but cannot sync or exchange any data with the computer."
+          ],
+          "doSteps": [
+            {
+              "action": "Show the full device type list and scroll through slowly to give a sense of breadth",
+              "nav": "Global Rights table → scroll slowly through the 40+ device type list",
+              "tip": "Pause on USB Storage Device — show the access right dropdown options"
+            },
+            {
+              "action": "Click the USB Storage Device dropdown to show access options: Deny, Read Only, Allow levels 1 to 4",
+              "nav": "USB Storage Device row → dropdown → Deny Access, Read Only, Allow Access level 1 through 4",
+              "tip": ""
+            },
+            {
+              "action": "Click the Wi-Fi dropdown and show the block only when wired network present option",
+              "nav": "Wi-Fi row → dropdown → Deny when wired network present option",
+              "tip": "Frame: productive on the road, secured in the office"
+            },
+            {
+              "action": "Click the iPhone dropdown and show Deny Access but Allow Charging",
+              "nav": "iPhone row → dropdown → Deny Access but Allow Charging option",
+              "tip": "Frame: staff can charge at their desk, zero data transfer risk, zero user complaints"
+            }
+          ],
+          "keyPoints": [
+            "40+ device types: USB, Wi-Fi, Bluetooth, iPhone, webcam, printer, card reader and more",
+            "USB: Deny, Read Only, or Allow with trust levels for encrypted drives",
+            "Wi-Fi: block only when wired — smart network security without removing mobility",
+            "iPhone: deny data sync but allow charging — security without user friction"
+          ],
+          "why": "The iPhone charging example always gets a reaction. It shows the product was designed by people who understand real-world user behaviour. Security policies that do not cause daily complaints are the ones that actually get deployed.",
+          "checkIn": "Do you currently have any visibility over what devices are being connected to your endpoints?"
+        },
+        {
+          "title": "Groups, Users and Device Whitelisting",
+          "durationMinutes": 3,
+          "optional": false,
+          "talkTrack": [
+            "Changes are managed at a group level — much easier than individual machines. Groups can be imported directly from Active Directory or Entra ID, and you can sync the OU structure you already have.",
+            "The rights hierarchy: user rights override group rights, which override global rights. So if global is Deny and group is Read Only, but a specific user has Allow Access, that user can use the device.",
+            "The Offline Temporary Password feature provides a time-limited whitelist from 15 minutes up to 30 days. The user enters the code and the device is authorised for precisely that window."
+          ],
+          "doSteps": [
+            {
+              "action": "Navigate to Groups and show the AD import option",
+              "nav": "Device Control → Groups → Import from Active Directory option or button",
+              "tip": "Emphasise: the OU structure they already have in AD maps directly here"
+            },
+            {
+              "action": "Navigate to Users and right-click the first user then Manage Rights then set USB to Allow then Save",
+              "nav": "Device Control → Users → right-click user → Manage Rights → USB Storage: Allow Access → Save",
+              "tip": "Explain: User overrides Group overrides Global"
+            },
+            {
+              "action": "Navigate to Devices and show the full inventory of all devices ever connected",
+              "nav": "Device Control → Devices → full list of all devices ever connected to any machine",
+              "tip": ""
+            },
+            {
+              "action": "Select a device by serial number then Manage Rights then Add then set Group then Allow Access then Next then Save",
+              "nav": "Devices list → tick a device → Manage Rights → Add → Entity: Group → Allow Access → Next → Save",
+              "tip": "Serial number specific: this exact device, for this group only"
+            },
+            {
+              "action": "Show Offline Temporary Password and set a one hour example",
+              "nav": "Device Control → Devices → Offline Temp Password option → set: 1 hour",
+              "tip": "Helpdesk generates the code over the phone — no IT visit, no permanent policy change"
+            }
+          ],
+          "keyPoints": [
+            "AD and Entra ID group import — your existing OU structure maps directly",
+            "Rights hierarchy: User over Group over Global — flexible layered control",
+            "Serial number whitelisting: this specific device for this specific group only",
+            "Offline Temporary Password: time-limited exception from 15 minutes to 30 days",
+            "Self-remediation: user provides business justification to bypass a block"
+          ],
+          "why": "The offline temporary password removes the biggest objection to DLP rollout: what happens when we have a legitimate business need? The answer is always a few clicks away.",
+          "checkIn": "If a member of staff needed to use a USB drive for a legitimate business reason today, what is your current process for approving that?"
+        },
+        {
+          "title": "Content Aware Protection — Building a Policy",
+          "durationMinutes": 5,
+          "optional": false,
+          "talkTrack": [
+            "Content Aware Protection is the core DLP engine. The best way to understand how a policy works is to build one from scratch. First, pick the OS type. Then we set the policy name and action — Block and Report means it stops the transfer and logs it.",
+            "For exit points I will cover: web browsers, email clients, instant messaging, cloud services including OneDrive and Dropbox, storage devices, clipboard, network shares, and printing.",
+            "Under the Policy Denylist we define what data should not leave the endpoint: file types, predefined sensitive content like credit card numbers and passport data, regular expressions, and specific file names. The Source Code tab covers all major programming languages."
+          ],
+          "doSteps": [
+            {
+              "action": "Navigate to Content Aware Protection then show predefined policies briefly then create a custom policy",
+              "nav": "Content Aware Protection → + Add → Predefined (show briefly) → back → Custom Policy",
+              "tip": "Show the predefined list exists but build custom to demonstrate depth"
+            },
+            {
+              "action": "Set OS to Windows, name to Netwrix Demo, action to Block and Report",
+              "nav": "Step 1: OS = Windows → Step 2: Name = Netwrix Demo → Action = Block and Report → Next",
+              "tip": ""
+            },
+            {
+              "action": "Select exit points: Chrome, Firefox, Outlook, Mail, Skype, Dropbox, OneDrive, iTunes",
+              "nav": "Exit Points → Web browsers: Chrome + Firefox → Email: Outlook + Mail → IM: Skype → Cloud: Dropbox + OneDrive + iTunes",
+              "tip": ""
+            },
+            {
+              "action": "Turn on Storage Devices tab and Clipboard tab",
+              "nav": "Storage Devices tab → toggle On → Clipboard tab → toggle On",
+              "tip": "Storage Devices covers USB transfers. Clipboard prevents copy-paste leakage."
+            },
+            {
+              "action": "Policy Denylist then File Types then Graphic then JPEG and PNG",
+              "nav": "Policy Denylist → File Types → Graphic → tick JPEG and PNG",
+              "tip": ""
+            },
+            {
+              "action": "Predefined Content tab — show credit card, passport, email address options",
+              "nav": "Policy Denylist → Predefined Content → point to: credit card numbers, UK passport, email address",
+              "tip": "Source Code tab: show the programming language list — this is the IP protection story"
+            }
+          ],
+          "keyPoints": [
+            "Monitors 40+ exit points: email, cloud, USB, clipboard, printing, network shares",
+            "Block and Report: stops the transfer and creates an audit log simultaneously",
+            "Denylist: file types, predefined sensitive content, custom regex, specific file names",
+            "Source code protection: all major programming languages covered",
+            "Domain and URL blocking: acts as a local firewall for specific websites"
+          ],
+          "why": "The breadth of exit points is the key message. Data does not just leave through email. Most DLP solutions focus on email and USB. This covers the 15 other ways data leaves an endpoint.",
+          "checkIn": "Are there specific channels you are most concerned about — email, cloud uploads, removable storage, or something else?"
+        },
+        {
+          "title": "DLP Block in Action — Live Policy Test",
+          "durationMinutes": 3,
+          "optional": false,
+          "talkTrack": [
+            "Let us make sure the policy is actually doing what we asked it to do. I will force a policy update to speed things up — normally this happens automatically in the background.",
+            "This document has been labelled Confidential via Netwrix Data Classification — you can see that label in File, Info, Properties, Advanced Properties, Custom tab. Now let us see whether the DLP policy catches it."
+          ],
+          "doSteps": [
+            {
+              "action": "Navigate to Content Aware Protection policies then turn demo policy On then Update Policies",
+              "nav": "Content Aware → policy list → toggle demo policy On → Update Policies button",
+              "tip": "Have the DLP tester browser tab and labelled test document ready before the call"
+            },
+            {
+              "action": "Confirm the Confidential label: File then Info then Properties then Advanced Properties then Custom tab",
+              "nav": "Document → File → Info → Properties → Advanced Properties → Custom tab → Confidential label visible",
+              "tip": ""
+            },
+            {
+              "action": "Drag the document into the DLP tester and watch for the block notification",
+              "nav": "File Explorer → drag Urgent Payment into the DLP tester upload area → block alert appears",
+              "tip": "Do not rush this — let the block notification show fully"
+            },
+            {
+              "action": "In EPP navigate to Reports and Analysis then Content Aware Protection report — show the logged event",
+              "nav": "EPP → Reports and Analysis → Content Aware Protection → blocked event entry",
+              "tip": "The report appears in the same demo session — instantly logged"
+            },
+            {
+              "action": "Test via email: Outlook then New Email then drag same document into attachment area — show second block",
+              "nav": "Outlook → New Email → drag Urgent Payment to attachment area → block alert fires again",
+              "tip": "Two blocks in a row on different exit points makes the enforcement case undeniably"
+            }
+          ],
+          "keyPoints": [
+            "Live block: document labelled Confidential caught and stopped in real time",
+            "Block confirmed via web upload AND email attachment — consistent enforcement",
+            "Every blocked event logged in Content Aware Protection reports immediately"
+          ],
+          "why": "Two live blocks in a row — web and email — makes the it actually works case better than any slide. Let the block notification show fully before moving on.",
+          "checkIn": ""
+        },
+        {
+          "title": "Agent Monitoring and Wrap-Up",
+          "durationMinutes": 4,
+          "optional": false,
+          "talkTrack": [
+            "The agent communicates with the server via a regular ping that checks for policy changes and pushes logs back. If a user closes or disables the agent to bypass DLP controls, you want to know within minutes. You can create alerts that fire if the agent has not been seen online for more than a specified number of minutes.",
+            "If you had full visibility and control over every data transfer happening across your endpoints today — what is the first risk it would take off your plate?"
+          ],
+          "doSteps": [
+            {
+              "action": "Navigate to Device Control then Computers to show online, offline status and last-seen timestamps",
+              "nav": "Device Control → Computers → list: status online or offline, last communication timestamp",
+              "tip": "If a machine is offline but the user is known to be active — that is worth investigating"
+            },
+            {
+              "action": "Show how to create an agent offline alert with a time threshold",
+              "nav": "Alerts section → create alert → trigger: agent offline → time threshold example: 30 minutes",
+              "tip": "Frame the threat: a motivated insider closes the agent to bypass DLP — this alert catches them within minutes"
+            }
+          ],
+          "keyPoints": [
+            "Agent status dashboard: every endpoint online or offline with last communication timestamp",
+            "Agent offline alert fires when agent has not checked in within X minutes",
+            "Logs forward to SIEM via Syslog — compatible with any SIEM on the market"
+          ],
+          "why": "Agent monitoring closes the insider threat loop. A determined insider might try to close the agent — this alert catches them within minutes of doing so.",
+          "checkIn": "Is there a compliance obligation driving this — GDPR, PCI DSS, or an internal data handling policy?"
+        }
+      ],
+      "discovery": [
+        {
+          "question": "Do they currently have any visibility over USB or removable device use?",
+          "hint": "Ask: 'If an employee copied files to a USB drive right now, would you know about it?'",
+          "options": [
+            {
+              "label": "No — zero visibility",
+              "impactType": "ok",
+              "impactText": "Lead with Device Control and the 40+ device type coverage."
+            },
+            {
+              "label": "Group Policy block only",
+              "impactType": "ok",
+              "impactText": "Group Policy is binary. Show the granular control: read-only, serial number whitelist, iPhone charging-only."
+            },
+            {
+              "label": "Basic DLP in place",
+              "impactType": "info",
+              "impactText": "Probe what basic means. Show all the exit points EPP covers that email DLP misses."
+            },
+            {
+              "label": "Full visibility",
+              "impactType": "warn",
+              "impactText": "Probe what tool. Focus on multi-OS coverage and offline enforcement."
+            }
+          ]
+        },
+        {
+          "question": "Do they need to cover Mac or Linux endpoints as well as Windows?",
+          "hint": "Ask: 'Is your endpoint estate Windows-only, or do you also have Mac or Linux?'",
+          "options": [
+            {
+              "label": "Windows only",
+              "impactType": "info",
+              "impactText": "Cross-platform is still a differentiator for future-proofing."
+            },
+            {
+              "label": "Windows and Mac",
+              "impactType": "ok",
+              "impactText": "Lead with the cross-platform story — same policies, same reporting on Mac as Windows."
+            },
+            {
+              "label": "Windows, Mac and Linux",
+              "impactType": "ok",
+              "impactText": "This is EPP's strongest differentiator. Only DLP covering all three at equal depth."
+            },
+            {
+              "label": "Mostly Mac / Linux",
+              "impactType": "ok",
+              "impactText": "Most DLP vendors struggle with Mac and almost none cover Linux properly."
+            }
+          ]
+        },
+        {
+          "question": "Do they have remote or off-network workers?",
+          "hint": "Ask: 'Are your employees primarily office-based, or do you have remote or field workers?'",
+          "options": [
+            {
+              "label": "Office-based only",
+              "impactType": "info",
+              "impactText": "Offline enforcement is still valuable."
+            },
+            {
+              "label": "Hybrid — some remote",
+              "impactType": "ok",
+              "impactText": "Offline enforcement is a real differentiator. Policy follows the device, not the network perimeter."
+            },
+            {
+              "label": "Mostly remote / field workers",
+              "impactType": "ok",
+              "impactText": "Lead with offline enforcement and the agent monitoring story."
+            },
+            {
+              "label": "Fully remote workforce",
+              "impactType": "ok",
+              "impactText": "Network DLP is useless for a fully remote team — endpoint DLP is the only answer."
+            }
+          ]
+        },
+        {
+          "question": "Have they evaluated any DLP competitors?",
+          "hint": "Ask: 'Have you looked at Forcepoint, Symantec, or Microsoft Purview DLP?'",
+          "options": [
+            {
+              "label": "No — first look",
+              "impactType": "ok",
+              "impactText": "No battle card needed."
+            },
+            {
+              "label": "Microsoft Purview DLP",
+              "impactType": "warn",
+              "impactText": "Pre-loading Purview battle card. Purview is M365-focused — EPP extends to all apps and Linux."
+            },
+            {
+              "label": "Forcepoint / Symantec",
+              "impactType": "warn",
+              "impactText": "Pre-loading Forcepoint battle card. Cross-platform depth and offline enforcement."
+            },
+            {
+              "label": "Other DLP tool",
+              "impactType": "info",
+              "impactText": "Cross-platform and offline enforcement are likely the gaps."
+            }
+          ]
+        }
+      ],
+      "objections": [
+        {
+          "question": "We have Microsoft Purview DLP already",
+          "answer": "Purview covers M365 apps well — Endpoint Protector extends that to all applications on the endpoint, including personal webmail, cloud storage apps, USB devices, and Linux and Mac machines. They work well together rather than as alternatives."
+        },
+        {
+          "question": "DLP tools generate too many false positives",
+          "answer": "That depends on how the policy is built. Endpoint Protector uses threshold-based content scoring so a document needs to match multiple criteria before a block fires. You can also run in Report only mode first to tune policies before enforcing them."
+        },
+        {
+          "question": "Can users get around it if they have local admin rights?",
+          "answer": "If a user has local admin rights they could uninstall the agent. That is why agent status monitoring exists — if the agent goes offline unexpectedly, an alert fires. It does not make tampering impossible, but it makes tampering visible and caught within minutes."
+        }
+      ],
+      "competitors": [
+        {
+          "key": "purview",
+          "label": "Microsoft Purview DLP",
+          "points": [
+            {
+              "headline": "All apps, not just M365.",
+              "detail": "Purview DLP covers Microsoft 365 applications. Endpoint Protector covers all applications on the device — personal webmail, cloud storage apps, messaging tools, and every other exit point."
+            },
+            {
+              "headline": "Linux and Mac at equal depth.",
+              "detail": "Purview's Mac support is improving but Linux coverage is minimal. EPP covers Windows, Mac, and Linux at equal policy depth — the only DLP solution that genuinely does this."
+            },
+            {
+              "headline": "Offline enforcement.",
+              "detail": "Purview requires connectivity to enforce policies. EPP works when the device is completely off the corporate network — critical for remote and field workers."
+            }
+          ]
+        },
+        {
+          "key": "forcepoint",
+          "label": "Forcepoint",
+          "points": [
+            {
+              "headline": "Linux support is real.",
+              "detail": "Forcepoint's Linux coverage is limited. EPP provides full DLP enforcement on Linux endpoints — same policies, same reporting, same controls as Windows and Mac."
+            },
+            {
+              "headline": "Granular controls reduce user friction.",
+              "detail": "Forcepoint's approach can be heavy-handed. EPP uses granular policy controls: read-only USB, serial number whitelisting, iPhone charging-only. Security without daily user complaints."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "pingcastle",
+      "name": "Netwrix PingCastle Enterprise",
+      "tagline": "Active Directory Security Assessment",
+      "family": "Netwrix PingCastle Enterprise — AD Security",
+      "moduleLabel": null,
+      "closingQuestion": "If you could see your exact Active Directory maturity level today, and a clear roadmap showing how to improve it — what would that change about how your team prioritises security work?",
+      "resonatedOptions": [
+        "Maturity Level framework",
+        "Action Plan with task assignment",
+        "Rules Matrix — strategic prioritisation",
+        "MITRE ATT&CK mapping",
+        "Executive dashboards",
+        "Historical maturity timeline",
+        "Free version XML import",
+        "Agentless low-privilege scan"
+      ],
+      "steps": [
+        {
+          "title": "Opening — NIST Context and Platform Overview",
+          "durationMinutes": 3,
+          "optional": false,
+          "talkTrack": [
+            "The aim of this session is straightforward — I want to show you how PingCastle Enterprise gives you a clear, prioritised, and actionable picture of your Active Directory security posture.",
+            "If we think about Active Directory security through the lens of the NIST framework — Identify, Protect, Detect, Respond, Recover — PingCastle Enterprise sits at that very first stage: Identify. It runs a deep scan, uncovers vulnerabilities based on close to 200 rules, and gives you a prioritised list of exactly what to fix and why.",
+            "The remediation is always a manual process — by design. You do not want a tool automatically making changes to AD without human review. PingCastle eliminates the guesswork. Scan, fix, rescan. Your security posture measurably improves over time."
+          ],
+          "doSteps": [
+            {
+              "action": "Log in to the PingCastle Enterprise web portal",
+              "nav": "Browser → PingCastle Enterprise URL → sign in",
+              "tip": "Point out: Windows application on IIS, SQL database (SQL Express supported), multi-auth: Google Authenticator, SAML, Okta, SimpleID"
+            },
+            {
+              "action": "Show scheduled scan options and the historical scan list",
+              "nav": "Portal home → scan scheduling section → historical scan list with dates and risk scores",
+              "tip": "If they use the free version: all their existing XML reports can be imported here — full history preserved"
+            }
+          ],
+          "keyPoints": [
+            "NIST Stage 1 — Identify: find your AD vulnerabilities before attackers do",
+            "Close to 200 rules: stale accounts, privileged accounts, trusts, anomalies",
+            "Scan, fix, rescan: continuous improvement not a one-time assessment",
+            "Web portal: scheduled scans, complete history, multi-domain management",
+            "Free version XML import: existing history preserved when upgrading"
+          ],
+          "why": "Framing PingCastle as the NIST Identify stage immediately elevates the conversation from a scan tool to a security programme component. That framing matters in board conversations and audit responses.",
+          "checkIn": "How are you currently assessing the security posture of your Active Directory — is there a regular scan or health check in place today?"
+        },
+        {
+          "title": "Infrastructure — Forest and Domain View",
+          "durationMinutes": 4,
+          "optional": false,
+          "talkTrack": [
+            "From the Infrastructure section we can start drilling down into scans. You can view your environment at a domain level or at a forest level. Here I have my root domain with five child domains.",
+            "This scale is an aggregated risk score across all scanned subdomains in the forest. PingCastle breaks risk into four categories: stale accounts, privileged accounts, trusts, and anomalies.",
+            "In the Score Detail, you can see the risk level for each subdomain, its maturity level, and the number of identified risks per category."
+          ],
+          "doSteps": [
+            {
+              "action": "Navigate to Infrastructure then click Forest",
+              "nav": "Left navigation → Infrastructure section → Forest view",
+              "tip": "If they have a single domain, explain the structure is the same — just one domain listed"
+            },
+            {
+              "action": "Click nwxlab.com or your demo root domain to open the report",
+              "nav": "Forest tree → click nwxlab.com → domain report loads",
+              "tip": "Mouse over each risk category indicator: stale accounts, privileged accounts, trusts, anomalies"
+            },
+            {
+              "action": "Scroll down to Score Detail and click into a child domain",
+              "nav": "Scroll down → Score Detail section → table with Domain, Risk Level, Maturity, Risk counts → click military.nwxlab.com",
+              "tip": "Compare risk levels across domains — which domain needs the most attention?"
+            }
+          ],
+          "keyPoints": [
+            "Forest view: all domains with individual risk scores in one place",
+            "Four risk categories: stale accounts, privileged accounts, trusts, anomalies",
+            "Score Detail: risk level per domain plus maturity level plus finding count",
+            "Drill from forest to domain to individual finding in a few clicks"
+          ],
+          "why": "The forest-level view is the executive summary. A CISO can see the entire AD estate and identify which domain is their biggest risk without reading a 200-page report.",
+          "checkIn": "Are you managing a single domain, or do you have a more complex forest structure with multiple child domains?"
+        },
+        {
+          "title": "Maturity Level — Structured Remediation Path",
+          "durationMinutes": 4,
+          "optional": false,
+          "talkTrack": [
+            "The maturity level is exclusive to the paid Enterprise version. The goal is to reach maturity level 5. Right now my level is 1. To reach level 2, I need to complete a specific set of tasks — each one comes with a technical explanation, the advised solution, and referenced documentation.",
+            "Once you have completed level 2 tasks, they become level 3 tasks — and so on up the ladder. It turns what can feel like an overwhelming list of findings into a structured sequenced project plan."
+          ],
+          "doSteps": [
+            {
+              "action": "Navigate to the Maturity Level section in the domain report",
+              "nav": "Domain report → scroll down → Maturity Level section",
+              "tip": "Read through one or two level 2 tasks to show the depth of guidance"
+            },
+            {
+              "action": "Click the Level 2 tab then Level 3 to show the progressive structure",
+              "nav": "Maturity Level tabs → click Level 2 → click Level 3",
+              "tip": "Completing level 2 builds toward level 3 — tasks accumulate"
+            },
+            {
+              "action": "Hover over a task with No Action Plan label then click into it to show the assignment flow",
+              "nav": "Task with No Action Plan badge → click → assignment panel opens",
+              "tip": ""
+            },
+            {
+              "action": "Set priority, assign to James, set a deadline, then Save",
+              "nav": "Task detail → Priority dropdown → Assignee: James → Due Date → Save",
+              "tip": "This is the project management layer built directly into the security tool"
+            }
+          ],
+          "keyPoints": [
+            "Maturity levels 1 to 5: structured improvement ladder exclusive to Enterprise",
+            "Each task includes technical guidance, advised solution, and documentation links",
+            "Tasks build on each other: completing level 2 contributes toward level 3",
+            "Assign tasks to people with deadlines — accountability built in",
+            "Auto-closes when PingCastle scan no longer finds the finding — no manual completion needed"
+          ],
+          "why": "The maturity level framework is the single biggest differentiator between the free tool and Enterprise. It turns a list of vulnerabilities into a project plan with owners and deadlines.",
+          "checkIn": "When vulnerabilities are identified in AD, how do you currently track and assign the remediation work — is there a formal process or is it fairly informal?"
+        },
+        {
+          "title": "Action Plan, MITRE ATT&CK and Maturity Timeline",
+          "durationMinutes": 4,
+          "optional": false,
+          "talkTrack": [
+            "The Action Plan view consolidates everything assigned — who owns each task, when it was assigned, criticality level, risk ID, and deadline. A proper accountability tracker built directly into the platform.",
+            "Because PingCastle continuously scans, the moment a rule no longer finds a finding, it automatically closes that task and updates your maturity level. Progress is tracked without any manual effort.",
+            "The Evolution of Maturity visualisation shows where you are today — and because tasks have been assigned with deadlines, it projects forward and shows when your maturity level will improve. This is the chart you take to a board meeting."
+          ],
+          "doSteps": [
+            {
+              "action": "Scroll up and click Action Plan to show the consolidated view of all assigned tasks",
+              "nav": "Domain report → Action Plan button or tab → task list with owner, deadline, criticality, risk ID",
+              "tip": ""
+            },
+            {
+              "action": "Click Last Report then scroll to the MITRE ATT&CK Framework section",
+              "nav": "Last Report button → scroll down → MITRE ATT&CK section",
+              "tip": "Show one or two specific technique mappings for security-aware audiences"
+            },
+            {
+              "action": "Click Timeline tab then History tab then scroll to Evolution of Maturity chart",
+              "nav": "Timeline tab → History tab → scroll down → Evolution of Maturity line chart",
+              "tip": "The forward projection is the board-meeting moment — point to when maturity level 3 is expected"
+            }
+          ],
+          "keyPoints": [
+            "Action Plan: all tasks in one tracker with owner, deadline, criticality, risk ID",
+            "Auto-closes when finding is resolved in the next scan — no manual tracking",
+            "MITRE ATT&CK: every finding mapped to specific attack techniques and mitigations",
+            "Evolution of Maturity: current level plus projected improvement curve based on task deadlines"
+          ],
+          "why": "Showing a board we will reach maturity level 3 by March and then demonstrating you did is how IT security earns executive credibility.",
+          "checkIn": "Do you need to report on your AD security posture to senior leadership or a board?"
+        },
+        {
+          "title": "Executive Dashboard and Rules Matrix",
+          "durationMinutes": 5,
+          "optional": false,
+          "talkTrack": [
+            "The Dashboard section is designed for senior stakeholders. The Maturity Assessment shows: are we covering all domains? Have we assigned ownership to tasks? What is our maturity level across the organisation?",
+            "The Rules Matrix is one of the most powerful views in the platform. Along the top are close to 200 individual rules PingCastle checks for. Down the left are all the domains you have scanned. White means no finding. Red is critical. Orange is medium. Yellow is low.",
+            "By identifying which rules appear as findings across multiple domains, you can prioritise the highest-impact fixes first."
+          ],
+          "doSteps": [
+            {
+              "action": "Navigate to Dashboard then Maturity Assessment",
+              "nav": "Dashboard section → Maturity Assessment → coverage view",
+              "tip": "For multi-domain: show the per-entity maturity comparison"
+            },
+            {
+              "action": "Navigate to Dashboard then Risk Score",
+              "nav": "Dashboard → Risk Score → critical, medium, low distribution across entities as KPIs",
+              "tip": "This is the C-level view — same data as the Rules Matrix aggregated into clean KPIs"
+            },
+            {
+              "action": "Navigate to Dashboard then Remediation then Rules Matrix",
+              "nav": "Dashboard → Remediation → Rules Matrix",
+              "tip": "Default view may be dense — apply settings immediately"
+            },
+            {
+              "action": "Click Settings then Order by Maturity, hide untriggered rules, hide no-report domains, then Apply",
+              "nav": "Rules Matrix → Settings → Order: Maturity → Hide untriggered: Yes → Hide no-report domains: Yes → Apply",
+              "tip": "Now point to a column that is red across multiple domains — that is the highest-impact fix"
+            }
+          ],
+          "keyPoints": [
+            "Dashboard Maturity Assessment: coverage, task ownership, entity comparison — board-ready",
+            "Risk Score KPIs: critical, medium, low distribution across the organisation",
+            "Rules Matrix: close to 200 rules across all domains — colour-coded at a glance",
+            "Filter to triggered rules only — focus on what actually exists in your environment",
+            "Cross-domain rules: fixing one finding improves multiple domains simultaneously"
+          ],
+          "why": "The Rules Matrix is the strategic planning tool that separates good AD security programmes from great ones. Show it to an IT Director and they immediately understand which fixes give the most return on effort.",
+          "checkIn": "Is there a compliance framework driving this — Cyber Essentials, ISO 27001, NIST — that you need your AD posture to align with?"
+        },
+        {
+          "title": "Configuration, RBAC and Close",
+          "durationMinutes": 5,
+          "optional": false,
+          "talkTrack": [
+            "The Configuration section is where platform administration lives — role-based access control so different IT teams only see their own domain data, rule exceptions for known or accepted risks, and user management with two-factor authentication.",
+            "If you have been running the free version of PingCastle for any length of time and have XML reports saved, you can import them all here. The platform picks up that historical data and shows your maturity level across the full period. You get credit for the work you have already done.",
+            "PingCastle is agentless. The scan requires little to no elevated privilege for the vast majority of what you have seen today. It is a lightweight, low-impact scan that can be up and running within hours.",
+            "If you could see your exact Active Directory maturity level today, and a clear roadmap showing how to improve it — what would that change about how your team prioritises security work?"
+          ],
+          "doSteps": [
+            {
+              "action": "Navigate to Configuration and show role-based access control options",
+              "nav": "Left nav → Configuration → Role-based access → assign entities to admin groups",
+              "tip": "Example: UK IT team only sees UK domain data. US IT team only sees US domain."
+            },
+            {
+              "action": "Hover over Rules Exceptions to show custom exception capability",
+              "nav": "Configuration → Rules Exceptions → hover to show: create exception for known risk",
+              "tip": ""
+            },
+            {
+              "action": "Point to Import Reports to reinforce the free version import capability",
+              "nav": "Configuration → Import Reports → XML file import option",
+              "tip": "For free-version users: all your historical XML reports come with you"
+            },
+            {
+              "action": "Ask the closing question and stop talking",
+              "nav": "Stop sharing screen — make it a conversation",
+              "tip": ""
+            }
+          ],
+          "keyPoints": [
+            "RBAC: domain-scoped access — each IT team sees only their own domain",
+            "Rule exceptions: document accepted risks without contaminating the overall score",
+            "Free version XML import: full historical scan data preserved when moving to Enterprise",
+            "Agentless: minimal privilege required, no agent to deploy on domain controllers"
+          ],
+          "why": "For free-version users, offer to import their existing XML reports. Seeing their own historical data in the Enterprise portal is the most powerful close possible — it is their environment, not a demo environment.",
+          "checkIn": ""
+        }
+      ],
+      "discovery": [
+        {
+          "question": "Is there currently a regular Active Directory health assessment in place?",
+          "hint": "Ask: 'Do you have a regular process for scanning and scoring your Active Directory security posture?'",
+          "options": [
+            {
+              "label": "No process at all",
+              "impactType": "ok",
+              "impactText": "The NIST Identify framing works perfectly here. AD security is where most breaches start."
+            },
+            {
+              "label": "Occasional pen test",
+              "impactType": "ok",
+              "impactText": "A pen test is a snapshot. PingCastle is continuous."
+            },
+            {
+              "label": "Using PingCastle free version",
+              "impactType": "ok",
+              "impactText": "Enterprise adds maturity framework, action plan, MITRE, historical tracking. And XML import preserves their history."
+            },
+            {
+              "label": "Some other tool",
+              "impactType": "info",
+              "impactText": "PingCastle provides AD-specific depth a SIEM or general tool can't match."
+            }
+          ]
+        },
+        {
+          "question": "What is driving the conversation — compliance, board reporting, or incident?",
+          "hint": "Ask: 'Is there a specific compliance framework or upcoming audit?'",
+          "options": [
+            {
+              "label": "Cyber Essentials / Plus",
+              "impactType": "ok",
+              "impactText": "AD security posture is directly relevant to Cyber Essentials."
+            },
+            {
+              "label": "ISO 27001",
+              "impactType": "ok",
+              "impactText": "ISO 27001 requires demonstrable AD security controls."
+            },
+            {
+              "label": "NIST framework",
+              "impactType": "ok",
+              "impactText": "PingCastle sits at NIST Identify stage. The MITRE ATT&CK mapping completes the picture."
+            },
+            {
+              "label": "Board / exec visibility",
+              "impactType": "ok",
+              "impactText": "The Evolution of Maturity chart and executive dashboards are built for this."
+            },
+            {
+              "label": "Post-incident hardening",
+              "impactType": "warn",
+              "impactText": "Lead with the risk score and the rules that were likely violated."
+            }
+          ]
+        },
+        {
+          "question": "How complex is their AD environment?",
+          "hint": "Ask: 'Are you managing a single domain, or a more complex forest structure?'",
+          "options": [
+            {
+              "label": "Single domain",
+              "impactType": "info",
+              "impactText": "Full demo is relevant — show the risk score, maturity level, and action plan."
+            },
+            {
+              "label": "Multiple domains — same forest",
+              "impactType": "ok",
+              "impactText": "Lead with the Forest view and Rules Matrix."
+            },
+            {
+              "label": "Multiple forests",
+              "impactType": "ok",
+              "impactText": "The Cartography and trust map views are essential here."
+            },
+            {
+              "label": "Very complex — external trusts",
+              "impactType": "warn",
+              "impactText": "Trust risks are one of the four scoring categories. The trust map is a genuine differentiator."
+            }
+          ]
+        },
+        {
+          "question": "Have they evaluated any competitors?",
+          "hint": "Ask: 'Have you looked at BloodHound, Tenable, or Microsoft Secure Score?'",
+          "options": [
+            {
+              "label": "No — first look",
+              "impactType": "ok",
+              "impactText": "No battle card needed."
+            },
+            {
+              "label": "BloodHound Enterprise",
+              "impactType": "warn",
+              "impactText": "PingCastle covers broader AD hygiene. BloodHound is attack path focus — they complement each other."
+            },
+            {
+              "label": "Microsoft Secure Score",
+              "impactType": "warn",
+              "impactText": "Secure Score is cloud-focused. PingCastle goes deep into on-prem AD."
+            },
+            {
+              "label": "Tenable / other",
+              "impactType": "info",
+              "impactText": "PingCastle is AD-specific — much deeper AD coverage than general vuln scanners."
+            }
+          ]
+        }
+      ],
+      "objections": [
+        {
+          "question": "We already use the free version of PingCastle",
+          "answer": "The free version gives you a point-in-time report. Enterprise adds scheduled scanning, historical tracking, the maturity level framework, task assignment with deadlines, executive dashboards, and MITRE ATT&CK mapping. And you can import all your existing XML reports — your history comes with you."
+        },
+        {
+          "question": "We have Microsoft Secure Score for this",
+          "answer": "Secure Score covers your M365 and Azure posture broadly. PingCastle goes deep into on-premises Active Directory specifically — close to 200 AD-specific rules, the maturity level framework, and an action plan system that Secure Score does not have."
+        },
+        {
+          "question": "How much privilege does the scanner need?",
+          "answer": "PingCastle is agentless and requires little to no elevated privilege for the vast majority of scans. A small number of deeper checks benefit from elevated access, but the core scan runs with standard domain user rights."
+        }
+      ],
+      "competitors": [
+        {
+          "key": "microsoft",
+          "label": "Microsoft Secure Score",
+          "points": [
+            {
+              "headline": "200 AD-specific rules vs broad cloud scoring.",
+              "detail": "Microsoft Secure Score covers your M365 and Azure posture broadly. PingCastle checks close to 200 Active Directory-specific rules — trust relationships, Kerberoasting exposure, certificate template ACLs."
+            },
+            {
+              "headline": "Maturity framework and action plan.",
+              "detail": "Secure Score shows you a score. PingCastle Enterprise gives you a maturity level (1-5), tasks assigned to specific people with deadlines, and an auto-closing action plan as findings are remediated."
+            },
+            {
+              "headline": "On-premises is a first-class citizen.",
+              "detail": "Secure Score is cloud-first. PingCastle was built specifically for on-premises Active Directory — the place where most organisations still have the greatest AD security debt."
+            }
+          ]
+        },
+        {
+          "key": "bloodhound",
+          "label": "BloodHound Enterprise",
+          "points": [
+            {
+              "headline": "Different tools, different focus — complementary.",
+              "detail": "BloodHound Enterprise maps attack paths. PingCastle measures AD security hygiene and compliance posture. They answer different questions and work well together."
+            },
+            {
+              "headline": "Broader AD hygiene coverage.",
+              "detail": "BloodHound focuses on attack path analysis specifically. PingCastle's 200 rules cover stale accounts, trust risks, privileged account hygiene, certificate templates — a broader hygiene baseline."
+            }
+          ]
+        },
+        {
+          "key": "tenable",
+          "label": "Tenable / Vuln Scanners",
+          "points": [
+            {
+              "headline": "AD security is a different discipline.",
+              "detail": "Tenable and general vulnerability scanners focus on CVEs and patch levels. PingCastle focuses on Active Directory misconfiguration — how your AD is configured is often more exploitable than unpatched CVEs."
+            },
+            {
+              "headline": "No credentials or agents needed.",
+              "detail": "General vulnerability scanners typically need privileged credentials or agents. PingCastle runs with a standard domain user account from any workstation — no agent deployment required."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "kb": [
+    {
+      "productSlugs": [
+        "auditor",
+        "entraid"
+      ],
+      "keywords": [
+        "90 days",
+        "retention",
+        "how far back",
+        "6 months",
+        "history"
+      ],
+      "question": "Can you run reports over 90 days?",
+      "answer": "Yes — the audit database retains data for 6 months by default. If you need longer retention, Netwrix Long-Term Archive can store events for up to 10 years."
+    },
+    {
+      "productSlugs": [
+        "auditor",
+        "entraid"
+      ],
+      "keywords": [
+        "alert",
+        "slack",
+        "teams",
+        "notification",
+        "channel",
+        "delivery"
+      ],
+      "question": "What alert channels are available?",
+      "answer": "Out of the box, alerts are delivered by email or SMS only. Slack is not natively supported, but it is possible via REST API — for example, there are pre-built add-ons for ITSM platforms like ServiceNow."
+    },
+    {
+      "productSlugs": [
+        "auditor",
+        "entraid"
+      ],
+      "keywords": [
+        "siem",
+        "splunk",
+        "qradar",
+        "export",
+        "cef",
+        "event log"
+      ],
+      "question": "Can we send data into our SIEM?",
+      "answer": "Yes. Netwrix Auditor can export data to any SIEM in event log format or CEF via the free SIEM add-ons from the Netwrix add-on store."
+    },
+    {
+      "productSlugs": [
+        "auditor",
+        "entraid"
+      ],
+      "keywords": [
+        "account lockout",
+        "locked out",
+        "lockout cause",
+        "investigate lockout"
+      ],
+      "question": "Can we investigate account lockouts?",
+      "answer": "Yes. Each lockout event includes the originating workstation. There is also a free tool called Account Lockout Examiner in the Netwrix portfolio that can assist with deeper investigation."
+    },
+    {
+      "productSlugs": [
+        "auditor",
+        "entraid"
+      ],
+      "keywords": [
+        "powershell",
+        "remediation",
+        "response action",
+        "script"
+      ],
+      "question": "Are response actions done via PowerShell?",
+      "answer": "Yes. Any response action or remediation within Netwrix Auditor is executed via PowerShell scripting."
+    },
+    {
+      "productSlugs": [
+        "epp"
+      ],
+      "keywords": [
+        "mac",
+        "linux",
+        "windows",
+        "all operating systems",
+        "cross platform"
+      ],
+      "question": "Does Endpoint Protector support Mac, Windows, and Linux?",
+      "answer": "Yes — Endpoint Protector supports all three. It is the only DLP solution that covers Windows, Mac, and Linux with the same depth and a single management console."
+    },
+    {
+      "productSlugs": [
+        "epp"
+      ],
+      "keywords": [
+        "lightweight",
+        "performance",
+        "impact",
+        "agent footprint",
+        "slow down"
+      ],
+      "question": "Will the agent slow down our computers?",
+      "answer": "The Endpoint Protector agent has a very small footprint with almost no performance impact on the endpoint."
+    },
+    {
+      "productSlugs": [
+        "1secure"
+      ],
+      "keywords": [
+        "what is 1secure",
+        "what does it do",
+        "overview",
+        "saas",
+        "azure",
+        "multi tenant"
+      ],
+      "question": "What is Netwrix 1Secure?",
+      "answer": "Netwrix 1Secure is a Microsoft Azure-hosted, multi-tenant SaaS application that provides a single location to manage both on-premises and cloud environments. It collects data from user environments and notifies you of actions such as account deletions, group membership changes, and configuration changes."
+    },
+    {
+      "productSlugs": [
+        "1secure"
+      ],
+      "keywords": [
+        "copilot",
+        "microsoft copilot",
+        "ai activity",
+        "copilot monitoring"
+      ],
+      "question": "Can 1Secure monitor what Microsoft Copilot is doing?",
+      "answer": "Yes — 1Secure includes a connector that monitors Microsoft Copilot activity within SharePoint. This is a differentiating capability as most audit tools do not yet have explicit Copilot coverage."
+    },
+    {
+      "productSlugs": [
+        "privilege"
+      ],
+      "keywords": [
+        "what does privilege secure do",
+        "what is it",
+        "core function",
+        "overview"
+      ],
+      "question": "What does Netwrix Privilege Secure do?",
+      "answer": "It manages and secures privileged access to critical systems and data. The core principle is just-in-time access — privileged accounts are granted access only when needed, and that access is automatically removed afterwards."
+    },
+    {
+      "productSlugs": [
+        "privilege"
+      ],
+      "keywords": [
+        "byov",
+        "bring your own vault",
+        "other pam",
+        "cyberark vault"
+      ],
+      "question": "Does Privilege Secure work with other PAM vaults?",
+      "answer": "Yes — Netwrix calls this Bring Your Own Vault (BYOV). Privilege Secure can use managed accounts stored in other vaults, including those from PAM competitors like CyberArk."
+    },
+    {
+      "productSlugs": [
+        "dataclass"
+      ],
+      "keywords": [
+        "dsar",
+        "data subject access request",
+        "gdpr request",
+        "right of access"
+      ],
+      "question": "How does NDC handle DSARs?",
+      "answer": "NDC has a dedicated DSAR module with role-based access controls so that DSAR submissions and result review can be separated. Searches are queued and can be run immediately or scheduled."
+    },
+    {
+      "productSlugs": [
+        "dataclass"
+      ],
+      "keywords": [
+        "what sources",
+        "connectors",
+        "sharepoint",
+        "exchange",
+        "sql",
+        "box",
+        "dropbox",
+        "google drive"
+      ],
+      "question": "What data sources does NDC connect to?",
+      "answer": "NDC supports unlimited sources: Windows file shares, SharePoint on-prem and Online, Exchange, SQL Server, Oracle, MySQL, Nutanix Files, Dell EMC, NetApp, Box, Dropbox, and Google Drive."
+    },
+    {
+      "productSlugs": [
+        "pingcastle"
+      ],
+      "keywords": [
+        "what is pingcastle",
+        "overview",
+        "core function",
+        "security assessment"
+      ],
+      "question": "What is PingCastle?",
+      "answer": "PingCastle is a security assessment and auditing tool for CISOs, Security Auditors, and IT Professionals working with Active Directory and Entra ID. It collects comprehensive information, analyses for security risks, and generates detailed HTML reports with actionable findings."
+    },
+    {
+      "productSlugs": [
+        "pingcastle"
+      ],
+      "keywords": [
+        "risk score",
+        "scoring",
+        "four categories",
+        "privileged accounts",
+        "trusts",
+        "stale objects"
+      ],
+      "question": "How does PingCastle score AD security risk?",
+      "answer": "PingCastle calculates an overall security score based on four categories, each scored up to 100 points: Privileged Accounts, Trusts, Stale Objects, and Security Anomalies. The overall score is the maximum across these four categories — lower is better."
+    },
+    {
+      "productSlugs": [],
+      "keywords": [
+        "netwrix ai",
+        "what is netwrix ai",
+        "ai service",
+        "machine learning"
+      ],
+      "question": "What is Netwrix AI?",
+      "answer": "Netwrix AI is the AI service at the core of the 1Secure platform. It provides AI-native capabilities that unify and enhance Netwrix solutions by using AI and machine learning to draw on context from connected Netwrix products."
+    },
+    {
+      "productSlugs": [],
+      "keywords": [
+        "password policy enforcer",
+        "weak passwords",
+        "password enforcement"
+      ],
+      "question": "What does Password Policy Enforcer do?",
+      "answer": "It enforces strong, custom password policies in on-premises Active Directory beyond the built-in AD capabilities. It blocks weak, reused, or compromised passwords at the moment of password change — giving users real-time feedback rather than a vague rejection message."
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Light/dark tokens. "system" follows the OS; data-theme pins a choice. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #14171f;
+  --muted: #5b6475;
+  --border: #dfe3ea;
+  --primary: #2453d4;
+  --primary-text: #ffffff;
+  --danger: #b42318;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1218;
+    --surface: #171b23;
+    --text: #e8ebf1;
+    --muted: #9aa3b4;
+    --border: #2a303c;
+    --primary: #6d93ff;
+    --primary-text: #0b0e14;
+    --danger: #ff8a80;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f1218;
+  --surface: #171b23;
+  --text: #e8ebf1;
+  --muted: #9aa3b4;
+  --border: #2a303c;
+  --primary: #6d93ff;
+  --primary-text: #0b0e14;
+  --danger: #ff8a80;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-text: var(--primary-text);
+  --color-danger: var(--danger);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}

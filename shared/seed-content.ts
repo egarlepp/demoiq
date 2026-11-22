@@ -1,0 +1,69 @@
+import { z } from "zod";
+
+/**
+ * The portable content format DemoIQ imports from (and, in a later step, exports to).
+ * `seed/content.json` holds the content extracted from the original single-file HTML tool.
+ */
+const slug = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, "lower-case letters, digits and dashes only");
+const nonEmpty = z.string().trim().min(1);
+
+export const seedContentSchema = z.object({
+  version: z.literal(1),
+  source: z.string(),
+  personas: z.array(z.object({ slug, label: nonEmpty })),
+  pains: z.array(z.object({ slug, label: nonEmpty })),
+  products: z.array(
+    z.object({
+      slug,
+      name: nonEmpty,
+      tagline: z.string(),
+      family: nonEmpty,
+      moduleLabel: z.string().nullable(),
+      closingQuestion: z.string(),
+      resonatedOptions: z.array(nonEmpty),
+      steps: z.array(
+        z.object({
+          title: nonEmpty,
+          durationMinutes: z.number().int().min(0).max(120),
+          optional: z.boolean(),
+          talkTrack: z.array(z.string()),
+          doSteps: z.array(z.object({ action: z.string(), nav: z.string(), tip: z.string() })),
+          keyPoints: z.array(z.string()),
+          why: z.string(),
+          checkIn: z.string(),
+        }),
+      ),
+      discovery: z.array(
+        z.object({
+          question: nonEmpty,
+          hint: z.string(),
+          options: z.array(
+            z.object({
+              label: nonEmpty,
+              impactType: z.enum(["ok", "warn", "info"]),
+              impactText: z.string(),
+            }),
+          ),
+        }),
+      ),
+      objections: z.array(z.object({ question: nonEmpty, answer: nonEmpty })),
+      competitors: z.array(
+        z.object({
+          key: slug,
+          label: nonEmpty,
+          points: z.array(z.object({ headline: nonEmpty, detail: z.string() })),
+        }),
+      ),
+    }),
+  ),
+  kb: z.array(
+    z.object({
+      productSlugs: z.array(slug),
+      keywords: z.array(z.string()),
+      question: nonEmpty,
+      answer: nonEmpty,
+    }),
+  ),
+});
+
+export type SeedContent = z.infer<typeof seedContentSchema>;

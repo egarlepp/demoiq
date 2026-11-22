@@ -149,6 +149,93 @@ describe.skipIf(!url)("DemoIQ API", () => {
     }
   });
 
+  describe("demos", () => {
+    const productOf = async (agent: ReturnType<typeof request.agent>) => {
+      const catalog = (await agent.get("/api/content/catalog")).body.data as { products: { slug: string }[]; pains: { slug: string; productSlugs: string[] }[]; personas: { slug: string; group: string }[] };
+      const slug = catalog.products[0]!.slug;
+      const pkg = (await agent.get(`/api/content/products/${slug}`)).body.data as { steps: { id: string }[]; discovery: { id: string; options: { label: string }[] }[] };
+      return { catalog, slug, pkg };
+    };
+
+    it("exposes the starter taxonomy in the catalog", async () => {
+      const admin = await signIn("admin@example.com", "admin-password-123");
+      const { catalog } = await productOf(admin);
+      expect(catalog.personas.find((p) => p.slug === "ciso")?.group).toBe("Security");
+      expect(catalog.pains.find((p) => p.slug === "dlp")?.productSlugs).toContain("epp");
+    });
+
+    it("runs a demo from setup to wrap-up", async () => {
+      const se = await (async () => {
+        const admin = await signIn("admin@example.com", "admin-password-123");
+        await admin.post("/api/admin/users").send({ email: "se@example.com", displayName: "SE", role: "se", password: "se-password-1234" });
+        return signIn("se@example.com", "se-password-1234");
+      })();
+      const { slug, pkg } = await productOf(se);
+
+      const created = await se.post("/api/demos").send({ productSlug: slug, prospectName: "Acme", painSlug: "visibility", personaSlugs: ["ciso", "ciso", "cfo-missing"] });
+      expect(created.status).toBe(400);
+      expect(created.body.error.code).toBe("unknown_persona");
+
+      const demo = (await se.post("/api/demos").send({ productSlug: slug, prospectName: "Acme", painSlug: "visibility", personaSlugs: ["ciso", "ciso"] })).body.data;
+      expect(demo.personaSlugs).toEqual(["ciso"]);
+      expect(demo.startedAt).toBeNull();
+
+      const q = pkg.discovery[0]!;
+      const [s1, s2] = pkg.steps;
+      const patched = await se.patch(`/api/demos/${demo.id}`).send({
+        discoveryAnswers: { [q.id]: q.options[0]!.label },
+        started: true,
+        currentStepIndex: 1,
+        stepSeconds: { [s1!.id]: 95 },
+        skippedStepIds: [s2!.id, s2!.id],
+        stepNotes: { [s1!.id]: "Liked the dashboard" },
+        competitorsMentioned: ["Varonis"],
+      });
+      expect(patched.status).toBe(200);
+      expect(patched.body.data.startedAt).not.toBeNull();
+      expect(patched.body.data.skippedStepIds).toEqual([s2!.id]);
+
+      // Rescue queries append, newest kept.
+      await se.patch(`/api/demos/${demo.id}`).send({ rescueQuery: { question: "Does it do X?", kbEntryId: null } });
+      const two = await se.patch(`/api/demos/${demo.id}`).send({ rescueQuery: { question: "And Y?", kbEntryId: null } });
+      expect(two.body.data.rescueQueries.map((r: { question: string }) => r.question)).toEqual(["Does it do X?", "And Y?"]);
+
+      // Ids from another product are refused.
+      const otherSlug = (await se.get("/api/content/catalog")).body.data.products[1].slug as string;
+      const otherStep = (await se.get(`/api/content/products/${otherSlug}`)).body.data.steps[0].id as string;
+      expect((await se.patch(`/api/demos/${demo.id}`).send({ stepSeconds: { [otherStep]: 5 } })).body.error.code).toBe("unknown_step");
+
+      // Someone else's demo is invisible; an admin can read it but not change it.
+      const admin = await signIn("admin@example.com", "admin-password-123");
+      expect((await admin.get(`/api/demos/${demo.id}`)).status).toBe(200);
+      expect((await admin.patch(`/api/demos/${demo.id}`).send({ prospectName: "Hijack" })).status).toBe(403);
+      expect((await admin.get("/api/demos")).body.data.some((d: { id: string }) => d.id === demo.id)).toBe(false);
+
+      const done = await se.post(`/api/demos/${demo.id}/complete`).send({ resonated: ["Risk"], nextStep: "POC or trial", wrapUpNotes: "Call Tuesday" });
+      expect(done.status).toBe(200);
+      expect(done.body.data).toMatchObject({ status: "completed", nextStep: "POC or trial" });
+      expect(done.body.data.endedAt).not.toBeNull();
+
+      expect((await se.patch(`/api/demos/${demo.id}`).send({ prospectName: "Late" })).status).toBe(409);
+      expect((await se.post(`/api/demos/${demo.id}/complete`).send({})).status).toBe(409);
+      expect((await se.post("/api/demos/" + demo.id + "/complete").send({ nextStep: "Lunch" })).status).toBe(409);
+
+      const mine = (await se.get("/api/demos")).body.data;
+      expect(mine[0]).toMatchObject({ id: demo.id, status: "completed", prospectName: "Acme" });
+    });
+
+    it("validates wrap-up input and lets a presenter abandon a demo", async () => {
+      const se = await signIn("se@example.com", "se-password-1234");
+      const { slug } = await productOf(se);
+      const demo = (await se.post("/api/demos").send({ productSlug: slug })).body.data;
+      expect((await se.post(`/api/demos/${demo.id}/complete`).send({ nextStep: "Lunch" })).status).toBe(400);
+      expect((await se.patch(`/api/demos/${demo.id}`).send({})).status).toBe(400);
+      expect((await se.get("/api/demos/not-a-uuid")).status).toBe(400);
+      const abandoned = await se.post(`/api/demos/${demo.id}/abandon`);
+      expect(abandoned.body.data.status).toBe("abandoned");
+    });
+  });
+
   it("signs out", async () => {
     const admin = await signIn("admin@example.com", "admin-password-123");
     await admin.post("/api/auth/logout");

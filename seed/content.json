@@ -4,149 +4,248 @@
   "personas": [
     {
       "slug": "ciso",
-      "label": "CISO"
+      "label": "CISO",
+      "group": "Security"
     },
     {
       "slug": "it-director",
-      "label": "IT Director"
+      "label": "IT Director",
+      "group": "IT"
     },
     {
       "slug": "it-mgr",
-      "label": "IT Manager"
+      "label": "IT Manager",
+      "group": "IT"
     },
     {
       "slug": "sysadmin",
-      "label": "Sysadmin / IT Engineer"
+      "label": "Sysadmin / IT Engineer",
+      "group": "IT"
     },
     {
       "slug": "security-analyst",
-      "label": "Security Analyst"
+      "label": "Security Analyst",
+      "group": "Security"
     },
     {
       "slug": "soc",
-      "label": "SOC Lead / Team"
+      "label": "SOC Lead / Team",
+      "group": "Security"
     },
     {
       "slug": "compliance",
-      "label": "Compliance Officer"
+      "label": "Compliance Officer",
+      "group": "Compliance & risk"
     },
     {
       "slug": "dpo",
-      "label": "Data Protection Officer (DPO)"
+      "label": "Data Protection Officer (DPO)",
+      "group": "Compliance & risk"
     },
     {
       "slug": "risk",
-      "label": "Risk Manager"
+      "label": "Risk Manager",
+      "group": "Compliance & risk"
     },
     {
       "slug": "finance",
-      "label": "Finance Director / CFO"
+      "label": "Finance Director / CFO",
+      "group": "Business"
     },
     {
       "slug": "legal",
-      "label": "Legal / General Counsel"
+      "label": "Legal / General Counsel",
+      "group": "Compliance & risk"
     },
     {
       "slug": "cto",
-      "label": "CTO / VP Engineering"
+      "label": "CTO / VP Engineering",
+      "group": "IT"
     },
     {
       "slug": "ops",
-      "label": "Head of IT Ops"
+      "label": "Head of IT Ops",
+      "group": "IT"
     },
     {
       "slug": "msp",
-      "label": "MSP Owner / vCISO"
+      "label": "MSP Owner / vCISO",
+      "group": "Partners & sales"
     },
     {
       "slug": "procurement",
-      "label": "Procurement / IT Buyer"
+      "label": "Procurement / IT Buyer",
+      "group": "Business"
     },
     {
       "slug": "hr",
-      "label": "HR Director"
+      "label": "HR Director",
+      "group": "Business"
     },
     {
       "slug": "coo",
-      "label": "COO / Operations"
+      "label": "COO / Operations",
+      "group": "Business"
     },
     {
       "slug": "sdr",
-      "label": "SDR-led (discovery call)"
+      "label": "SDR-led (discovery call)",
+      "group": "Partners & sales"
     }
   ],
   "pains": [
     {
       "slug": "visibility",
-      "label": "Lack of visibility"
+      "label": "Lack of visibility",
+      "productSlugs": []
     },
     {
       "slug": "compliance",
-      "label": "Compliance / audit prep"
+      "label": "Compliance / audit prep",
+      "productSlugs": [
+        "1secure",
+        "auditor",
+        "entraid",
+        "dataclass",
+        "pingcastle"
+      ]
     },
     {
       "slug": "insider",
-      "label": "Insider threat"
+      "label": "Insider threat",
+      "productSlugs": [
+        "auditor",
+        "entraid",
+        "epp",
+        "dataclass",
+        "1secure"
+      ]
     },
     {
       "slug": "privilege",
-      "label": "Privileged access control"
+      "label": "Privileged access control",
+      "productSlugs": [
+        "privilege",
+        "auditor",
+        "entraid",
+        "pingcastle"
+      ]
     },
     {
       "slug": "data",
-      "label": "Sensitive data exposure"
+      "label": "Sensitive data exposure",
+      "productSlugs": [
+        "dataclass",
+        "epp",
+        "auditor"
+      ]
     },
     {
       "slug": "dlp",
-      "label": "Data leakage / DLP"
+      "label": "Data leakage / DLP",
+      "productSlugs": [
+        "epp",
+        "dataclass"
+      ]
     },
     {
       "slug": "ad",
-      "label": "AD security posture"
+      "label": "AD security posture",
+      "productSlugs": [
+        "pingcastle",
+        "auditor",
+        "1secure",
+        "privilege"
+      ]
     },
     {
       "slug": "ransomware",
-      "label": "Ransomware / incident response"
+      "label": "Ransomware / incident response",
+      "productSlugs": [
+        "auditor",
+        "1secure",
+        "pingcastle",
+        "privilege"
+      ]
     },
     {
       "slug": "cloud",
-      "label": "Cloud identity risk"
+      "label": "Cloud identity risk",
+      "productSlugs": [
+        "entraid",
+        "1secure"
+      ]
     },
     {
       "slug": "overprovisioned",
-      "label": "Over-provisioned accounts"
+      "label": "Over-provisioned accounts",
+      "productSlugs": [
+        "auditor",
+        "entraid",
+        "privilege",
+        "pingcastle",
+        "dataclass"
+      ]
     },
     {
       "slug": "gdpr",
-      "label": "GDPR / data subject requests"
+      "label": "GDPR / data subject requests",
+      "productSlugs": [
+        "dataclass",
+        "auditor",
+        "epp"
+      ]
     },
     {
       "slug": "cyberessentials",
-      "label": "Cyber Essentials / ISO 27001"
+      "label": "Cyber Essentials / ISO 27001",
+      "productSlugs": []
     },
     {
       "slug": "msp-visibility",
-      "label": "MSP — client visibility"
+      "label": "MSP — client visibility",
+      "productSlugs": [
+        "1secure"
+      ]
     },
     {
       "slug": "offboarding",
-      "label": "User offboarding gaps"
+      "label": "User offboarding gaps",
+      "productSlugs": [
+        "auditor",
+        "entraid",
+        "privilege"
+      ]
     },
     {
       "slug": "shadow-it",
-      "label": "Shadow IT / unmanaged devices"
+      "label": "Shadow IT / unmanaged devices",
+      "productSlugs": [
+        "epp",
+        "entraid"
+      ]
     },
     {
       "slug": "board-reporting",
-      "label": "Board / exec reporting on risk"
+      "label": "Board / exec reporting on risk",
+      "productSlugs": []
     },
     {
       "slug": "stale-data",
-      "label": "Stale or redundant data"
+      "label": "Stale or redundant data",
+      "productSlugs": [
+        "dataclass",
+        "auditor"
+      ]
     },
     {
       "slug": "third-party",
-      "label": "Third-party / vendor access"
+      "label": "Third-party / vendor access",
+      "productSlugs": [
+        "privilege",
+        "entraid",
+        "auditor"
+      ]
     }
   ],
   "products": [

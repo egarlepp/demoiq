@@ -10,8 +10,8 @@ const nonEmpty = z.string().trim().min(1);
 export const seedContentSchema = z.object({
   version: z.literal(1),
   source: z.string(),
-  personas: z.array(z.object({ slug, label: nonEmpty })),
-  pains: z.array(z.object({ slug, label: nonEmpty })),
+  personas: z.array(z.object({ slug, label: nonEmpty, group: nonEmpty.default("Other") })),
+  pains: z.array(z.object({ slug, label: nonEmpty, productSlugs: z.array(slug).default([]) })),
   products: z.array(
     z.object({
       slug,

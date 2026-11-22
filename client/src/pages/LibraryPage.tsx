@@ -48,8 +48,8 @@ export function LibraryPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Content library</h1>
         <p className="text-muted">
-          {catalog.data.products.length} products · {catalog.data.personas.length} personas · {catalog.data.pains.length} pains. The guided
-          demo screen and admin editing arrive in the next steps.
+          {catalog.data.products.length} products · {catalog.data.personas.length} personas · {catalog.data.pains.length} pains. Editing
+          arrives with the admin console.
         </p>
       </div>
       {families.map(([family, items]) => (
@@ -59,7 +59,7 @@ export function LibraryPage() {
             {items.map((p) => (
               <li key={p.slug} className="border-b border-border last:border-b-0">
                 <button
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-bg"
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-subtle"
                   aria-expanded={open === p.slug}
                   onClick={() => setOpen(open === p.slug ? null : p.slug)}
                 >

@@ -6,15 +6,22 @@ It is built on the same stack as ImpactIQ and CriteriaIQ (React, Vite, Express 5
 
 ## Status
 
-Step 1 of 4: foundation. This step covers:
+Steps 1 and 2 of 4 are done.
 
-- Postgres schema for the content library: products and modules, demo steps, discovery questions, objections, competitor cards, Rescue Me KB, personas and pains
-- The original HTML tool's content, converted to `seed/content.json` and loaded into an empty database on first start
-- Email and password sign-in with `rep`, `se` and `admin` roles, server-side sessions and an append-only audit log
-- Admin API for users, settings (API keys stored AES-256-GCM encrypted) and the audit log
-- A read-only content API and a content library page with light, dark and system themes
+**Foundation (step 1):** the Postgres content library, starter content converted from the old HTML tool, email and password sign-in with `rep`, `se` and `admin` roles, encrypted settings, an audit log and Docker Compose.
 
-The next steps are the UI/UX rebuild and guided demo screen, the admin console, and the integrations: AI provider, ImpactIQ, CriteriaIQ, and documentation sources (GitHub repos and documentation sites). Okta or Entra ID sign-in comes with the admin console step.
+**Guided demo (step 2):**
+- **Setup:** pick the product, then the module where there is one. Pains most relevant to the product are listed first, roles are grouped, and both lists can be filtered. The prospect name is optional and personalises the talk track.
+- **Discovery:** one question at a time. A live "demo focus" panel shows what each answer means for the demo.
+- **Demo screen:**
+  - Step list with time per step against target, plus an overall clock that ignores skipped steps.
+  - Talk track, actions, key points, a check-in question and notes for each step.
+  - Tools panel with Rescue Me (knowledge base search), objections, competitor cards (with "mentioned on the call"), and the discovery focus.
+- **Search and shortcuts:** `Ctrl/Cmd+K` searches steps, objections, competitors and answers. Keyboard shortcuts: `→`/`←` move between steps, `S` skips, `/` opens Rescue Me, `N` goes to notes and `?` shows help.
+- **Wrap-up:** what resonated, the next step agreed and notes, with a live summary to copy and a printable run sheet.
+- **Saving:** every demo is saved as it runs, so a refresh or a closed laptop resumes where you were. Rescue Me questions that have no saved answer are kept with the demo so the team can fill the gaps.
+
+Still to come: the admin console (content editing, users, Okta/Entra ID sign-in, integrations, documentation sources), and then the integrations themselves (AI answers in Rescue Me, logging demos to the CRM through ImpactIQ, creating CriteriaIQ POC projects).
 
 ## Run with Docker
 
@@ -24,6 +31,8 @@ docker compose up -d --build
 ```
 
 Open http://localhost:5000 and sign in as the bootstrap admin. On startup DemoIQ applies database migrations, creates the bootstrap admin when there are no users, and imports `seed/content.json` when there is no content. Restarts change none of these.
+
+Persona groups and the pain-to-product mapping in `scripts/starter-taxonomy.ts` are a first guess (the old tool had neither). Admins will be able to correct them in the admin console.
 
 Back up `ENCRYPTION_KEY`. Without it the stored API keys cannot be decrypted, and each one has to be entered again.
 
@@ -69,6 +78,7 @@ Every response is `{ data, error }`. Content and admin routes need a signed-in s
 | GET | `/api/health` | anyone |
 | POST | `/api/auth/login`, `/api/auth/logout` · GET `/api/auth/me` | anyone |
 | GET | `/api/content/catalog`, `/api/content/products/:slug`, `/api/content/kb?product=` | signed in |
+| GET/POST | `/api/demos` · GET/PATCH `/api/demos/:id` · POST `/api/demos/:id/complete`, `/api/demos/:id/abandon` | signed in; a demo can be changed only by its presenter, and admins can read any demo |
 | GET/POST/PATCH | `/api/admin/users[/:id]` | admin |
 | GET/PUT | `/api/admin/settings[/:key]` | admin |
 | GET | `/api/admin/audit?limit=` | admin |

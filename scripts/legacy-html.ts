@@ -1,5 +1,6 @@
 import vm from "node:vm";
 import type { SeedContent } from "../shared/seed-content";
+import { PAIN_PRODUCTS, personaGroup } from "./starter-taxonomy";
 
 /** Shapes used by the original single-file "Demo Pilot" HTML tool. */
 interface LegacyStep {
@@ -218,8 +219,12 @@ export function legacyHtmlToSeed(html: string, sourceName: string): SeedContent 
   return {
     version: 1,
     source: sourceName,
-    personas: readPills(html, "persona-pills"),
-    pains: readPills(html, "pain-pills"),
+    personas: readPills(html, "persona-pills").map((p) => ({ ...p, group: personaGroup(p.slug) })),
+    pains: readPills(html, "pain-pills").map((p) => ({
+      ...p,
+      // Only keep products this file actually defines.
+      productSlugs: (PAIN_PRODUCTS[p.slug] ?? []).filter((s) => s in data.SCRIPTS),
+    })),
     products,
     kb: data.QA_KB.map((k) => ({
       productSlugs: legacyKbProducts(k.products ?? []),

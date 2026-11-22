@@ -65,7 +65,8 @@ describe("legacy HTML conversion", () => {
 
   it("reads only the pills inside the named container", () => {
     expect(seed.personas.map((p) => p.slug)).toEqual(["ciso", "cfo"]);
-    expect(seed.pains).toEqual([{ slug: "visibility", label: "Lack of visibility" }]);
+    expect(seed.pains).toEqual([{ slug: "visibility", label: "Lack of visibility", productSlugs: [] }]);
+    expect(seed.personas[0]).toEqual({ slug: "ciso", label: "CISO", group: "Security" });
     expect(() => readPills(FIXTURE, "missing")).toThrow("not found");
   });
 

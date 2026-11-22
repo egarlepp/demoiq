@@ -44,8 +44,12 @@ export function contentRouter(db: Db): Router {
         .from(products)
         .where(inArray(products.status, statuses))
         .orderBy(asc(products.sortOrder), asc(products.name)),
-      db.select({ slug: personas.slug, label: personas.label }).from(personas).where(inArray(personas.status, statuses)).orderBy(asc(personas.sortOrder)),
-      db.select({ slug: pains.slug, label: pains.label }).from(pains).where(inArray(pains.status, statuses)).orderBy(asc(pains.sortOrder)),
+      db
+        .select({ slug: personas.slug, label: personas.label, group: personas.groupLabel })
+        .from(personas).where(inArray(personas.status, statuses)).orderBy(asc(personas.sortOrder)),
+      db
+        .select({ slug: pains.slug, label: pains.label, productSlugs: pains.productSlugs })
+        .from(pains).where(inArray(pains.status, statuses)).orderBy(asc(pains.sortOrder)),
     ]);
     ok(res, { products: productRows, personas: personaRows, pains: painRows });
   });

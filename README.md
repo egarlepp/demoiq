@@ -6,7 +6,7 @@ It is built on the same stack as ImpactIQ and CriteriaIQ (React, Vite, Express 5
 
 ## Status
 
-Steps 1 and 2 of 4 are done, and step 3 (admin console) is under way.
+Steps 1 and 2 of 4 are done, and step 3 (admin console) is under way: 3a (content admin) and 3b (single sign-on) are in.
 
 **Foundation (step 1):** the Postgres content library, starter content converted from the old HTML tool, email and password sign-in with `rep`, `se` and `admin` roles, encrypted settings, an audit log and Docker Compose.
 
@@ -28,7 +28,15 @@ Steps 1 and 2 of 4 are done, and step 3 (admin console) is under way.
 - **Usage:** demos started, completion rate and average length; the most-skipped steps, steps that run past their planned time, Rescue Me questions with no answer (with a shortcut to write one), agreed next steps and demos per presenter.
 - **Users, integrations and audit log:** add users, change roles, disable accounts and reset passwords; save the AI, ImpactIQ and CriteriaIQ settings (keys stored encrypted); browse the audit log.
 
-Still to come: Okta/Entra ID sign-in and documentation sources (the rest of step 3), and then the integrations themselves (AI answers in Rescue Me, logging demos to the CRM through ImpactIQ, creating CriteriaIQ POC projects).
+**Single sign-on (step 3b)**, under Admin → Sign-in. It follows the same rules as CriteriaIQ:
+- Okta and Microsoft Entra ID over OpenID Connect (authorization code flow with PKCE, state and nonce, each used once). Entra is pinned to one tenant.
+- Accounts are matched by the provider's user id (Okta `sub`, Entra `oid`), never by email. The email must be verified; Entra guest accounts are refused.
+- Someone who already has a DemoIQ account confirms their DemoIQ password once to link it. Admins can unlink an identity on the Users page.
+- Optional account creation on first sign-in, limited to listed email domains, with a group-to-role mapping (highest role wins) that can be re-applied at every sign-in. The last active admin is never demoted.
+- Email and password sign-in stays on, so an admin can always get in. `SSO_DISABLE=true` turns single sign-on off from the server.
+- Set `PUBLIC_APP_URL` to DemoIQ's real address: the redirect URI shown on the Sign-in page is built from it.
+
+Still to come: documentation sources (the rest of step 3), and then the integrations themselves (AI answers in Rescue Me, logging demos to the CRM through ImpactIQ, creating CriteriaIQ POC projects).
 
 ## Run with Docker
 
@@ -94,5 +102,8 @@ Every response is `{ data, error }`. Content and admin routes need a signed-in s
 | POST | `/api/admin/content/:type/:key/status`, `/api/admin/content/:type/:key/reviewed`, `/api/admin/content/:type/reorder` | admin |
 | GET/POST | `/api/admin/content/:type/:key/versions` · POST `/api/admin/content/:type/:key/versions/:version/restore` | admin |
 | GET | `/api/admin/insights?days=&product=` | admin |
+| GET | `/api/auth/sso/status` · `/api/auth/sso/:provider/login` · `/api/auth/sso/:provider/callback` | anyone; provider is `okta` or `azure` |
+| GET/POST | `/api/auth/sso/link` | the browser that just signed in with SSO; links an existing account after its password is confirmed |
+| GET · PUT · POST | `/api/admin/sso` · `/api/admin/sso/:provider` · `/api/admin/sso/:provider/test` | admin |
 
 People are matched to ImpactIQ and CriteriaIQ by trimmed, lower-cased email, the same rule those apps use.

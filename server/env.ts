@@ -31,6 +31,11 @@ export const envSchema = z
     BOOTSTRAP_ADMIN_EMAIL: optionalNonEmpty.pipe(z.string().email().optional()),
     BOOTSTRAP_ADMIN_PASSWORD: optionalNonEmpty.pipe(z.string().min(12).optional()),
     BOOTSTRAP_ADMIN_NAME: optionalNonEmpty,
+    /** Emergency switch: turns single sign-on off whatever the admin settings say. */
+    SSO_DISABLE: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((v) => v === "true"),
     /** Load seed/content.json when the products table is empty at startup. */
     SEED_ON_FIRST_START: z
       .enum(["true", "false"])

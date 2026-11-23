@@ -5,6 +5,7 @@ import { AdminLayout } from "./AdminLayout";
 import { AuditPage } from "./AuditPage";
 import { ContentAdmin } from "./ContentAdmin";
 import { SettingsPage } from "./SettingsPage";
+import { SignInSettingsPage } from "./SignInSettingsPage";
 import { UsagePage } from "./UsagePage";
 import { UsersPage } from "./UsersPage";
 
@@ -28,6 +29,7 @@ export function AdminRoutes({ me }: { me: Me }) {
         <Route path="/admin/users">
           <UsersPage me={me} />
         </Route>
+        <Route path="/admin/sign-in" component={SignInSettingsPage} />
         <Route path="/admin/integrations" component={SettingsPage} />
         <Route path="/admin/audit" component={AuditPage} />
         <Route>

@@ -31,6 +31,8 @@ export interface AdminUser {
   disabledAt: string | null;
   lastLoginAt: string | null;
   createdAt: string;
+  ssoProvider: "okta" | "azure" | null;
+  hasPassword: boolean;
 }
 
 export interface SettingView {

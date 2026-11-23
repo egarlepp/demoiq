@@ -13,6 +13,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import type { Role } from "./roles";
+import type { SsoProvider } from "./sso";
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -31,12 +32,17 @@ export const users = pgTable(
     role: text("role").$type<Role>().notNull().default("rep"),
     /** scrypt hash for local sign-in; null for SSO-only accounts. */
     passwordHash: text("password_hash"),
+    /** Single sign-on identity: which provider, and its durable user id (Okta `sub`, Entra `oid`). Never matched by email. */
+    ssoProvider: text("sso_provider").$type<SsoProvider>(),
+    ssoExternalId: text("sso_external_id"),
     disabledAt: timestamp("disabled_at", { withTimezone: true }),
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
     ...timestamps,
   },
   (t) => [
     uniqueIndex("users_email_uq").on(t.email),
+    uniqueIndex("users_sso_identity_uq").on(t.ssoProvider, t.ssoExternalId),
+    check("users_sso_pair_ck", sql`(${t.ssoProvider} is null) = (${t.ssoExternalId} is null)`),
     check("users_role_ck", sql`${t.role} in ('rep', 'se', 'admin')`),
     check("users_email_lower_ck", sql`${t.email} = lower(trim(${t.email}))`),
   ],
@@ -71,6 +77,38 @@ export const settings = pgTable("settings", {
   updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
   ...timestamps,
 });
+
+/** One row per single sign-on provider. The client secret is AES-256-GCM encrypted. */
+export const ssoConfigs = pgTable(
+  "sso_configs",
+  {
+    provider: text("provider").$type<SsoProvider>().primaryKey(),
+    enabled: boolean("enabled").notNull().default(false),
+    /** Okta: the org domain or authorization server URL. Unused for Entra ID. */
+    issuerUrl: text("issuer_url"),
+    /** Entra ID: the directory (tenant) id or a verified domain. Unused for Okta. */
+    tenantId: text("tenant_id"),
+    clientId: text("client_id"),
+    clientSecret: text("client_secret"),
+    /** Create a DemoIQ account on first sign-in for people from an allowed domain. */
+    allowNewUsers: boolean("allow_new_users").notNull().default(false),
+    allowedDomains: text("allowed_domains").array().notNull().default(sql`'{}'::text[]`),
+    defaultRole: text("default_role").$type<Role>().notNull().default("rep"),
+    groupClaim: text("group_claim").notNull().default("groups"),
+    /** IdP group name -> DemoIQ role. The highest matching role wins. */
+    roleMapping: jsonb("role_mapping").$type<Record<string, Role>>().notNull().default({}),
+    /** Re-apply the group mapping on every sign-in, not only when the account is created. */
+    syncRoleOnSignIn: boolean("sync_role_on_sign_in").notNull().default(false),
+    updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+    ...timestamps,
+  },
+  (t) => [
+    check("sso_configs_provider_ck", sql`${t.provider} in ('okta', 'azure')`),
+    check("sso_configs_default_role_ck", sql`${t.defaultRole} in ('rep', 'se')`),
+  ],
+);
+
+export type SsoConfig = typeof ssoConfigs.$inferSelect;
 
 // ─── Content library ──────────────────────────────────────────────────────────
 

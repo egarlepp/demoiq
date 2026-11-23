@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, UserPlus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { ROLES, type Role } from "@shared/roles";
+import { SSO_LABELS } from "@shared/sso";
 import { Modal } from "../components/Modal";
 import { Button, Card, ErrorNote, Spinner, cx } from "../components/ui";
 import { api, type Me } from "../lib/api";
@@ -134,6 +135,11 @@ export function UsersPage({ me }: { me: Me }) {
                     {u.displayName}
                     {u.id === me.id && <span className="ml-1.5 text-xs text-muted">(you)</span>}
                     {u.disabledAt && <span className="ml-1.5 rounded-full border border-border px-2 py-0.5 text-[11px]">Disabled</span>}
+                    {u.ssoProvider && (
+                      <span className="ml-1.5 rounded-full border border-info/40 bg-info/10 px-2 py-0.5 text-[11px] text-info">
+                        {SSO_LABELS[u.ssoProvider]} sign-in
+                      </span>
+                    )}
                     <span className="block text-xs text-muted">{u.email}</span>
                   </td>
                   <td className="px-4 py-2.5">
@@ -159,6 +165,21 @@ export function UsersPage({ me }: { me: Me }) {
                         <KeyRound className="size-3.5" aria-hidden />
                         <span className="sr-only sm:not-sr-only">Password</span>
                       </Button>
+                      {u.ssoProvider && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={update.isPending}
+                          title={
+                            u.hasPassword
+                              ? "Detach their single sign-on identity. They can link again by signing in with it and confirming their password."
+                              : "Detach their single sign-on identity. They have no password, so set one first or they can't sign in."
+                          }
+                          onClick={() => update.mutate({ id: u.id, body: { unlinkSso: true } })}
+                        >
+                          Unlink
+                        </Button>
+                      )}
                       {u.id !== me.id && (
                         <Button
                           size="sm"

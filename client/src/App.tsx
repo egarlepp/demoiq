@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Route, Switch } from "wouter";
+import { Redirect, Route, Switch, useLocation } from "wouter";
 import { AdminRoutes } from "./admin/AdminRoutes";
 import { AppShell } from "./components/AppShell";
 import { ThemeSwitch } from "./components/ThemeSwitch";
@@ -12,11 +12,17 @@ import { LoginPage } from "./pages/LoginPage";
 import { RunPage } from "./pages/RunPage";
 import { RunSheetPage } from "./pages/RunSheetPage";
 import { SetupPage } from "./pages/SetupPage";
+import { SsoResultPage } from "./pages/SsoResultPage";
 import { WrapUpPage } from "./pages/WrapUpPage";
 
 export function App() {
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: ["me"], queryFn: () => api<Me | null>("/auth/me") });
+  const [location, navigate] = useLocation();
+  const onSignedIn = () => {
+    if (location.startsWith("/sso/")) navigate("/");
+    void queryClient.invalidateQueries({ queryKey: ["me"] });
+  };
 
   if (me.isPending) return <Spinner />;
   if (me.isError) {
@@ -32,7 +38,7 @@ export function App() {
         <div className="flex justify-end p-4">
           <ThemeSwitch />
         </div>
-        <LoginPage onSignedIn={() => queryClient.invalidateQueries({ queryKey: ["me"] })} />
+        {location.startsWith("/sso/result") ? <SsoResultPage onSignedIn={onSignedIn} /> : <LoginPage onSignedIn={onSignedIn} />}
       </div>
     );
   }
@@ -57,6 +63,9 @@ export function App() {
         <Route path="/demo/:id/run">{(p) => <RunPage id={p.id} />}</Route>
         <Route path="/demo/:id/wrap-up">{(p) => <WrapUpPage id={p.id} />}</Route>
         <Route path="/demo/:id/print">{(p) => <RunSheetPage id={p.id} />}</Route>
+        <Route path="/sso/result">
+          <Redirect to="/" />
+        </Route>
         <Route path="/admin">
           <AdminRoutes me={me.data} />
         </Route>

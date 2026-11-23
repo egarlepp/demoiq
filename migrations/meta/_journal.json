@@ -15,6 +15,13 @@
       "when": 1795385289526,
       "tag": "0001_demo_sessions_and_taxonomy",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795405998371,
+      "tag": "0002_content_versions",
+      "breakpoints": true
     }
   ]
 }

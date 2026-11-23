@@ -236,6 +236,107 @@ describe.skipIf(!url)("DemoIQ API", () => {
     });
   });
 
+  describe("admin console", () => {
+    it("reports usage from finished demos", async () => {
+      const admin = await signIn("admin@example.com", "admin-password-123");
+      const report = (await admin.get("/api/admin/insights?days=30")).body.data;
+      expect(report.totals).toMatchObject({ started: 2, completed: 1, abandoned: 1, inProgress: 0, completionRate: 0.5 });
+      expect(report.skippedSteps).toHaveLength(1);
+      expect(report.skippedSteps[0]).toMatchObject({ skipped: 1, demos: 2 });
+      expect(report.unanswered.map((u: { question: string }) => u.question).sort()).toEqual(["And Y?", "Does it do X?"]);
+      expect(report.nextSteps).toEqual([{ nextStep: "POC or trial", count: 1 }]);
+      expect(report.presenters[0]).toMatchObject({ email: "se@example.com", started: 2, completed: 1 });
+      expect((await admin.get("/api/admin/insights?days=0")).status).toBe(400);
+
+      const se = await signIn("se@example.com", "se-password-1234");
+      expect((await se.get("/api/admin/insights")).status).toBe(403);
+      expect((await se.get("/api/admin/content/kb")).status).toBe(403);
+    });
+
+    it("creates drafts that only admins see, then publishes them", async () => {
+      const admin = await signIn("admin@example.com", "admin-password-123");
+      const se = await signIn("se@example.com", "se-password-1234");
+      const slug = (await admin.get("/api/admin/content/product")).body.data[0].slug as string;
+
+      const bad = await admin.post("/api/admin/content/discovery").send({ productSlug: slug, question: "Only one answer?", options: [{ label: "Yes" }] });
+      expect(bad.status).toBe(400);
+      expect((await admin.post("/api/admin/content/discovery").send({ productSlug: "nope", question: "Q?", options: [{ label: "A" }, { label: "B" }] })).body.error.code).toBe("unknown_product");
+      expect((await admin.post("/api/admin/content/widget").send({})).status).toBe(404);
+
+      const created = await admin.post("/api/admin/content/discovery").send({
+        productSlug: slug,
+        question: "How many file servers do you run?",
+        options: [{ label: "Under 10", impactType: "ok" }, { label: "10 or more", impactType: "warn", impactText: "Show scale" }],
+      });
+      expect(created.status).toBe(201);
+      const item = created.body.data;
+      expect(item.status).toBe("draft");
+
+      const forSe = (await se.get(`/api/content/products/${slug}`)).body.data.discovery as { id: string }[];
+      expect(forSe.some((q) => q.id === item.id)).toBe(false);
+      const forAdmin = (await admin.get(`/api/content/products/${slug}`)).body.data.discovery as { id: string }[];
+      expect(forAdmin.at(-1)?.id).toBe(item.id);
+
+      expect((await admin.post(`/api/admin/content/discovery/${item.id}/status`).send({ status: "published" })).body.data.status).toBe("published");
+      const nowSe = (await se.get(`/api/content/products/${slug}`)).body.data.discovery as { id: string }[];
+      expect(nowSe.some((q) => q.id === item.id)).toBe(true);
+    });
+
+    it("edits with history, restores an old version, and keeps keys fixed", async () => {
+      const admin = await signIn("admin@example.com", "admin-password-123");
+      const created = (
+        await admin.post("/api/admin/content/kb").send({ question: "Is it agentless?", answer: "Mostly.", keywords: ["agent"], status: "published" })
+      ).body.data;
+      const edited = await admin.put(`/api/admin/content/kb/${created.id}`).send({ question: "Is it agentless?", answer: "Yes for AD; file servers use a light agent.", keywords: ["agent", "agentless"], markReviewed: true });
+      expect(edited.status).toBe(200);
+      expect(edited.body.data.reviewedAt).not.toBeNull();
+
+      const retired = await admin.post(`/api/admin/content/kb/${created.id}/status`).send({ status: "retired" });
+      expect(retired.body.data.status).toBe("retired");
+
+      const versions = (await admin.get(`/api/admin/content/kb/${created.id}/versions`)).body.data as { version: number; action: string }[];
+      expect(versions.map((v) => v.action)).toEqual(["retired", "update", "create"]);
+
+      const restored = (await admin.post(`/api/admin/content/kb/${created.id}/versions/1/restore`)).body.data;
+      expect(restored).toMatchObject({ answer: "Mostly.", keywords: ["agent"], status: "retired" });
+      expect((await admin.post(`/api/admin/content/kb/${created.id}/versions/99/restore`)).status).toBe(404);
+
+      const dup = await admin.post("/api/admin/content/kb").send({ question: "Is it agentless?", answer: "Again" });
+      expect(dup.status).toBe(409);
+
+      const persona = (await admin.get("/api/admin/content/persona")).body.data[0];
+      const renamed = await admin.put(`/api/admin/content/persona/${persona.slug}`).send({ slug: "something-else", label: "X", groupLabel: "Y" });
+      expect(renamed.body.error.code).toBe("immutable_field");
+      const taken = await admin.post("/api/admin/content/persona").send({ slug: persona.slug, label: "Dup" });
+      expect(taken.body.error.code).toBe("slug_taken");
+
+      const audit = (await admin.get("/api/admin/audit")).body.data as { action: string }[];
+      expect(audit.some((a) => a.action === "content.restore")).toBe(true);
+
+      // Starter content keeps its original as version 1, so the first edit can be undone.
+      const objection = (await admin.get("/api/admin/content/objection")).body.data[0];
+      await admin.put(`/api/admin/content/objection/${objection.id}`).send({ productSlug: objection.productSlug, question: objection.question, answer: "Changed" });
+      const history = (await admin.get(`/api/admin/content/objection/${objection.id}/versions`)).body.data as { action: string }[];
+      expect(history.map((v) => v.action)).toEqual(["update", "original"]);
+      const back = (await admin.post(`/api/admin/content/objection/${objection.id}/versions/1/restore`)).body.data;
+      expect(back.answer).toBe(objection.answer);
+    });
+
+    it("reorders a product's steps and refuses a partial list", async () => {
+      const admin = await signIn("admin@example.com", "admin-password-123");
+      const slug = (await admin.get("/api/admin/content/product")).body.data[0].slug as string;
+      const steps = (await admin.get(`/api/admin/content/step?product=${slug}`)).body.data as { id: string }[];
+      const reversed = steps.map((s) => s.id).reverse();
+      expect((await admin.post("/api/admin/content/step/reorder").send({ productSlug: slug, ids: reversed.slice(1) })).body.error.code).toBe("ids_mismatch");
+      expect((await admin.post("/api/admin/content/step/reorder").send({ ids: reversed })).body.error.code).toBe("product_required");
+      expect((await admin.post("/api/admin/content/kb/reorder").send({ ids: ["x"] })).body.error.code).toBe("not_orderable");
+      expect((await admin.post("/api/admin/content/step/reorder").send({ productSlug: slug, ids: reversed })).status).toBe(200);
+      const after = (await admin.get(`/api/admin/content/step?product=${slug}`)).body.data as { id: string; position: number }[];
+      expect(after.map((s) => s.id)).toEqual(reversed);
+      expect(after.map((s) => s.position)).toEqual([...after.keys()]);
+    });
+  });
+
   it("signs out", async () => {
     const admin = await signIn("admin@example.com", "admin-password-123");
     await admin.post("/api/auth/logout");

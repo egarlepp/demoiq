@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Route, Switch } from "wouter";
+import { AdminRoutes } from "./admin/AdminRoutes";
 import { AppShell } from "./components/AppShell";
 import { ThemeSwitch } from "./components/ThemeSwitch";
 import { ErrorNote, Spinner } from "./components/ui";
@@ -56,6 +57,12 @@ export function App() {
         <Route path="/demo/:id/run">{(p) => <RunPage id={p.id} />}</Route>
         <Route path="/demo/:id/wrap-up">{(p) => <WrapUpPage id={p.id} />}</Route>
         <Route path="/demo/:id/print">{(p) => <RunSheetPage id={p.id} />}</Route>
+        <Route path="/admin">
+          <AdminRoutes me={me.data} />
+        </Route>
+        <Route path="/admin/*">
+          <AdminRoutes me={me.data} />
+        </Route>
         <Route>
           <p className="p-6 text-muted">Page not found.</p>
         </Route>

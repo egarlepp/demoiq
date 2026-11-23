@@ -48,8 +48,8 @@ export function LibraryPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Content library</h1>
         <p className="text-muted">
-          {catalog.data.products.length} products · {catalog.data.personas.length} personas · {catalog.data.pains.length} pains. Editing
-          arrives with the admin console.
+          {catalog.data.products.length} products · {catalog.data.personas.length} personas · {catalog.data.pains.length} pains. Admins edit
+          content in the admin console.
         </p>
       </div>
       {families.map(([family, items]) => (

@@ -6,7 +6,7 @@ It is built on the same stack as ImpactIQ and CriteriaIQ (React, Vite, Express 5
 
 ## Status
 
-Steps 1 and 2 of 4 are done.
+Steps 1 and 2 of 4 are done, and step 3 (admin console) is under way.
 
 **Foundation (step 1):** the Postgres content library, starter content converted from the old HTML tool, email and password sign-in with `rep`, `se` and `admin` roles, encrypted settings, an audit log and Docker Compose.
 
@@ -21,7 +21,14 @@ Steps 1 and 2 of 4 are done.
 - **Wrap-up:** what resonated, the next step agreed and notes, with a live summary to copy and a printable run sheet.
 - **Saving:** every demo is saved as it runs, so a refresh or a closed laptop resumes where you were. Rescue Me questions that have no saved answer are kept with the demo so the team can fill the gaps.
 
-Still to come: the admin console (content editing, users, Okta/Entra ID sign-in, integrations, documentation sources), and then the integrations themselves (AI answers in Rescue Me, logging demos to the CRM through ImpactIQ, creating CriteriaIQ POC projects).
+**Admin console (step 3a)**, at `/admin` for admins:
+- **Content:** edit products, demo steps, discovery questions, objections, competitor cards, Rescue Me answers, roles and pains. New items start as drafts, which only admins see (also in the demo flow, to preview them). Items can be published, unpublished, retired, reordered and marked as reviewed; "never reviewed" and anything not reviewed in 180 days is flagged.
+- **History:** every change stores a full copy of the item. Any earlier version can be restored; restoring changes the content but not whether it is published. Starter content keeps its original as version 1 from its first edit.
+- **Edits to published items go live on save.** There is no separate draft copy of a published item; version history is the rollback.
+- **Usage:** demos started, completion rate and average length; the most-skipped steps, steps that run past their planned time, Rescue Me questions with no answer (with a shortcut to write one), agreed next steps and demos per presenter.
+- **Users, integrations and audit log:** add users, change roles, disable accounts and reset passwords; save the AI, ImpactIQ and CriteriaIQ settings (keys stored encrypted); browse the audit log.
+
+Still to come: Okta/Entra ID sign-in and documentation sources (the rest of step 3), and then the integrations themselves (AI answers in Rescue Me, logging demos to the CRM through ImpactIQ, creating CriteriaIQ POC projects).
 
 ## Run with Docker
 
@@ -32,7 +39,7 @@ docker compose up -d --build
 
 Open http://localhost:5000 and sign in as the bootstrap admin. On startup DemoIQ applies database migrations, creates the bootstrap admin when there are no users, and imports `seed/content.json` when there is no content. Restarts change none of these.
 
-Persona groups and the pain-to-product mapping in `scripts/starter-taxonomy.ts` are a first guess (the old tool had neither). Admins will be able to correct them in the admin console.
+Persona groups and the pain-to-product mapping in `scripts/starter-taxonomy.ts` are a first guess (the old tool had neither). Admins can correct them under Admin → Roles and Admin → Pains.
 
 Back up `ENCRYPTION_KEY`. Without it the stored API keys cannot be decrypted, and each one has to be entered again.
 
@@ -62,7 +69,8 @@ npx vite                  # client on :5173, proxies /api to :5000
 
 ```
 client/    React app (Vite, Tailwind 4, TanStack Query, wouter)
-server/    Express API: auth, admin, content, startup bootstrap
+server/    Express API: auth, admin (content, usage, users, settings, audit), content, demos, startup bootstrap
+client/src/admin/  Admin console screens
 shared/    Drizzle schema, roles, settings registry, seed-content schema
 scripts/   Legacy HTML converter
 seed/      Starter content extracted from Demo Pilot (Updated) 1.html
@@ -82,5 +90,9 @@ Every response is `{ data, error }`. Content and admin routes need a signed-in s
 | GET/POST/PATCH | `/api/admin/users[/:id]` | admin |
 | GET/PUT | `/api/admin/settings[/:key]` | admin |
 | GET | `/api/admin/audit?limit=` | admin |
+| GET/POST | `/api/admin/content/:type` (`?product=`, `?status=`) · GET/PUT `/api/admin/content/:type/:key` | admin; types: product, step, discovery, objection, competitor, kb, persona, pain |
+| POST | `/api/admin/content/:type/:key/status`, `/api/admin/content/:type/:key/reviewed`, `/api/admin/content/:type/reorder` | admin |
+| GET/POST | `/api/admin/content/:type/:key/versions` · POST `/api/admin/content/:type/:key/versions/:version/restore` | admin |
+| GET | `/api/admin/insights?days=&product=` | admin |
 
 People are matched to ImpactIQ and CriteriaIQ by trimmed, lower-cased email, the same rule those apps use.

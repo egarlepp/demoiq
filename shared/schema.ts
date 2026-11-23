@@ -223,6 +223,31 @@ export const kbEntries = pgTable(
   (t) => [uniqueIndex("kb_entries_question_uq").on(t.question)],
 );
 
+// ─── Content history ──────────────────────────────────────────────────────────
+
+export const CONTENT_TYPES = ["product", "step", "discovery", "objection", "competitor", "kb", "persona", "pain"] as const;
+export type ContentType = (typeof CONTENT_TYPES)[number];
+
+/**
+ * Every admin change to a content item stores the full row as it was after the change,
+ * so any earlier version can be viewed and restored. Append-only.
+ */
+export const contentVersions = pgTable(
+  "content_versions",
+  {
+    id: serial("id").primaryKey(),
+    contentType: text("content_type").$type<ContentType>().notNull(),
+    contentId: text("content_id").notNull(),
+    version: integer("version").notNull(),
+    action: text("action").notNull(),
+    snapshot: jsonb("snapshot").$type<Record<string, unknown>>().notNull(),
+    actorId: uuid("actor_id").references(() => users.id, { onDelete: "set null" }),
+    actorEmail: text("actor_email"),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("content_versions_item_version_uq").on(t.contentType, t.contentId, t.version)],
+);
+
 // ─── Demo runs ────────────────────────────────────────────────────────────────
 
 export type DemoStatus = "in_progress" | "completed" | "abandoned";

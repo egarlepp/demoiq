@@ -5,6 +5,8 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    /** Field-level problems for validation errors: [{ path, message }]. */
+    readonly details?: unknown,
   ) {
     super(message);
   }
@@ -12,7 +14,7 @@ export class ApiError extends Error {
 
 interface Envelope<T> {
   data: T;
-  error: { code: string; message: string } | null;
+  error: { code: string; message: string; details?: unknown } | null;
 }
 
 export async function api<T>(path: string, init?: { method?: string; body?: unknown; keepalive?: boolean }): Promise<T> {
@@ -30,7 +32,7 @@ export async function api<T>(path: string, init?: { method?: string; body?: unkn
     throw new ApiError(res.status, "bad_response", `Unexpected response from server (${res.status})`);
   }
   if (!res.ok || payload.error) {
-    throw new ApiError(res.status, payload.error?.code ?? "error", payload.error?.message ?? `Request failed (${res.status})`);
+    throw new ApiError(res.status, payload.error?.code ?? "error", payload.error?.message ?? `Request failed (${res.status})`, payload.error?.details);
   }
   return payload.data;
 }

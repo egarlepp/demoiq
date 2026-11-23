@@ -29,7 +29,7 @@ export function AppShell({ me, onSignOut, children }: { me: Me; onSignOut: () =>
               <Logo />
             </Link>
             <nav className="flex gap-1" aria-label="Main">
-              {NAV.map((n) => {
+              {[...NAV, ...(me.role === "admin" ? [{ href: "/admin", label: "Admin" }] : [])].map((n) => {
                 const active = n.href === "/" ? location === "/" || location.startsWith("/demo") : location.startsWith(n.href);
                 return (
                   <Link

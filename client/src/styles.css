@@ -1,17 +1,21 @@
 @import "tailwindcss";
 
-/* Light/dark tokens. "system" follows the OS; data-theme pins a choice. */
+/* Light/dark tokens. "System" follows the OS; data-theme="light|dark" pins a choice. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
   --bg: #f6f7f9;
   --surface: #ffffff;
+  --subtle: #eef1f5;
   --text: #14171f;
   --muted: #5b6475;
   --border: #dfe3ea;
   --primary: #2453d4;
   --primary-text: #ffffff;
   --danger: #b42318;
+  --success: #1a7f4b;
+  --warn: #9a5800;
+  --info: #2453d4;
   color-scheme: light;
 }
 
@@ -19,12 +23,16 @@
   :root:not([data-theme="light"]) {
     --bg: #0f1218;
     --surface: #171b23;
+    --subtle: #1f2430;
     --text: #e8ebf1;
     --muted: #9aa3b4;
     --border: #2a303c;
     --primary: #6d93ff;
     --primary-text: #0b0e14;
     --danger: #ff8a80;
+    --success: #5fd38f;
+    --warn: #f2b54a;
+    --info: #8fb0ff;
     color-scheme: dark;
   }
 }
@@ -32,28 +40,59 @@
 :root[data-theme="dark"] {
   --bg: #0f1218;
   --surface: #171b23;
+  --subtle: #1f2430;
   --text: #e8ebf1;
   --muted: #9aa3b4;
   --border: #2a303c;
   --primary: #6d93ff;
   --primary-text: #0b0e14;
   --danger: #ff8a80;
+  --success: #5fd38f;
+  --warn: #f2b54a;
+  --info: #8fb0ff;
   color-scheme: dark;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-primary: var(--primary);
   --color-primary-text: var(--primary-text);
   --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warn: var(--warn);
+  --color-info: var(--info);
 }
 
 body {
   background: var(--bg);
   color: var(--text);
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@media print {
+  :root,
+  :root[data-theme="dark"],
+  :root:not([data-theme="light"]) {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --subtle: #eef1f5;
+    --text: #14171f;
+    --muted: #5b6475;
+    --border: #dfe3ea;
+    --primary: #2453d4;
+    --primary-text: #ffffff;
+    --danger: #b42318;
+    --success: #1a7f4b;
+    --warn: #9a5800;
+    --info: #2453d4;
+    color-scheme: light;
+  }
+  body {
+    background: #fff;
+  }
 }

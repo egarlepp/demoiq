@@ -1,3 +1,5 @@
+import type { DemoStatus, DoStep, DiscoveryOption, CompetitorPoint, RescueQuery } from "@shared/schema";
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -13,10 +15,11 @@ interface Envelope<T> {
   error: { code: string; message: string } | null;
 }
 
-export async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+export async function api<T>(path: string, init?: { method?: string; body?: unknown; keepalive?: boolean }): Promise<T> {
   const res = await fetch(`/api${path}`, {
     method: init?.method ?? "GET",
     credentials: "same-origin",
+    keepalive: init?.keepalive,
     headers: init?.body === undefined ? undefined : { "Content-Type": "application/json" },
     body: init?.body === undefined ? undefined : JSON.stringify(init.body),
   });
@@ -48,16 +51,107 @@ export interface CatalogProduct {
   status: string;
 }
 
+export interface Persona {
+  slug: string;
+  label: string;
+  group: string;
+}
+
+export interface Pain {
+  slug: string;
+  label: string;
+  productSlugs: string[];
+}
+
 export interface Catalog {
   products: CatalogProduct[];
-  personas: { slug: string; label: string }[];
-  pains: { slug: string; label: string }[];
+  personas: Persona[];
+  pains: Pain[];
+}
+
+export interface Step {
+  id: string;
+  position: number;
+  title: string;
+  durationMinutes: number;
+  optional: boolean;
+  talkTrack: string[];
+  doSteps: DoStep[];
+  keyPoints: string[];
+  why: string;
+  checkIn: string;
+}
+
+export interface DiscoveryQuestion {
+  id: string;
+  position: number;
+  question: string;
+  hint: string;
+  options: DiscoveryOption[];
+}
+
+export interface Objection {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export interface CompetitorCard {
+  id: string;
+  competitorKey: string;
+  competitorLabel: string;
+  points: CompetitorPoint[];
 }
 
 export interface ProductPackage {
-  product: CatalogProduct & { closingQuestion: string };
-  steps: { id: string; title: string; durationMinutes: number; optional: boolean }[];
-  discovery: { id: string; question: string }[];
-  objections: { id: string; question: string }[];
-  competitors: { id: string; competitorLabel: string }[];
+  product: CatalogProduct & { closingQuestion: string; resonatedOptions: string[] };
+  steps: Step[];
+  discovery: DiscoveryQuestion[];
+  objections: Objection[];
+  competitors: CompetitorCard[];
+}
+
+export interface KbEntry {
+  id: string;
+  productSlugs: string[];
+  keywords: string[];
+  question: string;
+  answer: string;
+}
+
+export interface Demo {
+  id: string;
+  userId: string;
+  productSlug: string;
+  prospectName: string;
+  painSlug: string | null;
+  personaSlugs: string[];
+  status: DemoStatus;
+  discoveryAnswers: Record<string, string>;
+  currentStepIndex: number;
+  stepSeconds: Record<string, number>;
+  skippedStepIds: string[];
+  stepNotes: Record<string, string>;
+  competitorsMentioned: string[];
+  rescueQueries: RescueQuery[];
+  resonated: string[];
+  nextStep: string | null;
+  wrapUpNotes: string;
+  startedAt: string | null;
+  endedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DemoListItem {
+  id: string;
+  productSlug: string;
+  productName: string;
+  prospectName: string;
+  status: DemoStatus;
+  nextStep: string | null;
+  startedAt: string | null;
+  endedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 }

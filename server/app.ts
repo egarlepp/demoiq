@@ -12,6 +12,7 @@ import type { Env } from "./env";
 import { errorHandler, HttpError, ok } from "./lib/http";
 import { adminRouter } from "./routes/admin";
 import { contentRouter } from "./routes/content";
+import { demosRouter } from "./routes/demos";
 
 export interface AppDeps {
   db: Db;
@@ -54,6 +55,7 @@ export function createApp({ db, pool, env, staticDir }: AppDeps): Express {
   app.use("/api", loadUser(db));
   app.use("/api/auth", authRouter(db));
   app.use("/api/content", contentRouter(db));
+  app.use("/api/demos", demosRouter(db));
   app.use("/api/admin", adminRouter(db, env.ENCRYPTION_KEY));
   app.use("/api", () => {
     throw new HttpError(404, "not_found", "No such API route");

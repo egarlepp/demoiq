@@ -38,7 +38,7 @@ export async function importSeed(db: Db, seed: SeedContent, actor: { id: string;
       result.personas = n(
         await tx
           .insert(personas)
-          .values(seed.personas.map((p, i) => ({ slug: p.slug, label: p.label, sortOrder: i })))
+          .values(seed.personas.map((p, i) => ({ slug: p.slug, label: p.label, groupLabel: p.group, sortOrder: i })))
           .onConflictDoNothing()
           .returning({ slug: personas.slug }),
       );
@@ -47,7 +47,7 @@ export async function importSeed(db: Db, seed: SeedContent, actor: { id: string;
       result.pains = n(
         await tx
           .insert(pains)
-          .values(seed.pains.map((p, i) => ({ slug: p.slug, label: p.label, sortOrder: i })))
+          .values(seed.pains.map((p, i) => ({ slug: p.slug, label: p.label, productSlugs: p.productSlugs, sortOrder: i })))
           .onConflictDoNothing()
           .returning({ slug: pains.slug }),
       );
@@ -116,8 +116,13 @@ export async function importSeed(db: Db, seed: SeedContent, actor: { id: string;
       }
     }
 
+    const known = new Set(seed.products.map((p) => p.slug));
+    const unknownPainProducts = seed.pains.flatMap((p) => p.productSlugs).filter((s) => !known.has(s));
+    if (unknownPainProducts.length) {
+      throw new Error(`Pains reference unknown products: ${[...new Set(unknownPainProducts)].join(", ")}`);
+    }
+
     if (seed.kb.length) {
-      const known = new Set(seed.products.map((p) => p.slug));
       const unknown = seed.kb.flatMap((k) => k.productSlugs).filter((s) => !known.has(s));
       if (unknown.length) throw new Error(`KB entries reference unknown products: ${[...new Set(unknown)].join(", ")}`);
       result.kb = n(

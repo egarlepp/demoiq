@@ -87,6 +87,8 @@ const contentMeta = {
 export const personas = pgTable("personas", {
   slug: text("slug").primaryKey(),
   label: text("label").notNull(),
+  /** Heading the setup screen groups this persona under (Security, IT, Compliance & risk, ...). */
+  groupLabel: text("group_label").notNull().default("Other"),
   sortOrder: integer("sort_order").notNull().default(0),
   ...contentMeta,
 });
@@ -94,6 +96,8 @@ export const personas = pgTable("personas", {
 export const pains = pgTable("pains", {
   slug: text("slug").primaryKey(),
   label: text("label").notNull(),
+  /** Products this pain is most relevant to; the setup screen lists these first. Empty = relevant to every product. */
+  productSlugs: text("product_slugs").array().notNull().default(sql`'{}'::text[]`),
   sortOrder: integer("sort_order").notNull().default(0),
   ...contentMeta,
 });
@@ -219,6 +223,59 @@ export const kbEntries = pgTable(
   (t) => [uniqueIndex("kb_entries_question_uq").on(t.question)],
 );
 
+// ─── Demo runs ────────────────────────────────────────────────────────────────
+
+export type DemoStatus = "in_progress" | "completed" | "abandoned";
+
+export interface RescueQuery {
+  question: string;
+  kbEntryId: string | null;
+  at: string;
+}
+
+/**
+ * One demo, from setup to wrap-up. Saved as it runs so a refresh or a dropped
+ * connection loses nothing, and later steps read it to log the demo in ImpactIQ
+ * and to show admins which steps get skipped and which questions go unanswered.
+ */
+export const demoSessions = pgTable(
+  "demo_sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    productSlug: text("product_slug")
+      .notNull()
+      .references(() => products.slug, { onDelete: "restrict", onUpdate: "cascade" }),
+    prospectName: text("prospect_name").notNull().default(""),
+    painSlug: text("pain_slug"),
+    personaSlugs: text("persona_slugs").array().notNull().default(sql`'{}'::text[]`),
+    status: text("status").$type<DemoStatus>().notNull().default("in_progress"),
+    /** discovery question id -> chosen option label */
+    discoveryAnswers: jsonb("discovery_answers").$type<Record<string, string>>().notNull().default({}),
+    currentStepIndex: integer("current_step_index").notNull().default(0),
+    /** demo step id -> seconds spent on it */
+    stepSeconds: jsonb("step_seconds").$type<Record<string, number>>().notNull().default({}),
+    skippedStepIds: text("skipped_step_ids").array().notNull().default(sql`'{}'::text[]`),
+    /** demo step id -> presenter's note */
+    stepNotes: jsonb("step_notes").$type<Record<string, string>>().notNull().default({}),
+    competitorsMentioned: text("competitors_mentioned").array().notNull().default(sql`'{}'::text[]`),
+    rescueQueries: jsonb("rescue_queries").$type<RescueQuery[]>().notNull().default([]),
+    resonated: text("resonated").array().notNull().default(sql`'{}'::text[]`),
+    nextStep: text("next_step"),
+    wrapUpNotes: text("wrap_up_notes").notNull().default(""),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [
+    index("demo_sessions_user_idx").on(t.userId, t.createdAt),
+    check("demo_sessions_status_ck", sql`${t.status} in ('in_progress', 'completed', 'abandoned')`),
+  ],
+);
+
+export type DemoSession = typeof demoSessions.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Product = typeof products.$inferSelect;
 export type DemoStep = typeof demoSteps.$inferSelect;

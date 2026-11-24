@@ -32,3 +32,13 @@ export const useDemo = (id: string) =>
   });
 
 export const useMyDemos = () => useQuery({ queryKey: ["demos"], queryFn: () => api<DemoListItem[]>("/demos?limit=20") });
+
+export interface DemoTypes {
+  /** "impactiq" when ImpactIQ is set up; null hides the question. */
+  source: "impactiq" | null;
+  types: string[];
+  note: string | null;
+}
+
+export const useDemoTypes = () =>
+  useQuery({ queryKey: ["demo-types"], queryFn: () => api<DemoTypes>("/demos/demo-types"), staleTime: CONTENT_STALE_MS, retry: false });

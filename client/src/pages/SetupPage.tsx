@@ -6,7 +6,7 @@ import { EXPECTED_OUTCOMES, type CreateDemoBody, type ExpectedOutcome } from "@s
 import { ContentIcon } from "../components/ContentIcon";
 import { Button, Card, Chip, ErrorNote, SectionLabel, Spinner, cx } from "../components/ui";
 import { api, type CatalogProduct, type Demo, type Pain, type Persona } from "../lib/api";
-import { useCatalog } from "../lib/queries";
+import { useCatalog, useDemoTypes } from "../lib/queries";
 
 const LAST_SETUP_KEY = "demoiq.lastSetup";
 
@@ -174,6 +174,39 @@ function ProductPicker({ products, value, onChange }: { products: CatalogProduct
   );
 }
 
+/** The presenter's ImpactIQ Demo Subtypes, so the demo is logged with the same type. Hidden without ImpactIQ. */
+function DemoTypePicker({
+  query,
+  value,
+  onChange,
+}: {
+  query: ReturnType<typeof useDemoTypes>;
+  value: string | null;
+  onChange: (v: string | null) => void;
+}) {
+  if (!query.data?.source) return null;
+  const { types, note } = query.data;
+  return (
+    <div className="mt-4 border-t border-border pt-4">
+      <p className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2 text-xs font-medium text-muted">
+        <span>Type of demo</span>
+        <span className="font-normal">From ImpactIQ · optional</span>
+      </p>
+      {types.length > 0 ? (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Type of demo">
+          {types.map((t) => (
+            <Chip key={t} selected={value === t} onClick={() => onChange(value === t ? null : t)}>
+              {t}
+            </Chip>
+          ))}
+        </div>
+      ) : (
+        <p className="text-sm text-muted">{note ?? "No demo types to pick from."}</p>
+      )}
+    </div>
+  );
+}
+
 export function SetupPage() {
   const catalog = useCatalog();
   const [, navigate] = useLocation();
@@ -184,6 +217,8 @@ export function SetupPage() {
   const [prospectName, setProspectName] = useState("");
   const [outcome, setOutcome] = useState<ExpectedOutcome | null>(null);
   const [outcomeOther, setOutcomeOther] = useState("");
+  const [demoType, setDemoType] = useState<string | null>(null);
+  const demoTypes = useDemoTypes();
 
   const create = useMutation({
     mutationFn: async ({ body, skipDiscovery }: { body: CreateDemoBody; skipDiscovery: boolean }) => {
@@ -216,6 +251,7 @@ export function SetupPage() {
         prospectName: prospectName.trim(),
         expectedOutcome: outcome,
         expectedOutcomeOther: outcome === "Other" ? outcomeOther.trim() : "",
+        demoType,
       },
       skipDiscovery,
     });
@@ -232,6 +268,7 @@ export function SetupPage() {
         <Card className="p-4 sm:p-5">
           <SectionLabel>1 · Solution</SectionLabel>
           <ProductPicker products={products} value={product} onChange={setProductSlug} />
+          <DemoTypePicker query={demoTypes} value={demoType} onChange={setDemoType} />
         </Card>
 
         <Card className="p-4 sm:p-5">

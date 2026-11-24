@@ -460,6 +460,8 @@ export const demoSessions = pgTable(
     expectedOutcome: text("expected_outcome"),
     /** The presenter's own words when expectedOutcome is "Other". */
     expectedOutcomeOther: text("expected_outcome_other").notNull().default(""),
+    /** The type of demo, one of the presenter's ImpactIQ Demo Subtypes; sent with the activity. */
+    demoType: text("demo_type"),
     startedAt: timestamp("started_at", { withTimezone: true }),
     endedAt: timestamp("ended_at", { withTimezone: true }),
     /** Set while the demo is paused; the clock doesn't run. */

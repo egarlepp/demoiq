@@ -16,6 +16,7 @@ export function summaryFor(demo: Demo, pkg: ProductPackage, catalog: Catalog | u
     pausedSeconds: pausedSecondsSoFar(d, end),
     pauseCount: d.pauseCount,
     expectedOutcome: expectedOutcomeLabel(d.expectedOutcome, d.expectedOutcomeOther),
+    demoType: d.demoType,
     personaLabels: personaLabels(catalog, d.personaSlugs),
     painLabel: painLabel(catalog, d.painSlug),
     discovery: pkg.discovery.filter((q) => d.discoveryAnswers[q.id]).map((q) => ({ question: q.question, answer: d.discoveryAnswers[q.id]! })),

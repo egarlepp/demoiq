@@ -65,6 +65,7 @@ Steps 1 to 3 of 4 are done, and step 4 (integrations) is under way: 4a (Rescue M
 **Demos logged to the CRM through ImpactIQ (step 4b).** With ImpactIQ set up under Admin → Integrations, each finished demo is sent to ImpactIQ's Activity Log API (`POST /api/v1/activities/log`, ImpactIQ 1.481 or later).
 - It lands as a **draft** activity on the presenter's ImpactIQ Activities list, matched by email, with the demo summary as its notes. The presenter links the opportunity and approves it in ImpactIQ, and ImpactIQ logs it to the CRM. Nothing reaches the CRM without that approval.
 - The key is created by an ImpactIQ App Admin under My Settings → API Keys with the `activities:log` scope. "ImpactIQ activity type" defaults to `Demo`. "Test connection" checks the URL and key without logging anything.
+- **Demo types come from ImpactIQ** (ImpactIQ 1.482 or later). Setup lists the presenter's Subtypes of the ImpactIQ activity type (e.g. Executive Demo, Technical Demo), as set up for their ImpactIQ team, under "Type of demo". The one picked is in the summary and sent as the activity's Subtype, so the two tools agree. The list is cached for five minutes per person; without ImpactIQ the question is hidden, and if ImpactIQ can't answer, setup says why and carries on.
 - Finishing a demo never waits on ImpactIQ. The wrap-up page shows "Logged to ImpactIQ" with a link, or the reason it failed and a Try again button. The demo id is sent as ImpactIQ's `externalRef`, so a retry never logs a demo twice. A send cut short by a restart is marked failed for retry.
 
 Still to come: creating CriteriaIQ POC projects, then the DemoIQ REST API and read-only MCP.
@@ -168,6 +169,7 @@ Every response is `{ data, error }`. Content and admin routes need a signed-in s
 |---|---|---|
 | GET | `/api/health` | anyone |
 | POST | `/api/auth/login`, `/api/auth/logout` · GET `/api/auth/me` | anyone |
+| GET | `/api/demos/demo-types` | signed in; `{ source: "impactiq" \| null, types, note }`, the presenter's ImpactIQ Demo Subtypes |
 | GET | `/api/content/catalog`, `/api/content/products/:slug`, `/api/content/kb?product=` | signed in |
 | GET/POST | `/api/demos` · GET/PATCH `/api/demos/:id` · POST `/api/demos/:id/complete`, `/api/demos/:id/abandon` | signed in; a demo can be changed only by its presenter, and admins can read any demo |
 | GET/POST/PATCH | `/api/admin/users[/:id]` | admin |

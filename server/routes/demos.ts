@@ -18,7 +18,7 @@ import {
 import { requireAuth } from "../auth/middleware";
 import type { Db } from "../db";
 import type { Env } from "../env";
-import { loadImpactIqConfig, logDemoToImpactIq } from "../integrations/impactiq";
+import { demoTypesFor, loadImpactIqConfig, logDemoToImpactIq } from "../integrations/impactiq";
 import { auditFromRequest } from "../lib/audit";
 import { HttpError, ok, parseBody } from "../lib/http";
 
@@ -102,6 +102,17 @@ export function demosRouter(db: Db, env: Env): Router {
   /** Seconds of a pause still open, folded in when the demo resumes or ends. */
   const openPauseSeconds = (demo: DemoSession, now: Date): number =>
     demo.pausedAt ? Math.max(0, Math.round((now.getTime() - demo.pausedAt.getTime()) / 1000)) : 0;
+
+  /**
+   * The demo types setup offers: the signed-in presenter's Demo Subtypes in ImpactIQ.
+   * `source` is null when ImpactIQ isn't set up, and setup hides the question.
+   */
+  router.get("/demo-types", async (req, res) => {
+    const cfg = await loadImpactIqConfig(db, env);
+    if (!cfg) return ok(res, { source: null, types: [], note: null });
+    const { types, note } = await demoTypesFor(cfg, req.user!.email);
+    ok(res, { source: "impactiq", types, note });
+  });
 
   router.get("/", async (req, res) => {
     const limit = z.coerce.number().int().min(1).max(100).default(20).parse(req.query.limit);

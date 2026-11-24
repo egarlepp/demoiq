@@ -37,6 +37,8 @@ export const createDemoBody = z.object({
   personaSlugs: z.array(slug).max(30).default([]),
   expectedOutcome: z.enum(EXPECTED_OUTCOMES).nullable().default(null),
   expectedOutcomeOther: shortText.default(""),
+  /** An ImpactIQ Demo Subtype name. Free text: ImpactIQ ignores a name it doesn't know. */
+  demoType: shortText.nullable().default(null).transform((v) => v || null),
 });
 export type CreateDemoBody = z.infer<typeof createDemoBody>;
 
@@ -48,6 +50,7 @@ export const updateDemoBody = z
     personaSlugs: z.array(slug).max(30),
     expectedOutcome: z.enum(EXPECTED_OUTCOMES).nullable(),
     expectedOutcomeOther: shortText,
+    demoType: shortText.nullable().transform((v) => v || null),
     discoveryAnswers: z.record(uuid, z.string().max(500)),
     started: z.literal(true),
     currentStepIndex: z.number().int().min(0).max(500),

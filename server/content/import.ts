@@ -64,6 +64,8 @@ export async function importSeed(db: Db, seed: SeedContent, actor: { id: string;
           moduleLabel: p.moduleLabel,
           closingQuestion: p.closingQuestion,
           resonatedOptions: p.resonatedOptions,
+          icon: p.icon ?? null,
+          iconColor: p.iconColor ?? null,
           sortOrder: i,
         })
         .onConflictDoNothing()

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { NEXT_STEPS, expectedOutcomeLabel, type CompleteDemoBody } from "@shared/demo";
 import { Button, Card, Chip, ErrorNote, SectionLabel, Spinner } from "../components/ui";
+import { ContentIcon } from "../components/ContentIcon";
 import { DemoTimeline } from "../demo/DemoTimeline";
 import { productTitle } from "../demo/labels";
 import { summaryFor } from "../demo/summary";
@@ -115,7 +116,8 @@ function WrapUp({ demo, pkg }: { demo: Demo; pkg: ProductPackage }) {
     <main className="grid gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:px-8">
       <div className="space-y-5">
         <div>
-          <p className="text-sm text-muted">
+          <p className="flex items-center gap-2 text-sm text-muted">
+            <ContentIcon {...pkg.product} size="xs" />
             {productTitle(pkg.product)}
             {demo.prospectName && ` · ${demo.prospectName}`}
           </p>

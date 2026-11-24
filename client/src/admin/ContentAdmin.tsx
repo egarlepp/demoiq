@@ -7,8 +7,11 @@ import { Modal } from "../components/Modal";
 import { Button, Card, Chip, ErrorNote, Spinner, cx } from "../components/ui";
 import { api, ApiError } from "../lib/api";
 import { useContentList, useContentMutation, useContentVersions, type ContentItem, type ContentStatus } from "./adminApi";
+import { ContentIcon } from "../components/ContentIcon";
+import { ProductSelect, toProductOptions, type ProductOption } from "../components/ProductSelect";
 import { CREATE_ONLY, TYPE_SPECS, changedFields, formValues, itemKey, itemTitle, type FieldSpec } from "./contentSpec";
 import { Field, ObjectListEditor, StringListEditor, TextInput, Toggle, inputClass } from "./fields";
+import { IconPicker, ImageField } from "./IconFields";
 import { formatDate, relativeDays } from "./format";
 
 const STATUS_STYLE: Record<ContentStatus, string> = {
@@ -76,6 +79,8 @@ function FieldInput({
   spec,
   value,
   onChange,
+  values,
+  setField,
   disabled,
   products,
   suggestions,
@@ -84,8 +89,11 @@ function FieldInput({
   spec: FieldSpec;
   value: unknown;
   onChange: (v: unknown) => void;
+  /** All form values and a setter, for fields that edit more than one value (an icon and its colour). */
+  values: Record<string, unknown>;
+  setField: (name: string, v: unknown) => void;
   disabled: boolean;
-  products: { slug: string; name: string }[];
+  products: ProductOption[];
   suggestions: string[];
   error?: string;
 }) {
@@ -146,16 +154,35 @@ function FieldInput({
               selected={selected.has(p.slug)}
               onClick={() => onChange(selected.has(p.slug) ? [...selected].filter((s) => s !== p.slug) : [...selected, p.slug])}
             >
-              {p.name}
+              <span className="inline-flex items-center gap-1.5">
+                <ContentIcon icon={p.icon} iconColor={p.iconColor} image={p.image} size="xs" />
+                {p.name}
+              </span>
             </Chip>
           ))}
         </div>
       );
       break;
     }
+    case "icon": {
+      const str = (v: unknown) => (typeof v === "string" && v ? v : null);
+      control = (
+        <IconPicker
+          icon={str(value)}
+          color={str(values[spec.colorField])}
+          onIcon={onChange}
+          onColor={(c) => setField(spec.colorField, c)}
+        />
+      );
+      break;
+    }
+    case "image":
+      control = <ImageField value={typeof value === "string" && value ? value : null} onChange={onChange} />;
+      break;
   }
+  const groupKinds = new Set(["products", "strings", "objects", "icon", "image"]);
   return (
-    <Field label={spec.label} hint={spec.hint} error={error} htmlFor={spec.kind === "products" || spec.kind === "strings" || spec.kind === "objects" ? undefined : id}>
+    <Field label={spec.label} hint={spec.hint} error={error} htmlFor={groupKinds.has(spec.kind) ? undefined : id}>
       {control}
     </Field>
   );
@@ -219,7 +246,7 @@ function ContentEditor({
   type: ContentType;
   item: ContentItem | null;
   product: string | undefined;
-  products: { slug: string; name: string }[];
+  products: ProductOption[];
   list: ContentItem[];
   prefill: Record<string, unknown>;
   onSaved: (key: string) => void;
@@ -357,6 +384,8 @@ function ContentEditor({
               spec={f}
               value={values[f.name]}
               onChange={(v) => setField(f.name, v)}
+              values={values}
+              setField={setField}
               disabled={!isNew && CREATE_ONLY.has(f.name)}
               products={products}
               suggestions={f.kind === "text" && f.suggestFrom ? suggestionsFor(f.name) : []}
@@ -394,7 +423,7 @@ export function ContentAdmin({ type, selectedKey }: { type: ContentType; selecte
   const [, navigate] = useLocation();
   const search = new URLSearchParams(useSearch());
   const productsQuery = useContentList("product");
-  const products = useMemo(() => (productsQuery.data ?? []).map((p) => ({ slug: String(p.slug), name: String(p.name) })), [productsQuery.data]);
+  const products = useMemo(() => toProductOptions(productsQuery.data), [productsQuery.data]);
   const product = spec.scoped ? (search.get("product") ?? products[0]?.slug) : undefined;
   const list = useContentList(type, product, !spec.scoped || Boolean(product));
 
@@ -456,29 +485,10 @@ export function ContentAdmin({ type, selectedKey }: { type: ContentType; selecte
         <Card className={cx("flex min-h-0 flex-col", showEditor && "hidden lg:flex")}>
           <div className="space-y-2 border-b border-border p-3">
             {spec.scoped && (
-              <label className="block">
-                <span className="sr-only">Product</span>
-                <select value={product ?? ""} onChange={(e) => go(hrefFor(null, e.target.value))} className={inputClass}>
-                  {products.map((p) => (
-                    <option key={p.slug} value={p.slug}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <ProductSelect label="Product" value={product ?? ""} onChange={(slug) => go(hrefFor(null, slug))} products={products} />
             )}
             {hasProductSlugs && (
-              <label className="block">
-                <span className="sr-only">Filter by product</span>
-                <select value={productFilter} onChange={(e) => setProductFilter(e.target.value)} className={inputClass}>
-                  <option value="">All products</option>
-                  {products.map((p) => (
-                    <option key={p.slug} value={p.slug}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <ProductSelect label="Filter by product" value={productFilter} onChange={setProductFilter} products={products} allLabel="All products" />
             )}
             <div className="flex gap-2">
               <label className="relative block min-w-0 flex-1">
@@ -525,9 +535,20 @@ export function ContentAdmin({ type, selectedKey }: { type: ContentType; selecte
                       aria-current={active ? "true" : undefined}
                       className="min-w-0 flex-1 px-3 py-2.5 text-sm hover:bg-subtle/60"
                     >
-                      <span className="line-clamp-2 break-words">
-                        {spec.orderable && <span className="mr-1.5 text-xs text-muted tabular-nums">{index + 1}.</span>}
-                        {itemTitle(type, i)}
+                      <span className="flex items-start gap-2">
+                        {(type === "product" || type === "step") && (
+                          <ContentIcon
+                            icon={typeof i.icon === "string" ? i.icon : null}
+                            iconColor={typeof i.iconColor === "string" ? i.iconColor : null}
+                            image={typeof i.image === "string" ? i.image : null}
+                            size="xs"
+                            fallback={type === "product" ? "product" : "none"}
+                          />
+                        )}
+                        <span className="line-clamp-2 min-w-0 break-words">
+                          {spec.orderable && <span className="mr-1.5 text-xs text-muted tabular-nums">{index + 1}.</span>}
+                          {itemTitle(type, i)}
+                        </span>
                       </span>
                       <span className="mt-1 flex items-center gap-2 text-xs text-muted">
                         {i.status !== "published" && <StatusBadge status={i.status} />}

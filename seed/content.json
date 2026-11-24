@@ -295,7 +295,9 @@
             "Microsoft Copilot activity monitoring built in"
           ],
           "why": "Lead with infrastructure they don't have to manage. That separates it from on-prem tooling. Then let the multi-tenant dashboard land before you narrate it.",
-          "checkIn": "How are you currently managing visibility across multiple client environments — are you jumping between separate tools today?"
+          "checkIn": "How are you currently managing visibility across multiple client environments — are you jumping between separate tools today?",
+          "icon": "presentation",
+          "iconColor": "#2563eb"
         },
         {
           "title": "Dashboard and Tenant Drill-Down",
@@ -324,7 +326,9 @@
             "Business users are data-isolated — they only ever see their own org"
           ],
           "why": "For MSPs or multi-site IT teams, this single view is the headline value. Most are currently juggling browser tabs. Let that contrast sit for a moment.",
-          "checkIn": "If a high-risk change happened in one of your clients environments overnight, how quickly would you know about it today?"
+          "checkIn": "If a high-risk change happened in one of your clients environments overnight, how quickly would you know about it today?",
+          "icon": "layout-dashboard",
+          "iconColor": "#0891b2"
         },
         {
           "title": "Reports — Identity and Data",
@@ -364,7 +368,9 @@
             "One filter switches between on-prem and cloud sources"
           ],
           "why": "The Identity reports are where customers most often have an oh moment — they see admin accounts they did not know existed. Ask them to look at the results before you interpret them.",
-          "checkIn": "Do you know who all your admin accounts are right now — including any that might be enabled but no longer active?"
+          "checkIn": "Do you know who all your admin accounts are right now — including any that might be enabled but no longer active?",
+          "icon": "file-text",
+          "iconColor": "#2563eb"
         },
         {
           "title": "Risk Assessment and AI Remediation",
@@ -410,7 +416,9 @@
             "Risk export ready for board or client reporting"
           ],
           "why": "The AI remediation step is where most audiences visibly react. It is not here is a risk — it is here is the exact PowerShell command for YOUR environment. For an MSP managing 20 clients that is hours saved per week.",
-          "checkIn": "When a risk is identified in one of your client environments, what does your current remediation process look like — and how long does it typically take?"
+          "checkIn": "When a risk is identified in one of your client environments, what does your current remediation process look like — and how long does it typically take?",
+          "icon": "triangle-alert",
+          "iconColor": "#dc2626"
         },
         {
           "title": "Alerts Timeline",
@@ -444,7 +452,9 @@
             "Full activity record: who, what changed, when"
           ],
           "why": "When something fires at 2am, this is the first screen an admin opens. Show how fast you get from something happened to I know exactly what it was and who did it.",
-          "checkIn": ""
+          "checkIn": "",
+          "icon": "bell-ring",
+          "iconColor": "#ea580c"
         },
         {
           "title": "User Management, SSO and Branding",
@@ -483,7 +493,9 @@
             "White-label branding: your logo, your platform identity for MSP clients"
           ],
           "why": "Branding matters specifically to MSPs. A client logging in and seeing YOUR logo is a value-add to your managed service. Call that out explicitly.",
-          "checkIn": "Are your clients asking for more reporting or compliance evidence — and is that something you are currently able to deliver efficiently?"
+          "checkIn": "Are your clients asking for more reporting or compliance evidence — and is that something you are currently able to deliver efficiently?",
+          "icon": "users",
+          "iconColor": "#475569"
         },
         {
           "title": "Close and Next Steps",
@@ -511,7 +523,9 @@
             "Agree a clear next step before the call ends: POC, SE deep-dive, or follow-up"
           ],
           "why": "End on a question not a summary. Whatever the prospect says next tells you exactly where the deal goes.",
-          "checkIn": ""
+          "checkIn": "",
+          "icon": "flag",
+          "iconColor": "#059669"
         }
       ],
       "discovery": [
@@ -701,7 +715,9 @@
             }
           ]
         }
-      ]
+      ],
+      "icon": "cloud",
+      "iconColor": "#0891b2"
     },
     {
       "slug": "auditor",
@@ -754,7 +770,9 @@
             "Thresholds adjustable per report — reflect your organisation risk tolerance"
           ],
           "why": "Establish the framing before touching any feature. The homepage sets expectation — this is an investigation and compliance tool, not just a report generator. Ask them about their current audit process.",
-          "checkIn": "When something goes wrong in your environment today — a breach or an accidental deletion — where do you start the investigation?"
+          "checkIn": "When something goes wrong in your environment today — a breach or an accidental deletion — where do you start the investigation?",
+          "icon": "presentation",
+          "iconColor": "#2563eb"
         },
         {
           "title": "Risk Assessment — Inactive Accounts and Password Policy",
@@ -787,7 +805,9 @@
             "Admin accounts report answers: who has privilege, are they enabled, should they have it"
           ],
           "why": "These three reports land the hardest. Customers almost always find something they did not know about. Keep your questions short — Did you know that account was enabled — and let the results speak.",
-          "checkIn": "Are there accounts in your environment that have admin rights they should not have?"
+          "checkIn": "Are there accounts in your environment that have admin rights they should not have?",
+          "icon": "triangle-alert",
+          "iconColor": "#dc2626"
         },
         {
           "title": "Permissions and Data Risk Reports",
@@ -828,7 +848,9 @@
             "All reports are subscribable — receive them automatically on a schedule"
           ],
           "why": "The combination of over-broad permissions plus sensitive folder names in one session makes the data risk tangible. It is not abstract — it is your payroll folder is accessible by everyone in the organisation.",
-          "checkIn": "When you think about your last audit or incident response — what would having this visibility have made easier?"
+          "checkIn": "When you think about your last audit or incident response — what would having this visibility have made easier?",
+          "icon": "triangle-alert",
+          "iconColor": "#dc2626"
         },
         {
           "title": "AD Reports — Change Audit Trail and Logon Activity",
@@ -868,7 +890,9 @@
             "Account Status Changes: re-enabled dormant accounts flagged immediately"
           ],
           "why": "The account re-enablement report is where security incidents often start making sense in hindsight. Frame it as: this is what an incident investigation looks like with Netwrix versus without it.",
-          "checkIn": "Would this type of alerting give your team more confidence about what is happening in AD day to day?"
+          "checkIn": "Would this type of alerting give your team more confidence about what is happening in AD day to day?",
+          "icon": "file-text",
+          "iconColor": "#2563eb"
         },
         {
           "title": "File Server Reports — Permissions and Activity",
@@ -901,7 +925,9 @@
             "File activity log: every addition, modification, deletion — with user and timestamp"
           ],
           "why": "Excessive Access is often where compliance teams get their access review evidence. Showing 47 users have access to Finance who have not touched it in 100 days is exactly what a quarterly access review needs.",
-          "checkIn": ""
+          "checkIn": "",
+          "icon": "file-text",
+          "iconColor": "#2563eb"
         },
         {
           "title": "Alerts, Threshold Alerts and Response Actions",
@@ -946,7 +972,9 @@
             "Behaviour Anomalies: cumulative risk scoring per user — surfaces patterns not just individual events"
           ],
           "why": "Response Actions are the moment most audiences understand this is active security not just passive logging. Automatically disabling a user during a mass deletion event is the difference between a security incident and a full-scale breach.",
-          "checkIn": "If a mass deletion event started on one of your file servers right now — what is your current response time?"
+          "checkIn": "If a mass deletion event started on one of your file servers right now — what is your current response time?",
+          "icon": "bell-ring",
+          "iconColor": "#ea580c"
         },
         {
           "title": "Close and Next Steps",
@@ -974,7 +1002,9 @@
             "Clear next step: POC, deeper dive, or follow-up call"
           ],
           "why": "Do not summarise with features — summarise with outcomes. What would their Monday morning look like if they had this?",
-          "checkIn": ""
+          "checkIn": "",
+          "icon": "flag",
+          "iconColor": "#059669"
         }
       ],
       "discovery": [
@@ -1174,7 +1204,9 @@
             }
           ]
         }
-      ]
+      ],
+      "icon": "file-search",
+      "iconColor": "#2563eb"
     },
     {
       "slug": "entraid",
@@ -1225,7 +1257,9 @@
             "Guest accounts in admin roles are a critical risk — this report surfaces them instantly"
           ],
           "why": "Guest admin access is one of the most common and most overlooked risks in Entra ID environments. Lead with it because prospects often do not know it exists until you show them.",
-          "checkIn": "Do you currently have a way to see which guest accounts exist in your Entra ID tenant?"
+          "checkIn": "Do you currently have a way to see which guest accounts exist in your Entra ID tenant?",
+          "icon": "presentation",
+          "iconColor": "#2563eb"
         },
         {
           "title": "Account Attributes — Licences and MFA",
@@ -1274,7 +1308,9 @@
             "Guest accounts including disabled ones surface in one filtered view"
           ],
           "why": "The licence column often surprises IT managers — they have never seen licence assignment and account status side by side. Quick win for anyone doing licence audits.",
-          "checkIn": "Is licence assignment something your team reviews regularly, or is it more set-and-forget?"
+          "checkIn": "Is licence assignment something your team reviews regularly, or is it more set-and-forget?",
+          "icon": "users",
+          "iconColor": "#475569"
         },
         {
           "title": "Entra ID Change Activity",
@@ -1313,7 +1349,9 @@
             "Group Membership Changes: filterable by origin — Azure native vs replicated from on-prem"
           ],
           "why": "The Origin filter is often a reveal moment — many organisations do not realise how many of their Entra ID group changes are actually originating from on-prem AD. This helps them understand where to focus hardening effort.",
-          "checkIn": "If a group membership changed in Entra ID overnight, how would you know about it — and how would you trace who made the change?"
+          "checkIn": "If a group membership changed in Entra ID overnight, how would you know about it — and how would you trace who made the change?",
+          "icon": "history",
+          "iconColor": "#0891b2"
         },
         {
           "title": "Interactive Search and Custom Reports",
@@ -1357,7 +1395,9 @@
             "Any search can be saved as a custom report or turned into an automatic alert"
           ],
           "why": "Custom reports built from the Interactive Search are how power users make Netwrix their own. Frame it as: whatever you want to monitor regularly, you can turn into a report in about 30 seconds.",
-          "checkIn": "Would being able to build and save custom reports like this save your team time during audits or compliance reviews?"
+          "checkIn": "Would being able to build and save custom reports like this save your team time during audits or compliance reviews?",
+          "icon": "file-text",
+          "iconColor": "#2563eb"
         },
         {
           "title": "Close and Next Steps",
@@ -1385,7 +1425,9 @@
             "Agree the next step: POC, deeper FS+AD session, or follow-up call"
           ],
           "why": "If they also have on-prem AD, connect the hybrid story. The same licence covers everything — they do not have to choose between cloud and on-prem visibility.",
-          "checkIn": ""
+          "checkIn": "",
+          "icon": "flag",
+          "iconColor": "#059669"
         }
       ],
       "discovery": [
@@ -1549,7 +1591,9 @@
             }
           ]
         }
-      ]
+      ],
+      "icon": "key-round",
+      "iconColor": "#7c3aed"
     },
     {
       "slug": "privilege",
@@ -1600,7 +1644,9 @@
             "Ephemeral accounts created per session — every action attributed"
           ],
           "why": "When you show the pre/post session pairing, most audiences immediately understand why just vaulting passwords is not enough. Vaulting a credential does not remove standing access. This does.",
-          "checkIn": "Do your admins currently have standing domain admin access, or do you already have something in place to control when that is granted?"
+          "checkIn": "Do your admins currently have standing domain admin access, or do you already have something in place to control when that is granted?",
+          "icon": "presentation",
+          "iconColor": "#2563eb"
         },
         {
           "title": "Privilege Orchestration — Granular Control",
@@ -1641,7 +1687,9 @@
             "Custom PowerShell: any workflow task at session start or end"
           ],
           "why": "The ADUC scoped permission example is powerful for helpdesk-heavy organisations. A user covering password resets during a vacation does not need domain admin — they get password reset rights for the right OU, for the right period, nothing more.",
-          "checkIn": ""
+          "checkIn": "",
+          "icon": "key-round",
+          "iconColor": "#7c3aed"
         },
         {
           "title": "User Experience — Creating a Privileged Session",
@@ -1676,7 +1724,9 @@
             "Recording begins immediately from session open"
           ],
           "why": "The auto-login is the experience moment that surprises most users. They do not see the password, do not type it, cannot copy it. The PAM system handles it entirely. That is credential protection without any user friction.",
-          "checkIn": "If a privileged session went wrong today, how quickly would you know about it — and how would you respond?"
+          "checkIn": "If a privileged session went wrong today, how quickly would you know about it — and how would you respond?",
+          "icon": "key-round",
+          "iconColor": "#7c3aed"
         },
         {
           "title": "Live Monitoring, Keystroke Logging and Termination",
@@ -1715,7 +1765,9 @@
             "Full deprovision: all access removed immediately on termination"
           ],
           "why": "The ability to terminate a session while watching keystrokes in real time is the moment that converts security-focused audiences. This is active oversight not just auditing after the fact.",
-          "checkIn": "Is session recording and audit trail a requirement for your compliance obligations — for example Cyber Essentials, ISO 27001, or internal audit?"
+          "checkIn": "Is session recording and audit trail a requirement for your compliance obligations — for example Cyber Essentials, ISO 27001, or internal audit?",
+          "icon": "bell-ring",
+          "iconColor": "#ea580c"
         },
         {
           "title": "Application Elevation from the Endpoint",
@@ -1754,7 +1806,9 @@
             "Task Manager confirms elevation — every action attributed correctly"
           ],
           "why": "You do not retrain anyone, you do not replace their tools. You wrap what they already use in PAM, and they barely notice the difference.",
-          "checkIn": ""
+          "checkIn": "",
+          "icon": "monitor-smartphone",
+          "iconColor": "#d97706"
         },
         {
           "title": "Close and Next Steps",
@@ -1782,7 +1836,9 @@
             "Next step: POC — offer a scoping conversation to size the environment"
           ],
           "why": "PAM deals often hinge on a POC. Do not let the call end without agreeing a scoping conversation or sending the POC framework. The product earns its place in a lab environment.",
-          "checkIn": ""
+          "checkIn": "",
+          "icon": "flag",
+          "iconColor": "#059669"
         }
       ],
       "discovery": [
@@ -1938,7 +1994,9 @@
             }
           ]
         }
-      ]
+      ],
+      "icon": "lock-keyhole",
+      "iconColor": "#dc2626"
     },
     {
       "slug": "dataclass",
@@ -1989,7 +2047,9 @@
             "Top 5 taxonomy types — GDPR, PCI, PII immediately visible"
           ],
           "why": "The needs protecting number is the opening hook. Most organisations have no idea what that number is. Whatever it shows on their environment, it is almost always more than they expected.",
-          "checkIn": "Where does your organisation currently store its most sensitive data — and do you have a way to know how much of it there is?"
+          "checkIn": "Where does your organisation currently store its most sensitive data — and do you have a way to know how much of it there is?",
+          "icon": "presentation",
+          "iconColor": "#2563eb"
         },
         {
           "title": "Document Classification Report",
@@ -2034,7 +2094,9 @@
             "Subscriptions: automated delivery on a schedule"
           ],
           "why": "The folder-level drill-down is where compliance officers stop and take notes. Saying your HR folder has 847 GDPR documents and the public share has 23 of them accessible by everyone is not something any manual review produces.",
-          "checkIn": "How do you currently identify which files contain regulated or sensitive information — is that a manual process today?"
+          "checkIn": "How do you currently identify which files contain regulated or sensitive information — is that a manual process today?",
+          "icon": "file-text",
+          "iconColor": "#2563eb"
         },
         {
           "title": "How Classification Works — Taxonomy and Scoring",
@@ -2080,7 +2142,9 @@
             "Archives: scanned inside ZIP, RAR, 7-Zip — no hiding sensitive data in compressed files"
           ],
           "why": "The OCR capability is a consistent surprise. A scanned credit card image saved as a JPEG is classified. Most customers assumed you could hide sensitive data in an image to evade classification tools. Show them otherwise.",
-          "checkIn": ""
+          "checkIn": "",
+          "icon": "tags",
+          "iconColor": "#059669"
         },
         {
           "title": "Workflows — Migrate, Archive and Redact",
@@ -2131,7 +2195,9 @@
             "Redaction: copy documents with sensitive content masked or fully removed"
           ],
           "why": "Workflows move Data Classification from a nice to know tool to we are actively reducing our data risk every day. The compliance team loves the quarantine migration. The IT team loves automated archiving.",
-          "checkIn": "If you knew exactly where all your sensitive data lived today — what would you do differently with it?"
+          "checkIn": "If you knew exactly where all your sensitive data lived today — what would you do differently with it?",
+          "icon": "workflow",
+          "iconColor": "#65a30d"
         },
         {
           "title": "DSARs — Data Subject Access Requests",
@@ -2170,7 +2236,9 @@
             "Date filter: limit scope to data from a specific period"
           ],
           "why": "DSARs are a significant compliance burden when done manually. Turning a potentially days-long search into an overnight automated process is a concrete quantifiable time saving — especially for organisations receiving multiple DSARs per month.",
-          "checkIn": "Have you ever had to respond to a DSAR — and how long did that process take?"
+          "checkIn": "Have you ever had to respond to a DSAR — and how long did that process take?",
+          "icon": "scale",
+          "iconColor": "#7c3aed"
         },
         {
           "title": "Close and Next Steps",
@@ -2198,7 +2266,9 @@
             "Next step: a POC scan on real data is the most compelling move — offer to scope it"
           ],
           "why": "A POC with real data is always more powerful than a demo environment. If they are open to it, offer to run a scan on a sample file share or SharePoint site to show them their own results.",
-          "checkIn": ""
+          "checkIn": "",
+          "icon": "flag",
+          "iconColor": "#059669"
         }
       ],
       "discovery": [
@@ -2350,7 +2420,9 @@
             }
           ]
         }
-      ]
+      ],
+      "icon": "tags",
+      "iconColor": "#059669"
     },
     {
       "slug": "epp",
@@ -2396,7 +2468,9 @@
             "USB storage devices are blocked by default out of the box"
           ],
           "why": "Lead with cross-platform. If they have Mac or Linux endpoints — and most organisations do — this is the first thing that matters to them. It immediately differentiates from most competitors.",
-          "checkIn": "Do you need to cover Windows only, or do you also have Mac or Linux endpoints that need the same level of protection?"
+          "checkIn": "Do you need to cover Windows only, or do you also have Mac or Linux endpoints that need the same level of protection?",
+          "icon": "presentation",
+          "iconColor": "#2563eb"
         },
         {
           "title": "Device Control — 40 Plus Device Types",
@@ -2436,7 +2510,9 @@
             "iPhone: deny data sync but allow charging — security without user friction"
           ],
           "why": "The iPhone charging example always gets a reaction. It shows the product was designed by people who understand real-world user behaviour. Security policies that do not cause daily complaints are the ones that actually get deployed.",
-          "checkIn": "Do you currently have any visibility over what devices are being connected to your endpoints?"
+          "checkIn": "Do you currently have any visibility over what devices are being connected to your endpoints?",
+          "icon": "monitor-smartphone",
+          "iconColor": "#d97706"
         },
         {
           "title": "Groups, Users and Device Whitelisting",
@@ -2482,7 +2558,9 @@
             "Self-remediation: user provides business justification to bypass a block"
           ],
           "why": "The offline temporary password removes the biggest objection to DLP rollout: what happens when we have a legitimate business need? The answer is always a few clicks away.",
-          "checkIn": "If a member of staff needed to use a USB drive for a legitimate business reason today, what is your current process for approving that?"
+          "checkIn": "If a member of staff needed to use a USB drive for a legitimate business reason today, what is your current process for approving that?",
+          "icon": "users",
+          "iconColor": "#475569"
         },
         {
           "title": "Content Aware Protection — Building a Policy",
@@ -2533,7 +2611,9 @@
             "Domain and URL blocking: acts as a local firewall for specific websites"
           ],
           "why": "The breadth of exit points is the key message. Data does not just leave through email. Most DLP solutions focus on email and USB. This covers the 15 other ways data leaves an endpoint.",
-          "checkIn": "Are there specific channels you are most concerned about — email, cloud uploads, removable storage, or something else?"
+          "checkIn": "Are there specific channels you are most concerned about — email, cloud uploads, removable storage, or something else?",
+          "icon": "shield-ban",
+          "iconColor": "#dc2626"
         },
         {
           "title": "DLP Block in Action — Live Policy Test",
@@ -2576,7 +2656,9 @@
             "Every blocked event logged in Content Aware Protection reports immediately"
           ],
           "why": "Two live blocks in a row — web and email — makes the it actually works case better than any slide. Let the block notification show fully before moving on.",
-          "checkIn": ""
+          "checkIn": "",
+          "icon": "shield-ban",
+          "iconColor": "#dc2626"
         },
         {
           "title": "Agent Monitoring and Wrap-Up",
@@ -2604,7 +2686,9 @@
             "Logs forward to SIEM via Syslog — compatible with any SIEM on the market"
           ],
           "why": "Agent monitoring closes the insider threat loop. A determined insider might try to close the agent — this alert catches them within minutes of doing so.",
-          "checkIn": "Is there a compliance obligation driving this — GDPR, PCI DSS, or an internal data handling policy?"
+          "checkIn": "Is there a compliance obligation driving this — GDPR, PCI DSS, or an internal data handling policy?",
+          "icon": "flag",
+          "iconColor": "#059669"
         }
       ],
       "discovery": [
@@ -2760,7 +2844,9 @@
             }
           ]
         }
-      ]
+      ],
+      "icon": "usb",
+      "iconColor": "#d97706"
     },
     {
       "slug": "pingcastle",
@@ -2809,7 +2895,9 @@
             "Free version XML import: existing history preserved when upgrading"
           ],
           "why": "Framing PingCastle as the NIST Identify stage immediately elevates the conversation from a scan tool to a security programme component. That framing matters in board conversations and audit responses.",
-          "checkIn": "How are you currently assessing the security posture of your Active Directory — is there a regular scan or health check in place today?"
+          "checkIn": "How are you currently assessing the security posture of your Active Directory — is there a regular scan or health check in place today?",
+          "icon": "presentation",
+          "iconColor": "#2563eb"
         },
         {
           "title": "Infrastructure — Forest and Domain View",
@@ -2844,7 +2932,9 @@
             "Drill from forest to domain to individual finding in a few clicks"
           ],
           "why": "The forest-level view is the executive summary. A CISO can see the entire AD estate and identify which domain is their biggest risk without reading a 200-page report.",
-          "checkIn": "Are you managing a single domain, or do you have a more complex forest structure with multiple child domains?"
+          "checkIn": "Are you managing a single domain, or do you have a more complex forest structure with multiple child domains?",
+          "icon": "network",
+          "iconColor": "#0891b2"
         },
         {
           "title": "Maturity Level — Structured Remediation Path",
@@ -2884,7 +2974,9 @@
             "Auto-closes when PingCastle scan no longer finds the finding — no manual completion needed"
           ],
           "why": "The maturity level framework is the single biggest differentiator between the free tool and Enterprise. It turns a list of vulnerabilities into a project plan with owners and deadlines.",
-          "checkIn": "When vulnerabilities are identified in AD, how do you currently track and assign the remediation work — is there a formal process or is it fairly informal?"
+          "checkIn": "When vulnerabilities are identified in AD, how do you currently track and assign the remediation work — is there a formal process or is it fairly informal?",
+          "icon": "list-checks",
+          "iconColor": "#65a30d"
         },
         {
           "title": "Action Plan, MITRE ATT&CK and Maturity Timeline",
@@ -2919,7 +3011,9 @@
             "Evolution of Maturity: current level plus projected improvement curve based on task deadlines"
           ],
           "why": "Showing a board we will reach maturity level 3 by March and then demonstrating you did is how IT security earns executive credibility.",
-          "checkIn": "Do you need to report on your AD security posture to senior leadership or a board?"
+          "checkIn": "Do you need to report on your AD security posture to senior leadership or a board?",
+          "icon": "bell-ring",
+          "iconColor": "#ea580c"
         },
         {
           "title": "Executive Dashboard and Rules Matrix",
@@ -2960,7 +3054,9 @@
             "Cross-domain rules: fixing one finding improves multiple domains simultaneously"
           ],
           "why": "The Rules Matrix is the strategic planning tool that separates good AD security programmes from great ones. Show it to an IT Director and they immediately understand which fixes give the most return on effort.",
-          "checkIn": "Is there a compliance framework driving this — Cyber Essentials, ISO 27001, NIST — that you need your AD posture to align with?"
+          "checkIn": "Is there a compliance framework driving this — Cyber Essentials, ISO 27001, NIST — that you need your AD posture to align with?",
+          "icon": "layout-dashboard",
+          "iconColor": "#0891b2"
         },
         {
           "title": "Configuration, RBAC and Close",
@@ -3001,7 +3097,9 @@
             "Agentless: minimal privilege required, no agent to deploy on domain controllers"
           ],
           "why": "For free-version users, offer to import their existing XML reports. Seeing their own historical data in the Enterprise portal is the most powerful close possible — it is their environment, not a demo environment.",
-          "checkIn": ""
+          "checkIn": "",
+          "icon": "flag",
+          "iconColor": "#059669"
         }
       ],
       "discovery": [
@@ -3176,7 +3274,9 @@
             }
           ]
         }
-      ]
+      ],
+      "icon": "castle",
+      "iconColor": "#475569"
     }
   ],
   "kb": [

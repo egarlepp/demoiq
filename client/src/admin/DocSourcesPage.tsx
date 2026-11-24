@@ -3,6 +3,8 @@ import { ExternalLink, FileText, GitBranch, Globe, RefreshCw, Search } from "luc
 import { Fragment, useId, useState, type FormEvent, type ReactNode } from "react";
 import type { DocSearchHit, DocSourceBody, DocSourceView } from "@shared/doc-sources";
 import type { DocSourceKind, DocSyncStatus } from "@shared/schema";
+import { ContentIcon } from "../components/ContentIcon";
+import { ProductSelect, toProductOptions } from "../components/ProductSelect";
 import { Button, Card, Chip, ErrorNote, Spinner, cx } from "../components/ui";
 import { ApiError, api } from "../lib/api";
 import { useContentList } from "./adminApi";
@@ -175,7 +177,7 @@ function SourceForm({ initial, existing, onDone }: { initial: FormState; existin
     save.mutate();
   };
 
-  const productList = (products.data ?? []).map((p) => ({ slug: String(p.slug), name: String(p.name) }));
+  const productList = toProductOptions(products.data);
 
   return (
     <Card className="p-4 sm:p-5">
@@ -306,7 +308,10 @@ function SourceForm({ initial, existing, onDone }: { initial: FormState; existin
                     set("productSlugs", form.productSlugs.includes(p.slug) ? form.productSlugs.filter((s) => s !== p.slug) : [...form.productSlugs, p.slug])
                   }
                 >
-                  {p.name}
+                  <span className="inline-flex items-center gap-1.5">
+                    <ContentIcon icon={p.icon} iconColor={p.iconColor} image={p.image} size="xs" />
+                    {p.name}
+                  </span>
                 </Chip>
               ))}
             </div>
@@ -491,14 +496,14 @@ function TestSearch() {
         <label className="sr-only" htmlFor="doc-test-product">
           Product
         </label>
-        <select id="doc-test-product" value={product} onChange={(e) => setProduct(e.target.value)} className={cx(inputClass, "sm:w-48")}>
-          <option value="">Any product</option>
-          {(products.data ?? []).map((p) => (
-            <option key={String(p.slug)} value={String(p.slug)}>
-              {String(p.name)}
-            </option>
-          ))}
-        </select>
+        <ProductSelect
+          id="doc-test-product"
+          value={product}
+          onChange={setProduct}
+          products={toProductOptions(products.data)}
+          allLabel="Any product"
+          className="sm:w-56"
+        />
         <Button type="submit">
           <Search className="size-4" aria-hidden /> Search
         </Button>

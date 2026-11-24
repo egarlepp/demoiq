@@ -2,6 +2,7 @@ import { PenLine } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { formatDuration } from "@shared/demo-summary";
+import { ProductSelect, toProductOptions } from "../components/ProductSelect";
 import { Card, ErrorNote, SectionLabel, Spinner } from "../components/ui";
 import { useContentList, useInsights } from "./adminApi";
 import { inputClass } from "./fields";
@@ -63,17 +64,14 @@ export function UsagePage() {
               ))}
             </select>
           </label>
-          <label>
-            <span className="sr-only">Product</span>
-            <select value={product} onChange={(e) => setProduct(e.target.value)} className={inputClass}>
-              <option value="">All products</option>
-              {(products.data ?? []).map((p) => (
-                <option key={String(p.slug)} value={String(p.slug)}>
-                  {String(p.name)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <ProductSelect
+            label="Product"
+            value={product}
+            onChange={setProduct}
+            products={toProductOptions(products.data)}
+            allLabel="All products"
+            className="min-w-56"
+          />
         </div>
       </div>
 

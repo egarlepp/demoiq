@@ -55,6 +55,11 @@ Steps 1 to 3 of 4 are done, and step 4 (integrations) is under way: 4a (Rescue M
 - Every demo keeps a **timeline**: when it started, each step it moved to (and any step skipped on the way), each pause and resume, and how it ended. It's shown on the demo summary page (`GET /api/demos/:id/events`).
 - Setup asks **what you expect the demo to lead to** (POC or trial, deal close, another demo, technical deep dive, security review, proposal, executive briefing, RFP shortlist, expansion or renewal, education only, or your own words). The wrap-up shows it next to the next step you actually agreed, and the summary includes it.
 
+**Icons, images and the Library.**
+- Each product (solution) and each demo step can have an **icon and icon colour**, chosen in the admin console by searching Lucide's icon set and picking a colour from the palette or any custom colour. A product can also have its own **logo or image** (PNG, JPEG, WebP or SVG, up to 150 KB), which is used instead of the icon.
+- Product icons show wherever a product does: setup, the demo bar, wrap-up, the demo list, the run sheet, the Library and every product dropdown in the admin console. Step icons show in the step list and step heading while demoing, and on the run sheet. The starter content comes with icons for every product and step.
+- In the **Library**, each product family is a section whose header expands and collapses; all start collapsed, and "Expand all" opens them together.
+
 **Demos logged to the CRM through ImpactIQ (step 4b).** With ImpactIQ set up under Admin → Integrations, each finished demo is sent to ImpactIQ's Activity Log API (`POST /api/v1/activities/log`, ImpactIQ 1.481 or later).
 - It lands as a **draft** activity on the presenter's ImpactIQ Activities list, matched by email, with the demo summary as its notes. The presenter links the opportunity and approves it in ImpactIQ, and ImpactIQ logs it to the CRM. Nothing reaches the CRM without that approval.
 - The key is created by an ImpactIQ App Admin under My Settings → API Keys with the `activities:log` scope. "ImpactIQ activity type" defaults to `Demo`. "Test connection" checks the URL and key without logging anything.

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Redirect, useLocation } from "wouter";
 import { formatDuration } from "@shared/demo-summary";
 import { personalise } from "@shared/personalise";
+import { ContentIcon } from "../components/ContentIcon";
 import { Modal } from "../components/Modal";
 import { Button, Card, ErrorNote, Kbd, Spinner, cx } from "../components/ui";
 import { productTitle } from "../demo/labels";
@@ -262,9 +263,12 @@ function Runner({ demo, pkg, kb }: { demo: Demo; pkg: ProductPackage; kb: KbEntr
     <div className="px-3 py-3 sm:px-4 lg:px-6">
       {/* Demo bar */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">{productTitle(pkg.product)}</p>
-          <p className="truncate text-xs text-muted">{demo.prospectName || "Unnamed prospect"}</p>
+        <div className="flex min-w-0 items-center gap-3">
+          <ContentIcon {...pkg.product} size="md" fallback="product" />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold">{productTitle(pkg.product)}</p>
+            <p className="truncate text-xs text-muted">{demo.prospectName || "Unnamed prospect"}</p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <SaveIndicator state={saveState} />
@@ -366,6 +370,7 @@ function Runner({ demo, pkg, kb }: { demo: Demo; pkg: ProductPackage; kb: KbEntr
                       >
                         {isDone ? <Check className="size-3" aria-label="Done" /> : i + 1}
                       </span>
+                      <ContentIcon icon={s.icon} iconColor={s.iconColor} size="xs" />
                       <span className={cx("flex-1", isSkipped && "line-through opacity-70")}>
                         {s.title}
                         <span className="block text-xs font-normal text-muted">
@@ -388,12 +393,15 @@ function Runner({ demo, pkg, kb }: { demo: Demo; pkg: ProductPackage; kb: KbEntr
         <Card className="p-4 sm:p-6">
           <div ref={mainRef}>
             <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-              <div>
+              <div className="flex items-start gap-3">
+                <ContentIcon icon={step.icon} iconColor={step.iconColor} size="lg" />
+                <div>
                 <p className="text-sm text-muted">
                   Step {index + 1} of {steps.length}
                   {step.optional && <span className="ml-2 rounded bg-subtle px-1.5 py-0.5 text-xs">Optional</span>}
                 </p>
                 <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{step.title}</h1>
+                </div>
               </div>
               <StepPace seconds={clock.secondsOn(step.id)} minutes={step.durationMinutes} />
             </div>

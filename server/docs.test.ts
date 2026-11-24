@@ -443,12 +443,15 @@ describe.skipIf(!url)("documentation sources", () => {
     expect(tp.status).toBe(200);
     expect(tp.body.data[0].sourceName).toBe("Threat Prevention docs");
     expect((await agent.get("/api/docs/search").query({ q: "domain controller", product: "auditor" })).body.data).toHaveLength(0);
+    // A question worded differently from the docs still finds them: when no page has every word, any word counts.
+    const loose = await agent.get("/api/docs/search").query({ q: "which console do I open after installing", product: "threat-prevention" });
+    expect(loose.body.data[0].title).toBe("Setup");
     // The KB source has no products, so it matches any product.
     expect((await agent.get("/api/docs/search").query({ q: "agent cache", product: "auditor" })).body.data.length).toBeGreaterThan(0);
 
     const [kb] = await db.select().from(docSources).where(eq(docSources.name, "KB"));
     await db.update(docSources).set({ enabled: false }).where(eq(docSources.id, kb!.id));
-    expect((await agent.get("/api/docs/search").query({ q: "agent cache" })).body.data).toHaveLength(0);
+    expect((await agent.get("/api/docs/search").query({ q: "cache" })).body.data).toHaveLength(0);
     expect((await request(app).get("/api/docs/search").query({ q: "agent" })).status).toBe(401);
   });
 

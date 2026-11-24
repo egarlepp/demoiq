@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, CircleDashed } from "lucide-react";
+import { CheckCircle2, CircleDashed, XCircle } from "lucide-react";
 import { useState } from "react";
 import { Button, Card, ErrorNote, Spinner } from "../components/ui";
 import { api } from "../lib/api";
@@ -8,9 +8,14 @@ import { inputClass } from "./fields";
 import { formatDate } from "./format";
 
 const GROUPS: { title: string; prefix: string; about: string }[] = [
-  { title: "AI provider", prefix: "ai.", about: "Lets Rescue Me draft an answer when the knowledge base has none. Rescue Me starts using it in the integrations update." },
+  {
+    title: "AI provider",
+    prefix: "ai.",
+    about:
+      "When Rescue Me has no saved answer, it drafts one from the synced documentation and links to the pages it used. The model is optional: Anthropic defaults to claude-opus-5-5; for Azure OpenAI, put the deployment name.",
+  },
   { title: "ImpactIQ", prefix: "impactiq.", about: "Demos are logged to the CRM through ImpactIQ. Wired up in the integrations update." },
-  { title: "CriteriaIQ", prefix: "criteriaiq.", about: "Turns a \"POC or trial\" next step into a CriteriaIQ project. Wired up in the integrations update." },
+  { title: "CriteriaIQ", prefix: "criteriaiq.", about: 'Turns a "POC or trial" next step into a CriteriaIQ project. Wired up in the integrations update.' },
 ];
 
 const SELECT_OPTIONS: Record<string, { value: string; label: string }[]> = {
@@ -21,6 +26,35 @@ const SELECT_OPTIONS: Record<string, { value: string; label: string }[]> = {
     { value: "azure-openai", label: "Azure OpenAI" },
   ],
 };
+
+interface AiTestResult {
+  ok: boolean;
+  provider?: string;
+  model?: string;
+  message?: string;
+}
+
+function AiTest() {
+  const test = useMutation({ mutationFn: () => api<AiTestResult>("/admin/ai/test", { method: "POST" }) });
+  return (
+    <div className="flex flex-wrap items-center gap-3 py-3">
+      <Button type="button" size="sm" onClick={() => test.mutate()} disabled={test.isPending}>
+        {test.isPending ? "Testing…" : "Test connection"}
+      </Button>
+      {test.data &&
+        (test.data.ok ? (
+          <span className="flex items-center gap-1.5 text-sm text-success" role="status">
+            <CheckCircle2 className="size-4" aria-hidden /> Connected. {test.data.model} answered.
+          </span>
+        ) : (
+          <span className="flex items-start gap-1.5 text-sm text-danger" role="alert">
+            <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden /> {test.data.message}
+          </span>
+        ))}
+      {test.isError && <ErrorNote error={test.error} />}
+    </div>
+  );
+}
 
 function SettingRow({ setting }: { setting: SettingView }) {
   const qc = useQueryClient();
@@ -126,6 +160,7 @@ export function SettingsPage() {
                 .map((s) => (
                   <SettingRow key={`${s.key}:${s.updatedAt ?? ""}`} setting={s} />
                 ))}
+              {g.prefix === "ai." && <AiTest />}
             </div>
           </Card>
         ))

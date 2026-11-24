@@ -19,6 +19,8 @@ import { adminSsoRouter } from "./routes/admin-sso";
 import { contentRouter } from "./routes/content";
 import { demosRouter } from "./routes/demos";
 import { adminDocsRouter, docsSearchRouter } from "./routes/docs";
+import { adminAiRouter, rescueRouter } from "./routes/rescue";
+import type { AiEndpoints } from "./ai/client";
 
 export interface AppDeps {
   db: Db;
@@ -28,9 +30,11 @@ export interface AppDeps {
   staticDir?: string;
   /** The documentation sync service. index.ts passes its own so it can run the scheduler; tests inject fake GitHub endpoints. */
   docSync?: DocSync;
+  /** AI provider endpoint overrides, for tests. */
+  aiEndpoints?: AiEndpoints;
 }
 
-export function createApp({ db, pool, env, staticDir, docSync = new DocSync(db, env) }: AppDeps): Express {
+export function createApp({ db, pool, env, staticDir, docSync = new DocSync(db, env), aiEndpoints = {} }: AppDeps): Express {
   const app = express();
   app.disable("x-powered-by");
   if (env.TRUST_PROXY > 0) app.set("trust proxy", env.TRUST_PROXY);
@@ -71,6 +75,8 @@ export function createApp({ db, pool, env, staticDir, docSync = new DocSync(db, 
   app.use("/api/admin/sso", adminSsoRouter(db, env, sso));
   app.use("/api/docs", docsSearchRouter(db));
   app.use("/api/admin/docs", adminDocsRouter(db, env, docSync));
+  app.use("/api/rescue", rescueRouter(db, env, aiEndpoints));
+  app.use("/api/admin/ai", adminAiRouter(db, env, aiEndpoints));
   app.use("/api/admin", adminRouter(db, env.ENCRYPTION_KEY));
   app.use("/api", () => {
     throw new HttpError(404, "not_found", "No such API route");

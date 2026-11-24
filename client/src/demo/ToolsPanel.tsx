@@ -4,6 +4,7 @@ import { searchKb } from "@shared/kb-search";
 import { Chip, cx } from "../components/ui";
 import type { DiscoveryQuestion, KbEntry, ProductPackage } from "../lib/api";
 import { Insights } from "./Insights";
+import { RescueDocs } from "./RescueDocs";
 
 export type ToolTab = "focus" | "objections" | "competitors" | "rescue";
 
@@ -75,15 +76,7 @@ function Rescue({
           <p className="mt-2 text-xs text-muted">From the knowledge base</p>
         </div>
       ))}
-      {asked && matches.length === 0 && (
-        <div className="rounded-lg border border-warn/40 bg-warn/10 p-3 text-sm">
-          <p className="font-medium">No saved answer for that.</p>
-          <p className="mt-1">
-            Safe response: “Great question. I want to give you the right answer, so let me have our SE follow up with you directly.”
-          </p>
-          <p className="mt-2 text-xs text-muted">The question is saved with this demo so the team can add an answer.</p>
-        </div>
-      )}
+      {asked && <RescueDocs key={asked} question={asked} product={pkg.product.slug} hasSavedAnswer={matches.length > 0} />}
       <button type="button" onClick={() => setBrowse((b) => !b)} className="flex items-center gap-1 text-sm text-primary hover:underline">
         <BookOpen className="size-3.5" aria-hidden /> {browse ? "Hide" : "Browse"} all {kb.length} answers
       </button>
@@ -127,9 +120,7 @@ export const ToolsPanel = forwardRef<HTMLInputElement, Props>(function ToolsPane
         ))}
       </div>
       <div role="tabpanel" id={`tool-panel-${tab}`} aria-labelledby={`tool-tab-${tab}`} className="flex-1 overflow-y-auto p-3">
-        {tab === "rescue" && (
-          <Rescue pkg={pkg} kb={props.kb} pinnedKb={props.pinnedKb} onRescueQuery={props.onRescueQuery} inputRef={rescueInputRef} />
-        )}
+        {tab === "rescue" && <Rescue pkg={pkg} kb={props.kb} pinnedKb={props.pinnedKb} onRescueQuery={props.onRescueQuery} inputRef={rescueInputRef} />}
 
         {tab === "objections" && (
           <ul className="space-y-2">

@@ -65,11 +65,11 @@ export function UsagePage() {
             </select>
           </label>
           <ProductSelect
-            label="Product"
+            label="Solution"
             value={product}
             onChange={setProduct}
             products={toProductOptions(products.data)}
-            allLabel="All products"
+            allLabel="All solutions"
             className="min-w-56"
           />
         </div>
@@ -180,11 +180,11 @@ export function UsagePage() {
                   </table>
                 </Panel>
 
-                <Panel title="Demos by product" empty={!r.byProduct.length}>
+                <Panel title="Demos by solution" empty={!r.byProduct.length}>
                   <table className="w-full text-sm">
                     <thead className="border-b border-border">
                       <tr>
-                        <th className={th}>Product</th>
+                        <th className={th}>Solution</th>
                         <th className={`${th} text-right`}>Started</th>
                         <th className={`${th} text-right`}>Completed</th>
                         <th className={`${th} text-right`}>Avg length</th>

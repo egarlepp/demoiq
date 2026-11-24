@@ -192,7 +192,7 @@ function SourceForm({ initial, existing, onDone }: { initial: FormState; existin
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Name" htmlFor={id("name")} error={errors.byField.name} hint="Shown with search results and AI citations.">
-            <TextInput id={id("name")} value={form.name} onChange={(v) => set("name", v)} placeholder={github ? "Netwrix docs: Auditor 10.9" : "Product help center"} />
+            <TextInput id={id("name")} value={form.name} onChange={(v) => set("name", v)} placeholder={github ? "Netwrix docs: Auditor 10.9" : "Solution help center"} />
           </Field>
           {github ? (
             <Field label="Repository" htmlFor={id("location")} error={errors.byField.location} hint="owner/repo or the github.com link.">
@@ -294,10 +294,10 @@ function SourceForm({ initial, existing, onDone }: { initial: FormState; existin
         </div>
 
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">Products</legend>
-          <p className="text-xs text-muted">Rescue Me searches this source for the products picked here. Pick none if it covers every product.</p>
+          <legend className="text-sm font-medium">Solutions</legend>
+          <p className="text-xs text-muted">Rescue Me searches this source for the solutions picked here. Pick none if it covers every solution.</p>
           {products.isPending ? (
-            <Spinner label="Loading products…" />
+            <Spinner label="Loading solutions…" />
           ) : (
             <div className="flex flex-wrap gap-2">
               {productList.map((p) => (
@@ -421,7 +421,7 @@ function SourceCard({ source, onEdit }: { source: DocSourceView; onEdit: () => v
         <Stat label="Pages">{source.pageCount.toLocaleString()}</Stat>
         <Stat label="Last sync">{source.lastSyncFinishedAt && !running ? formatDateTime(source.lastSyncFinishedAt) : running ? "In progress" : "Never"}</Stat>
         <Stat label="Next sync">{source.nextSyncAt ? formatDateTime(source.nextSyncAt) : source.syncIntervalHours === 0 ? "Manual" : "—"}</Stat>
-        <Stat label="Products">{source.productSlugs.length ? source.productSlugs.join(", ") : "All"}</Stat>
+        <Stat label="Solutions">{source.productSlugs.length ? source.productSlugs.join(", ") : "All"}</Stat>
       </dl>
 
       {source.lastSyncMessage && (
@@ -494,14 +494,14 @@ function TestSearch() {
         </label>
         <input id="doc-test-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Try a question a customer might ask" className={cx(inputClass, "flex-1")} />
         <label className="sr-only" htmlFor="doc-test-product">
-          Product
+          Solution
         </label>
         <ProductSelect
           id="doc-test-product"
           value={product}
           onChange={setProduct}
           products={toProductOptions(products.data)}
-          allLabel="Any product"
+          allLabel="Any solution"
           className="sm:w-56"
         />
         <Button type="submit">
@@ -578,7 +578,7 @@ export function DocSourcesPage() {
       ) : sources.data.length === 0 ? (
         !editing && (
           <Card className="p-6 text-center text-sm text-muted">
-            No sources yet. Start with a GitHub repository such as netwrix/docs, and list the product folders to copy.
+            No sources yet. Start with a GitHub repository such as netwrix/docs, and list the solution folders to copy.
           </Card>
         )
       ) : (

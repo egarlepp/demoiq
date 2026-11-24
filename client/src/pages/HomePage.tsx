@@ -40,7 +40,7 @@ export function HomePage() {
         <div className="max-w-xl space-y-2">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Run a confident, paced demo</h1>
           <p className="text-muted">
-            Pick the product and who is on the call, ask a few discovery questions, then follow each step with the talk track, objection
+            Pick the solution and who is on the call, ask a few discovery questions, then follow each step with the talk track, objection
             answers and competitor cards beside you.
           </p>
         </div>

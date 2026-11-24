@@ -130,7 +130,7 @@ export function ProductSelect({
         disabled={options.length === 0}
         className="flex w-full items-center gap-2 rounded-lg border border-border bg-bg px-3 py-2 text-left text-sm text-text focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60"
       >
-        {selected === undefined ? <span className="text-muted">No products</span> : row(selected)}
+        {selected === undefined ? <span className="text-muted">No solutions</span> : row(selected)}
         <ChevronDown className="ml-auto size-4 shrink-0 text-muted" aria-hidden />
       </button>
       {open && (

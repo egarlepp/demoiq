@@ -63,7 +63,7 @@ export function demosRouter(db: Db, env: Env): Router {
         .select({ id: demoSteps.id })
         .from(demoSteps)
         .where(and(eq(demoSteps.productSlug, productSlug), inArray(demoSteps.id, stepIds)));
-      if (found.length !== new Set(stepIds).size) throw new HttpError(400, "unknown_step", "A step does not belong to this product");
+      if (found.length !== new Set(stepIds).size) throw new HttpError(400, "unknown_step", "A step does not belong to this solution");
     }
     if (questionIds.length) {
       const found = await db
@@ -71,7 +71,7 @@ export function demosRouter(db: Db, env: Env): Router {
         .from(discoveryQuestions)
         .where(and(eq(discoveryQuestions.productSlug, productSlug), inArray(discoveryQuestions.id, questionIds)));
       if (found.length !== new Set(questionIds).size) {
-        throw new HttpError(400, "unknown_question", "A discovery question does not belong to this product");
+        throw new HttpError(400, "unknown_question", "A discovery question does not belong to this solution");
       }
     }
   }

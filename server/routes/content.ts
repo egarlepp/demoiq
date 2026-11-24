@@ -66,7 +66,7 @@ export function contentRouter(db: Db): Router {
       .from(products)
       .where(and(eq(products.slug, slug), inArray(products.status, statuses)))
       .limit(1);
-    if (!product) throw new HttpError(404, "not_found", "Product not found");
+    if (!product) throw new HttpError(404, "not_found", "Solution not found");
 
     const [steps, discovery, objectionRows, competitors] = await Promise.all([
       db.select().from(demoSteps).where(and(eq(demoSteps.productSlug, slug), inArray(demoSteps.status, statuses))).orderBy(asc(demoSteps.position)),

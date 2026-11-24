@@ -143,7 +143,7 @@ export async function testImpactIq(cfg: ImpactIqConfig): Promise<void> {
 export async function activityForDemo(db: Db, demo: DemoSession, activityType: string): Promise<ActivityLogBody> {
   const [owner] = await db.select({ email: users.email }).from(users).where(eq(users.id, demo.userId)).limit(1);
   const [product] = await db.select().from(products).where(eq(products.slug, demo.productSlug)).limit(1);
-  if (!owner || !product) throw new ImpactIqError("This demo's presenter or product no longer exists.");
+  if (!owner || !product) throw new ImpactIqError("This demo's presenter or solution no longer exists.");
   const productName = product.moduleLabel ? `${product.family} · ${product.moduleLabel}` : product.name;
 
   const steps = await db.select().from(demoSteps).where(eq(demoSteps.productSlug, demo.productSlug)).orderBy(asc(demoSteps.position));

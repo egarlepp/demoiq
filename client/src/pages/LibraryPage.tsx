@@ -67,7 +67,7 @@ function FamilySection({ family, items, initiallyExpanded }: { family: string; i
         <ContentIcon {...first} size="md" fallback="product" />
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">{family}</span>
-          <span className="block truncate text-sm text-muted">{items.length > 1 ? `${items.length} modules` : first.tagline}</span>
+          <span className="block truncate text-sm text-muted">{items.length > 1 ? `${items.length} components` : first.tagline}</span>
         </span>
       </button>
       {expanded && (
@@ -120,7 +120,7 @@ export function LibraryPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Content library</h1>
           <p className="text-muted">
-            {catalog.data.products.length} products · {catalog.data.personas.length} personas · {catalog.data.pains.length} pains. Admins
+            {catalog.data.products.length} solutions · {catalog.data.personas.length} personas · {catalog.data.pains.length} pains. Admins
             edit content in the admin console.
           </p>
         </div>

@@ -56,7 +56,7 @@ function Discovery({ demo, pkg }: { demo: Demo; pkg: NonNullable<ReturnType<type
           <p className="text-muted">About two minutes. Your answers shape which steps to emphasise and which objections to expect.</p>
         </div>
 
-        {questions.length === 0 && <p className="text-muted">This product has no discovery questions yet.</p>}
+        {questions.length === 0 && <p className="text-muted">This solution has no discovery questions yet.</p>}
 
         <div className="space-y-2">
           {questions.map((q, i) => {

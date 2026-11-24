@@ -159,7 +159,10 @@ function ProductPicker({ products, value, onChange }: { products: CatalogProduct
               .map((p) => (
                 <Chip key={p.slug} selected={p.slug === value} onClick={() => onChange(p.slug)} title={p.tagline}>
                   <span className="inline-flex items-center gap-1.5">
-                    <ContentIcon {...p} size="xs" className="bg-surface" />
+                    {/* A white backing keeps the tinted icon visible on the selected (primary-coloured) chip. */}
+                    <span className="rounded bg-surface">
+                      <ContentIcon {...p} size="xs" fallback="product" />
+                    </span>
                     {p.moduleLabel ?? p.name}
                   </span>
                 </Chip>

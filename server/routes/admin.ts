@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, isNull, ne, sql } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod";
 import { ROLES } from "@shared/roles";
@@ -18,6 +18,8 @@ const publicUser = {
   role: users.role,
   disabledAt: users.disabledAt,
   lastLoginAt: users.lastLoginAt,
+  ssoProvider: users.ssoProvider,
+  hasPassword: sql<boolean>`${users.passwordHash} is not null`,
   createdAt: users.createdAt,
 };
 
@@ -34,6 +36,8 @@ const updateUserBody = z
     role: z.enum(ROLES).optional(),
     disabled: z.boolean().optional(),
     password: z.string().min(12, "at least 12 characters").max(1024).optional(),
+    /** Detach the single sign-on identity, e.g. after a wrong link or an IdP account change. */
+    unlinkSso: z.literal(true).optional(),
   })
   .refine((b) => Object.keys(b).length > 0, "Nothing to update");
 
@@ -84,6 +88,7 @@ export function adminRouter(db: Db, encryptionKey: Buffer): Router {
         ...(body.role !== undefined && { role: body.role }),
         ...(body.disabled !== undefined && { disabledAt: body.disabled ? new Date() : null }),
         ...(body.password !== undefined && { passwordHash: await hashPassword(body.password) }),
+        ...(body.unlinkSso && { ssoProvider: null, ssoExternalId: null }),
         updatedAt: new Date(),
       })
       .where(eq(users.id, id))

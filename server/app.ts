@@ -7,12 +7,14 @@ import "./auth/types";
 import { loadUser } from "./auth/middleware";
 import { authRouter } from "./auth/routes";
 import { createSessionMiddleware } from "./auth/session";
+import { SsoService, ssoRouter } from "./auth/sso";
 import type { Db } from "./db";
 import type { Env } from "./env";
 import { errorHandler, HttpError, ok } from "./lib/http";
 import { adminRouter } from "./routes/admin";
 import { adminContentRouter } from "./routes/admin-content";
 import { adminInsightsRouter } from "./routes/admin-insights";
+import { adminSsoRouter } from "./routes/admin-sso";
 import { contentRouter } from "./routes/content";
 import { demosRouter } from "./routes/demos";
 
@@ -55,11 +57,14 @@ export function createApp({ db, pool, env, staticDir }: AppDeps): Express {
     createSessionMiddleware({ pool, secret: env.SESSION_SECRET, secureCookies: env.PUBLIC_APP_URL.startsWith("https://") }),
   );
   app.use("/api", loadUser(db));
+  const sso = new SsoService(db, env);
+  app.use("/api/auth/sso", ssoRouter(db, env, sso));
   app.use("/api/auth", authRouter(db));
   app.use("/api/content", contentRouter(db));
   app.use("/api/demos", demosRouter(db));
   app.use("/api/admin/content", adminContentRouter(db));
   app.use("/api/admin/insights", adminInsightsRouter(db));
+  app.use("/api/admin/sso", adminSsoRouter(db, env, sso));
   app.use("/api/admin", adminRouter(db, env.ENCRYPTION_KEY));
   app.use("/api", () => {
     throw new HttpError(404, "not_found", "No such API route");

@@ -101,7 +101,7 @@ function WrapUp({ demo, pkg }: { demo: Demo; pkg: ProductPackage }) {
   const [resonated, setResonated] = useState<string[]>(demo.resonated);
   const [nextStep, setNextStep] = useState<string | null>(demo.nextStep);
   const [notes, setNotes] = useState(demo.wrapUpNotes);
-  const expected = expectedOutcomeLabel(demo.expectedOutcome, demo.expectedOutcomeOther);
+  const expected = expectedOutcomeLabel(demo.expectedOutcomes, demo.expectedOutcomeOther);
 
   const complete = useMutation({
     mutationFn: (body: CompleteDemoBody) => api<Demo>(`/demos/${demo.id}/complete`, { method: "POST", body }),

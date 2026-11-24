@@ -42,7 +42,7 @@ export function buildDemoSummary(i: SummaryInput): string {
     `On the call: ${list(i.personaLabels)}`,
     `Main pain: ${i.painLabel ?? "Not specified"}`,
     `What resonated: ${list(i.resonated)}`,
-    ...(i.expectedOutcome ? [`Expected outcome: ${i.expectedOutcome}`] : []),
+    ...(i.expectedOutcome ? [`Expected outcome${i.expectedOutcome.includes("; ") ? "s" : ""}: ${i.expectedOutcome}`] : []),
     `Next step agreed: ${i.nextStep ?? "Not recorded"}`,
     `Competitors mentioned: ${list(i.competitorsMentioned)}`,
     `Steps shown: ${list(i.stepsShown)}`,

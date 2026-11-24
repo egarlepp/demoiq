@@ -144,7 +144,7 @@ export interface Demo {
   resonated: string[];
   nextStep: string | null;
   wrapUpNotes: string;
-  expectedOutcome: string | null;
+  expectedOutcomes: string[];
   expectedOutcomeOther: string;
   demoType: string | null;
   startedAt: string | null;

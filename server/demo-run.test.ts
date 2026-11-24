@@ -11,6 +11,7 @@ import { importSeed } from "./content/import";
 import { readSeedFile } from "./content/seed-file";
 import { createDb, runMigrations, type Db } from "./db";
 import { loadEnv } from "./env";
+import { expectedOutcomeLabel } from "@shared/demo";
 
 const url = process.env.TEST_DATABASE_URL;
 
@@ -64,22 +65,33 @@ describe.skipIf(!url)("running a demo", () => {
     );
   }
 
-  it("keeps the expected outcome, and rejects one that isn't on the list", async () => {
+  it("keeps every expected outcome picked, and rejects one that isn't on the list", async () => {
     const se = await signIn("se@example.com", "se-password-1234");
-    const bad = await se.post("/api/demos").send({ productSlug: slug, expectedOutcome: "World peace" });
+    const bad = await se.post("/api/demos").send({ productSlug: slug, expectedOutcomes: ["World peace"] });
     expect(bad.status).toBe(400);
-    const res = await se
-      .post("/api/demos")
-      .send({ productSlug: slug, expectedOutcome: "Other", expectedOutcomeOther: "Board sign-off" });
+    const res = await se.post("/api/demos").send({
+      productSlug: slug,
+      expectedOutcomes: ["Other", "POC or trial", "Other"],
+      expectedOutcomeOther: "Board sign-off",
+    });
     expect(res.status).toBe(201);
     expect(res.body.data).toMatchObject({
-      expectedOutcome: "Other",
+      expectedOutcomes: ["Other", "POC or trial"],
       expectedOutcomeOther: "Board sign-off",
       pausedSeconds: 0,
       pauseCount: 0,
     });
-    const changed = await se.patch(`/api/demos/${res.body.data.id}`).send({ expectedOutcome: "POC or trial" });
-    expect(changed.body.data.expectedOutcome).toBe("POC or trial");
+    const changed = await se
+      .patch(`/api/demos/${res.body.data.id}`)
+      .send({ expectedOutcomes: ["Executive briefing", "Proposal, pricing or quote"] });
+    expect(changed.body.data.expectedOutcomes).toEqual(["Executive briefing", "Proposal, pricing or quote"]);
+    const cleared = await se.patch(`/api/demos/${res.body.data.id}`).send({ expectedOutcomes: [] });
+    expect(cleared.body.data.expectedOutcomes).toEqual([]);
+  });
+
+  it("lists expected outcomes in summaries in the order of the choices", () => {
+    expect(expectedOutcomeLabel(["Other", "POC or trial"], "Board sign-off")).toBe("POC or trial; Board sign-off");
+    expect(expectedOutcomeLabel([], "")).toBeNull();
   });
 
   it("pauses and resumes the clock, locks steps while paused, and records every step", async () => {

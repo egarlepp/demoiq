@@ -15,7 +15,7 @@ export function summaryFor(demo: Demo, pkg: ProductPackage, catalog: Catalog | u
     durationSeconds: Math.max(0, (end - start) / 1000 - pausedSecondsSoFar(d, end)),
     pausedSeconds: pausedSecondsSoFar(d, end),
     pauseCount: d.pauseCount,
-    expectedOutcome: expectedOutcomeLabel(d.expectedOutcome, d.expectedOutcomeOther),
+    expectedOutcome: expectedOutcomeLabel(d.expectedOutcomes, d.expectedOutcomeOther),
     demoType: d.demoType,
     personaLabels: personaLabels(catalog, d.personaSlugs),
     painLabel: painLabel(catalog, d.painSlug),

@@ -19,11 +19,17 @@ export const EXPECTED_OUTCOMES = [
 ] as const;
 export type ExpectedOutcome = (typeof EXPECTED_OUTCOMES)[number];
 
-/** The expected outcome as it reads in summaries: "Other" shows the presenter's own words. */
-export function expectedOutcomeLabel(outcome: string | null, other: string): string | null {
-  if (!outcome) return null;
-  return outcome === "Other" ? other.trim() || "Other" : outcome;
+/** The expected outcomes as they read in summaries, in list order: "Other" shows the presenter's own words. */
+export function expectedOutcomeLabel(outcomes: readonly string[], other: string): string | null {
+  const labels = EXPECTED_OUTCOMES.filter((o) => outcomes.includes(o)).map((o) => (o === "Other" ? other.trim() || "Other" : o));
+  return labels.length ? labels.join("; ") : null;
 }
+
+/** Any of the choices, each at most once. */
+const expectedOutcomes = z
+  .array(z.enum(EXPECTED_OUTCOMES))
+  .max(EXPECTED_OUTCOMES.length)
+  .transform((list) => [...new Set(list)]);
 
 const slug = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
 const uuid = z.string().uuid();
@@ -35,7 +41,7 @@ export const createDemoBody = z.object({
   prospectName: shortText.default(""),
   painSlug: slug.nullable().default(null),
   personaSlugs: z.array(slug).max(30).default([]),
-  expectedOutcome: z.enum(EXPECTED_OUTCOMES).nullable().default(null),
+  expectedOutcomes: expectedOutcomes.default([]),
   expectedOutcomeOther: shortText.default(""),
   /** An ImpactIQ Demo Subtype name. Free text: ImpactIQ ignores a name it doesn't know. */
   demoType: shortText.nullable().default(null).transform((v) => v || null),
@@ -48,7 +54,7 @@ export const updateDemoBody = z
     prospectName: shortText,
     painSlug: slug.nullable(),
     personaSlugs: z.array(slug).max(30),
-    expectedOutcome: z.enum(EXPECTED_OUTCOMES).nullable(),
+    expectedOutcomes,
     expectedOutcomeOther: shortText,
     demoType: shortText.nullable().transform((v) => v || null),
     discoveryAnswers: z.record(uuid, z.string().max(500)),

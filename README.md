@@ -53,7 +53,7 @@ Steps 1 to 3 of 4 are done, and step 4 (integrations) is under way: 4a (Rescue M
 **Pause, step audit trail and expected outcome.**
 - **Pause** (or press P) stops the demo clock and the step timer and locks the steps until you resume. The server times each pause, so a pause is counted right even if the page is closed. Paused time is left out of the demo's duration (summary, ImpactIQ notes, Usage averages); the summary says how often and how long the demo was paused.
 - Every demo keeps a **timeline**: when it started, each step it moved to (and any step skipped on the way), each pause and resume, and how it ended. It's shown on the demo summary page (`GET /api/demos/:id/events`).
-- Setup asks **what you expect the demo to lead to** (POC or trial, deal close, another demo, technical deep dive, security review, proposal, executive briefing, RFP shortlist, expansion or renewal, education only, or your own words). The wrap-up shows it next to the next step you actually agreed, and the summary includes it.
+- Setup asks **what you expect the demo to lead to**, and you can pick as many as apply (POC or trial, deal close, another demo, technical deep dive, security review, proposal, executive briefing, RFP shortlist, expansion or renewal, education only, or your own words). The wrap-up shows them next to the next step you actually agreed, and the summary includes them.
 
 **Icons, images and the Library.**
 - Each solution and each demo step can have an **icon and icon colour**, chosen in the admin console by searching Lucide's icon set and picking a colour from the palette or any custom colour. A product can also have its own **logo or image** (PNG, JPEG, WebP or SVG, up to 150 KB), which is used instead of the icon.

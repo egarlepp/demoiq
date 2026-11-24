@@ -146,8 +146,22 @@ export interface Demo {
   impactiqUrl: string | null;
   impactiqError: string | null;
   impactiqLoggedAt: string | null;
+  criteriaiqRequestId: number | null;
+  criteriaiqUrl: string | null;
+  criteriaiqRequestedAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface CriteriaIqOption {
+  id: number;
+  name: string;
+}
+
+export interface CriteriaIqOptions {
+  configured: boolean;
+  accounts: CriteriaIqOption[];
+  solutions: CriteriaIqOption[];
 }
 
 export interface DemoListItem {

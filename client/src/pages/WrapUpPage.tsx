@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { NEXT_STEPS, type CompleteDemoBody } from "@shared/demo";
 import { Button, Card, Chip, ErrorNote, SectionLabel, Spinner } from "../components/ui";
+import { CriteriaIqPocCard } from "../demo/CriteriaIqPocCard";
 import { productTitle } from "../demo/labels";
 import { summaryFor } from "../demo/summary";
 import { api, type Demo, type ProductPackage } from "../lib/api";
@@ -174,6 +175,7 @@ function WrapUp({ demo, pkg }: { demo: Demo; pkg: ProductPackage }) {
         )}
 
         {done && <ImpactIqStatus demo={demo} />}
+        {done && <CriteriaIqPocCard demo={demo} pkg={pkg} catalog={catalog.data} />}
 
         {done && (
           <div className="flex flex-wrap gap-2">

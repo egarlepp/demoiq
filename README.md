@@ -6,7 +6,7 @@ It is built on the same stack as ImpactIQ and CriteriaIQ (React, Vite, Express 5
 
 ## Status
 
-Steps 1 and 2 of 4 are done, and step 3 (admin console) is under way: 3a (content admin), 3b (single sign-on) and 3c (documentation sources) are in.
+Steps 1 to 3 of 4 are done, and step 4 (integrations) is under way: 4a (Rescue Me answers from the docs) is in.
 
 **Foundation (step 1):** the Postgres content library, starter content converted from the old HTML tool, email and password sign-in with `rep`, `se` and `admin` roles, encrypted settings, an audit log and Docker Compose.
 
@@ -43,7 +43,14 @@ Steps 1 and 2 of 4 are done, and step 3 (admin console) is under way: 3a (conten
 - A page that fails to download keeps its last good copy. A page that is gone (deleted file, 404) is removed. If DemoIQ restarts mid-sync the run is marked interrupted and runs again at its next scheduled time.
 - Search is Postgres full-text search over sections split at headings (headings count more than body text). "Try a search" on the page shows what Rescue Me will find.
 
-Still to come: the integrations themselves (AI answers in Rescue Me, logging demos to the CRM through ImpactIQ, creating CriteriaIQ POC projects).
+**Rescue Me answers from the docs (step 4a).** When Rescue Me has no saved answer, it searches the synced documentation for the demo's product. With an AI provider set up under Admin → Integrations (Anthropic, OpenAI or Azure OpenAI), it drafts a two-to-four-sentence answer from the best passages and links each claim to its page. Without one, it shows the matching passages.
+- The AI answers only from the passages DemoIQ sends it, and says so when they don't cover the question. If nothing in the docs matches, no AI call is made and the safe response is shown.
+- With a saved answer, Rescue Me shows it straight away plus up to three related doc pages, without an AI call.
+- Anthropic defaults to `claude-opus-5-5` at low effort, so answers come back quickly, with Anthropic's server-side fallback switched on (a declined request is retried on a fallback model). Set "AI model" to use another model; for Azure OpenAI it is the deployment name.
+- Each person can ask 20 questions a minute. "Test connection" on the Integrations page checks the saved settings with one tiny request.
+- Questions are still saved with the demo, so the Usage page keeps showing the ones without a saved answer.
+
+Still to come: the remaining integrations (AI answers in Rescue Me, logging demos to the CRM through ImpactIQ, creating CriteriaIQ POC projects).
 
 ## Run with Docker
 
@@ -113,6 +120,8 @@ Every response is `{ data, error }`. Content and admin routes need a signed-in s
 | GET | `/api/auth/sso/status` · `/api/auth/sso/:provider/login` · `/api/auth/sso/:provider/callback` | anyone; provider is `okta` or `azure` |
 | GET/POST | `/api/auth/sso/link` | the browser that just signed in with SSO; links an existing account after its password is confirmed |
 | GET · PUT · POST | `/api/admin/sso` · `/api/admin/sso/:provider` · `/api/admin/sso/:provider/test` | admin |
+| POST | `/api/rescue/ask` `{ question, product, ai }` | signed in; returns matching doc passages and, when an AI provider is set up and `ai` is true, a drafted answer whose `[n]` markers cite `docs[n-1]` |
+| POST | `/api/admin/ai/test` | admin |
 | GET | `/api/docs/search?q=&product=&limit=` | signed in; matched words in `snippet` are wrapped in `⟦ ⟧` |
 | GET/POST | `/api/admin/docs/sources` · GET/PUT/DELETE `/api/admin/docs/sources/:id` | admin; a source's type can't change, and one can't be deleted mid-sync |
 | POST · GET | `/api/admin/docs/sources/:id/sync` · `/api/admin/docs/sources/:id/pages?limit=` | admin; sync answers 202, or 409 if one is already running |

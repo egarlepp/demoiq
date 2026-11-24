@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 import type { DocSearchHit } from "@shared/doc-sources";
 import type { Db } from "../db";
 
@@ -6,10 +6,20 @@ import type { Db } from "../db";
  * Full-text search over synced documentation sections (Postgres tsvector, English stemming).
  * Headings weigh more than body text. `productSlug` keeps sources tagged for that product
  * plus sources tagged for no product.
+ *
+ * Pages containing every word are preferred. When none do, any-word matches are returned,
+ * best first, because a question asked out loud rarely uses the documentation's exact words.
  */
 export async function searchDocs(db: Db, query: string, opts: { productSlug?: string; limit?: number } = {}): Promise<DocSearchHit[]> {
   const q = query.trim().slice(0, 300);
   if (!q) return [];
+  const all = await runSearch(db, q, opts, sql`websearch_to_tsquery('english', ${q})`);
+  if (all.length) return all;
+  // websearch_to_tsquery joins terms with "&"; the same query with "|" matches any of them.
+  return runSearch(db, q, opts, sql`to_tsquery('english', replace(websearch_to_tsquery('english', ${q})::text, ' & ', ' | '))`);
+}
+
+async function runSearch(db: Db, q: string, opts: { productSlug?: string; limit?: number }, tsquery: SQL): Promise<DocSearchHit[]> {
   const limit = Math.min(Math.max(opts.limit ?? 8, 1), 50);
   const product = opts.productSlug ?? null;
   const res = await db.execute<{
@@ -22,7 +32,7 @@ export async function searchDocs(db: Db, query: string, opts: { productSlug?: st
     snippet: string;
     rank: number;
   }>(sql`
-    with q as (select websearch_to_tsquery('english', ${q}) as query)
+    with q as (select ${tsquery} as query)
     select c.id as chunk_id, s.id as source_id, s.name as source_name, p.title, c.heading, p.url,
            ts_headline('english', c.text, q.query, 'StartSel=⟦, StopSel=⟧, MaxWords=40, MinWords=15, MaxFragments=2, FragmentDelimiter=" … "') as snippet,
            ts_rank_cd(c.search, q.query) as rank

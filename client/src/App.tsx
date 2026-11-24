@@ -8,6 +8,7 @@ import { api, type Me } from "./lib/api";
 import { DiscoveryPage } from "./pages/DiscoveryPage";
 import { HomePage } from "./pages/HomePage";
 import { LibraryPage } from "./pages/LibraryPage";
+import { FirstRunPage } from "./pages/FirstRunPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RunPage } from "./pages/RunPage";
 import { RunSheetPage } from "./pages/RunSheetPage";
@@ -18,6 +19,12 @@ import { WrapUpPage } from "./pages/WrapUpPage";
 export function App() {
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: ["me"], queryFn: () => api<Me | null>("/auth/me") });
+  // Only asked when nobody is signed in: a new install shows the first-run setup instead of the sign-in form.
+  const setup = useQuery({
+    queryKey: ["setup-status"],
+    queryFn: () => api<{ needsSetup: boolean }>("/setup/status"),
+    enabled: me.isSuccess && !me.data,
+  });
   const [location, navigate] = useLocation();
   const onSignedIn = () => {
     if (location.startsWith("/sso/")) navigate("/");
@@ -33,6 +40,23 @@ export function App() {
     );
   }
   if (!me.data) {
+    if (setup.isPending) return <Spinner />;
+    if (setup.data?.needsSetup) {
+      return (
+        <div className="min-h-screen px-4 pb-10">
+          <div className="flex justify-end py-4">
+            <ThemeSwitch />
+          </div>
+          <FirstRunPage
+            onDone={() => {
+              navigate("/");
+              void queryClient.invalidateQueries({ queryKey: ["setup-status"] });
+              void queryClient.invalidateQueries({ queryKey: ["me"] });
+            }}
+          />
+        </div>
+      );
+    }
     return (
       <div className="min-h-screen">
         <div className="flex justify-end p-4">

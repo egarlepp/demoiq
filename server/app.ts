@@ -22,6 +22,8 @@ import { adminDocsRouter, docsSearchRouter } from "./routes/docs";
 import { adminImpactIqRouter } from "./routes/admin-impactiq";
 import { adminAiRouter, rescueRouter } from "./routes/rescue";
 import type { AiEndpoints } from "./ai/client";
+import { SetupGate } from "./first-admin";
+import { setupRouter } from "./routes/setup";
 
 export interface AppDeps {
   db: Db;
@@ -33,9 +35,19 @@ export interface AppDeps {
   docSync?: DocSync;
   /** AI provider endpoint overrides, for tests. */
   aiEndpoints?: AiEndpoints;
+  /** First-run setup code. index.ts passes the one it printed; tests pass a known one. */
+  setup?: SetupGate;
 }
 
-export function createApp({ db, pool, env, staticDir, docSync = new DocSync(db, env), aiEndpoints = {} }: AppDeps): Express {
+export function createApp({
+  db,
+  pool,
+  env,
+  staticDir,
+  docSync = new DocSync(db, env),
+  aiEndpoints = {},
+  setup = new SetupGate(),
+}: AppDeps): Express {
   const app = express();
   app.disable("x-powered-by");
   if (env.TRUST_PROXY > 0) app.set("trust proxy", env.TRUST_PROXY);
@@ -63,10 +75,16 @@ export function createApp({ db, pool, env, staticDir, docSync = new DocSync(db, 
 
   app.use(
     "/api",
-    createSessionMiddleware({ pool, secret: env.SESSION_SECRET, secureCookies: env.PUBLIC_APP_URL.startsWith("https://") }),
+    createSessionMiddleware({
+      pool,
+      secret: env.SESSION_SECRET,
+      // Without PUBLIC_APP_URL, cookies are secure whenever the request came in over HTTPS (per the proxy).
+      secureCookies: env.PUBLIC_APP_URL ? env.PUBLIC_APP_URL.startsWith("https://") : "auto",
+    }),
   );
   app.use("/api", loadUser(db));
   const sso = new SsoService(db, env);
+  app.use("/api/setup", setupRouter(db, setup));
   app.use("/api/auth/sso", ssoRouter(db, env, sso));
   app.use("/api/auth", authRouter(db));
   app.use("/api/content", contentRouter(db));

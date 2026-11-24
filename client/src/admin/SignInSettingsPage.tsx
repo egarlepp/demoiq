@@ -139,7 +139,7 @@ function ProviderCard({ view }: { view: SsoConfigView }) {
 
         <Field
           label="Redirect URI"
-          hint="Set PUBLIC_APP_URL to DemoIQ's real address if this isn't it."
+          hint="Taken from the address you opened DemoIQ on. If it isn't the one users sign in at, set PUBLIC_APP_URL."
         >
           <div className="flex gap-2">
             <input

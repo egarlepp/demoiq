@@ -8,7 +8,7 @@ import { sql } from "drizzle-orm";
 import express from "express";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { bootstrapAdmin } from "./bootstrap";
+import { createFirstAdmin } from "./first-admin";
 import { createApp } from "./app";
 import { importSeed } from "./content/import";
 import { readSeedFile } from "./content/seed-file";
@@ -62,8 +62,6 @@ describe.skipIf(!url)("ImpactIQ demo logging", () => {
     DATABASE_URL: url ?? "postgres://unused/unused",
     SESSION_SECRET: "t".repeat(40),
     ENCRYPTION_KEY: "44".repeat(32),
-    BOOTSTRAP_ADMIN_EMAIL: "admin@example.com",
-    BOOTSTRAP_ADMIN_PASSWORD: "admin-password-123",
   });
   let db: Db;
   let closeDb: () => Promise<void>;
@@ -79,7 +77,7 @@ describe.skipIf(!url)("ImpactIQ demo logging", () => {
     await db.execute(sql`drop schema if exists drizzle cascade`);
     await db.execute(sql`create schema public`);
     await runMigrations(db);
-    await bootstrapAdmin(db, env);
+    await createFirstAdmin(db, { email: "admin@example.com", password: "admin-password-123" });
     await importSeed(db, await readSeedFile(), null);
     iq = await startFakeImpactIq();
     app = createApp({ db, pool: created.pool, env });

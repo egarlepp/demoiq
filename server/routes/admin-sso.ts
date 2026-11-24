@@ -5,11 +5,12 @@ import { requireRole } from "../auth/middleware";
 import { hasProviderSettings, normalizeOktaIssuer, redirectUriFor, type SsoService } from "../auth/sso";
 import type { Db } from "../db";
 import type { Env } from "../env";
+import { publicBaseUrl } from "../lib/public-url";
 import { auditFromRequest } from "../lib/audit";
 import { encryptSecret } from "../lib/crypto";
 import { HttpError, ok, parseBody } from "../lib/http";
 
-function view(env: Env, provider: SsoProvider, row: SsoConfig | undefined): SsoConfigView {
+function view(baseUrl: string, provider: SsoProvider, row: SsoConfig | undefined): SsoConfigView {
   return {
     provider,
     label: SSO_LABELS[provider],
@@ -24,7 +25,7 @@ function view(env: Env, provider: SsoProvider, row: SsoConfig | undefined): SsoC
     groupClaim: row?.groupClaim ?? "groups",
     roleMapping: Object.entries(row?.roleMapping ?? {}).map(([group, role]) => ({ group, role })),
     syncRoleOnSignIn: row?.syncRoleOnSignIn ?? false,
-    redirectUri: redirectUriFor(env, provider),
+    redirectUri: redirectUriFor(baseUrl, provider),
     updatedAt: row?.updatedAt.toISOString() ?? null,
   };
 }
@@ -38,11 +39,11 @@ export function adminSsoRouter(db: Db, env: Env, sso: SsoService): Router {
   const router = Router();
   router.use(requireRole("admin"));
 
-  router.get("/", async (_req, res) => {
+  router.get("/", async (req, res) => {
     const rows = await db.select().from(ssoConfigs);
     ok(res, {
       disabledByEnv: env.SSO_DISABLE,
-      providers: SSO_PROVIDERS.map((p) => view(env, p, rows.find((r) => r.provider === p))),
+      providers: SSO_PROVIDERS.map((p) => view(publicBaseUrl(env, req), p, rows.find((r) => r.provider === p))),
     });
   });
 
@@ -100,7 +101,7 @@ export function adminSsoRouter(db: Db, env: Env, sso: SsoService): Router {
       targetId: provider,
       detail: { enabled: values.enabled, allowNewUsers: values.allowNewUsers, secretChanged: Boolean(body.clientSecret) },
     });
-    ok(res, view(env, provider, saved));
+    ok(res, view(publicBaseUrl(env, req), provider, saved));
   });
 
   /** Runs discovery with the saved settings, so an admin can check them before turning sign-in on. */

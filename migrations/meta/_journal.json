@@ -43,6 +43,13 @@
       "when": 1795552229707,
       "tag": "0005_impactiq_logging",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795553259572,
+      "tag": "0006_app_meta",
+      "breakpoints": true
     }
   ]
 }

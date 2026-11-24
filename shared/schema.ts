@@ -80,6 +80,13 @@ export const settings = pgTable("settings", {
   ...timestamps,
 });
 
+/** Facts about this install that aren't settings, such as the encryption key check (server/key-check.ts). */
+export const appMeta = pgTable("app_meta", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  ...timestamps,
+});
+
 /** One row per single sign-on provider. The client secret is AES-256-GCM encrypted. */
 export const ssoConfigs = pgTable(
   "sso_configs",

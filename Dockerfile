@@ -20,6 +20,10 @@ RUN --mount=type=cache,id=demoiq-npm-runtime,target=/root/.npm,sharing=locked np
 COPY --from=builder /app/dist ./dist
 COPY migrations ./migrations
 COPY seed ./seed
+# Generated secrets (SESSION_SECRET, ENCRYPTION_KEY) live here; mount a volume so they survive redeploys.
+RUN mkdir -p /data && chown node:node /data
+ENV DATA_DIR=/data
+VOLUME ["/data"]
 USER node
 EXPOSE 5000
 # No curl in the slim image, so the health check uses Node's fetch.

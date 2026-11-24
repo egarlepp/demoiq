@@ -8,7 +8,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { settings } from "@shared/schema";
 import { createApp } from "./app";
-import { bootstrapAdmin } from "./bootstrap";
+import { SetupGate } from "./first-admin";
 import { importSeed } from "./content/import";
 import { readSeedFile } from "./content/seed-file";
 import { createDb, runMigrations, type Db } from "./db";
@@ -16,14 +16,14 @@ import { loadEnv } from "./env";
 
 const url = process.env.TEST_DATABASE_URL;
 
+const SETUP_CODE = "ABCD-EFGH-JKLM-NPQR";
+
 describe.skipIf(!url)("DemoIQ API", () => {
   const env = loadEnv({
     NODE_ENV: "test",
     DATABASE_URL: url ?? "postgres://unused/unused",
     SESSION_SECRET: "t".repeat(40),
     ENCRYPTION_KEY: "11".repeat(32),
-    BOOTSTRAP_ADMIN_EMAIL: "Admin@Example.com",
-    BOOTSTRAP_ADMIN_PASSWORD: "admin-password-123",
   });
   let db: Db;
   let close: () => Promise<void>;
@@ -37,9 +37,7 @@ describe.skipIf(!url)("DemoIQ API", () => {
     await db.execute(sql`drop schema if exists drizzle cascade`);
     await db.execute(sql`create schema public`);
     await runMigrations(db);
-    expect(await bootstrapAdmin(db, env)).toBe("created");
-    expect(await bootstrapAdmin(db, env)).toBe("skipped");
-    app = createApp({ db, pool: created.pool, env });
+    app = createApp({ db, pool: created.pool, env, setup: new SetupGate(SETUP_CODE) });
   });
 
   afterAll(async () => {
@@ -52,6 +50,28 @@ describe.skipIf(!url)("DemoIQ API", () => {
     expect(res.status).toBe(200);
     return agent;
   };
+
+  it("creates the first admin on the setup screen, then closes setup", async () => {
+    expect((await request(app).get("/api/setup/status")).body.data).toEqual({ needsSetup: true });
+    const form = { displayName: "First Admin", email: "Admin@Example.com", password: "admin-password-123" };
+
+    const wrong = await request(app).post("/api/setup").send({ ...form, token: "AAAA-BBBB-CCCC-DDDD" });
+    expect(wrong.status).toBe(403);
+    expect(wrong.body.error.code).toBe("bad_setup_code");
+    expect((await request(app).post("/api/setup").send({ ...form, token: SETUP_CODE, password: "short" })).status).toBe(400);
+
+    // The code is accepted without dashes and in lower case; the new admin is signed in straight away.
+    const agent = request.agent(app);
+    const done = await agent.post("/api/setup").send({ ...form, token: "abcdefghjklmnpqr" });
+    expect(done.status).toBe(201);
+    expect(done.body.data).toMatchObject({ email: "admin@example.com", role: "admin", displayName: "First Admin" });
+    expect((await agent.get("/api/auth/me")).body.data).toMatchObject({ email: "admin@example.com" });
+
+    const again = await request(app).post("/api/setup").send({ ...form, email: "late@example.com", token: SETUP_CODE });
+    expect(again.status).toBe(409);
+    expect(again.body.error.code).toBe("already_set_up");
+    expect((await request(app).get("/api/setup/status")).body.data).toEqual({ needsSetup: false });
+  });
 
   it("imports the starter content once, and a re-run adds nothing", async () => {
     const seed = await readSeedFile();
@@ -144,7 +164,7 @@ describe.skipIf(!url)("DemoIQ API", () => {
   it("records an audit trail", async () => {
     const admin = await signIn("admin@example.com", "admin-password-123");
     const actions = ((await admin.get("/api/admin/audit?limit=500")).body.data as { action: string }[]).map((a) => a.action);
-    for (const expected of ["user.bootstrap_admin", "content.import", "auth.login_failed", "auth.login", "setting.update", "user.create", "user.update"]) {
+    for (const expected of ["user.setup_admin", "content.import", "auth.login_failed", "auth.login", "setting.update", "user.create", "user.update"]) {
       expect(actions).toContain(expected);
     }
   });

@@ -19,6 +19,7 @@ import { adminSsoRouter } from "./routes/admin-sso";
 import { contentRouter } from "./routes/content";
 import { demosRouter } from "./routes/demos";
 import { adminDocsRouter, docsSearchRouter } from "./routes/docs";
+import { adminImpactIqRouter } from "./routes/admin-impactiq";
 import { adminAiRouter, rescueRouter } from "./routes/rescue";
 import type { AiEndpoints } from "./ai/client";
 
@@ -69,7 +70,7 @@ export function createApp({ db, pool, env, staticDir, docSync = new DocSync(db, 
   app.use("/api/auth/sso", ssoRouter(db, env, sso));
   app.use("/api/auth", authRouter(db));
   app.use("/api/content", contentRouter(db));
-  app.use("/api/demos", demosRouter(db));
+  app.use("/api/demos", demosRouter(db, env));
   app.use("/api/admin/content", adminContentRouter(db));
   app.use("/api/admin/insights", adminInsightsRouter(db));
   app.use("/api/admin/sso", adminSsoRouter(db, env, sso));
@@ -77,6 +78,7 @@ export function createApp({ db, pool, env, staticDir, docSync = new DocSync(db, 
   app.use("/api/admin/docs", adminDocsRouter(db, env, docSync));
   app.use("/api/rescue", rescueRouter(db, env, aiEndpoints));
   app.use("/api/admin/ai", adminAiRouter(db, env, aiEndpoints));
+  app.use("/api/admin/impactiq", adminImpactIqRouter(db, env));
   app.use("/api/admin", adminRouter(db, env.ENCRYPTION_KEY));
   app.use("/api", () => {
     throw new HttpError(404, "not_found", "No such API route");

@@ -23,6 +23,12 @@ export const useKb = (productSlug: string | undefined) =>
     staleTime: CONTENT_STALE_MS,
   });
 
-export const useDemo = (id: string) => useQuery({ queryKey: ["demo", id], queryFn: () => api<Demo>(`/demos/${id}`) });
+export const useDemo = (id: string) =>
+  useQuery({
+    queryKey: ["demo", id],
+    queryFn: () => api<Demo>(`/demos/${id}`),
+    // While a finished demo is being logged to ImpactIQ, check back until it lands or fails.
+    refetchInterval: (q) => (q.state.data?.impactiqStatus === "pending" ? 2_000 : false),
+  });
 
 export const useMyDemos = () => useQuery({ queryKey: ["demos"], queryFn: () => api<DemoListItem[]>("/demos?limit=20") });

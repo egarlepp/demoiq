@@ -6,13 +6,15 @@ import { roleAtLeast } from "@shared/roles";
 import { demoSessions, demoSteps, discoveryQuestions, pains, personas, products, type DemoSession } from "@shared/schema";
 import { requireAuth } from "../auth/middleware";
 import type { Db } from "../db";
+import type { Env } from "../env";
+import { loadImpactIqConfig, logDemoToImpactIq } from "../integrations/impactiq";
 import { auditFromRequest } from "../lib/audit";
 import { HttpError, ok, parseBody } from "../lib/http";
 
 const MAX_RESCUE_QUERIES = 200;
 const idParam = z.string().uuid();
 
-export function demosRouter(db: Db): Router {
+export function demosRouter(db: Db, env: Env): Router {
   const router = Router();
   router.use(requireAuth);
 
@@ -149,13 +151,33 @@ export function demosRouter(db: Db): Router {
     assertOwnerAndOpen(req, demo);
     const body = parseBody(completeDemoBody, req.body);
     const now = new Date();
+    const impactiq = await loadImpactIqConfig(db, env);
     const [updated] = await db
       .update(demoSessions)
-      .set({ ...body, status: "completed", startedAt: demo.startedAt ?? now, endedAt: now, updatedAt: now })
+      .set({ ...body, status: "completed", startedAt: demo.startedAt ?? now, endedAt: now, updatedAt: now, impactiqStatus: impactiq ? "pending" : null })
       .where(and(eq(demoSessions.id, demo.id), eq(demoSessions.status, "in_progress")))
       .returning();
     if (!updated) throw new HttpError(409, "demo_closed", "This demo has already ended");
     await auditFromRequest(db, req, { action: "demo.complete", targetType: "demo", targetId: demo.id, detail: { product: demo.productSlug } });
+    ok(res, updated);
+    // Logged after the response so finishing a demo never waits on ImpactIQ; the page polls the status.
+    if (impactiq) void logDemoToImpactIq(db, env, demo.id);
+  });
+
+  /** Sends a finished demo to ImpactIQ again, after a failure. Safe to repeat: ImpactIQ dedupes on the demo id. */
+  router.post("/:id/impactiq", async (req, res) => {
+    const demo = await loadDemo(req);
+    if (demo.status !== "completed") throw new HttpError(409, "demo_not_completed", "Only a finished demo can be logged to ImpactIQ");
+    if (demo.impactiqStatus === "pending") throw new HttpError(409, "impactiq_pending", "This demo is being logged to ImpactIQ right now");
+    if (!(await loadImpactIqConfig(db, env)))
+      throw new HttpError(400, "impactiq_not_configured", "ImpactIQ isn't set up. An admin adds it under Admin → Integrations.");
+    const updated = await logDemoToImpactIq(db, env, demo.id);
+    await auditFromRequest(db, req, {
+      action: "demo.impactiq_log",
+      targetType: "demo",
+      targetId: demo.id,
+      detail: { status: updated?.impactiqStatus ?? null },
+    });
     ok(res, updated);
   });
 

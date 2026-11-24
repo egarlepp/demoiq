@@ -6,6 +6,7 @@ import { contentIsEmpty, importSeed } from "./content/import";
 import { readSeedFile } from "./content/seed-file";
 import { createDb, ensureDatabase, runMigrations } from "./db";
 import { DocSync } from "./docs/sync";
+import { failInterruptedImpactIqLogs } from "./integrations/impactiq";
 import { loadEnv } from "./env";
 
 async function main(): Promise<void> {
@@ -33,6 +34,7 @@ async function main(): Promise<void> {
   const staticDir = env.NODE_ENV === "production" ? path.resolve(here, "../public") : undefined;
   const docSync = new DocSync(db, env);
   await docSync.markInterrupted();
+  await failInterruptedImpactIqLogs(db);
   const stopScheduler = docSync.startScheduler();
   const app = createApp({ db, pool, env, staticDir, docSync });
 

@@ -18,7 +18,15 @@ export const SETTINGS = {
   "ai.baseUrl": { label: "AI endpoint (Azure OpenAI only)", secret: false, schema: httpsUrl },
   "ai.apiKey": { label: "AI API key", secret: true, schema: z.string().trim().min(8).max(500) },
   "impactiq.baseUrl": { label: "ImpactIQ URL", secret: false, schema: httpsUrl },
-  "impactiq.apiKey": { label: "ImpactIQ API key", secret: true, schema: z.string().trim().min(8).max(500) },
+  "impactiq.apiKey": {
+    label: "ImpactIQ API key",
+    secret: true,
+    schema: z
+      .string()
+      .trim()
+      .regex(/^iqk_[A-Za-z0-9_-]{20,}$/, "must be an ImpactIQ key (iqk_…)"),
+  },
+  "impactiq.activityType": { label: "ImpactIQ activity type", secret: false, schema: z.string().trim().min(1).max(200) },
   "criteriaiq.baseUrl": { label: "CriteriaIQ URL", secret: false, schema: httpsUrl },
   "criteriaiq.apiKey": { label: "CriteriaIQ API key", secret: true, schema: z.string().trim().min(8).max(500) },
 } as const satisfies Record<string, { label: string; secret: boolean; schema: z.ZodType }>;

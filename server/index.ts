@@ -4,15 +4,19 @@ import { createApp } from "./app";
 import { bootstrapAdmin } from "./bootstrap";
 import { contentIsEmpty, importSeed } from "./content/import";
 import { readSeedFile } from "./content/seed-file";
-import { createDb, runMigrations } from "./db";
+import { createDb, ensureDatabase, runMigrations } from "./db";
 import { DocSync } from "./docs/sync";
 import { loadEnv } from "./env";
 
 async function main(): Promise<void> {
   const env = loadEnv();
+  // A fresh install needs no manual database steps: wait for Postgres, create the
+  // database if it's missing, then apply every migration.
+  await ensureDatabase(env.DATABASE_URL);
   const { db, pool } = createDb(env.DATABASE_URL);
 
   await runMigrations(db);
+  console.log("[startup] database schema is up to date");
 
   const admin = await bootstrapAdmin(db, env);
   if (admin === "created") console.log(`[startup] created bootstrap admin ${env.BOOTSTRAP_ADMIN_EMAIL}`);

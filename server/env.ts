@@ -22,7 +22,7 @@ export const envSchema = z
   .object({
     NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
     PORT: z.coerce.number().int().min(1).max(65535).default(5000),
-    DATABASE_URL: z.string().url(),
+    DATABASE_URL: z.url({ error: "set it to your Postgres, like postgresql://user:password@host:5432/demoiq (README: Deploy on Dokploy)" }),
     PUBLIC_APP_URL: z.string().url().default("http://localhost:5000"),
     SESSION_SECRET: z.string().min(32, "must be at least 32 characters (openssl rand -hex 32)"),
     ENCRYPTION_KEY: keyFromEnv,

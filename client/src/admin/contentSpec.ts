@@ -44,12 +44,12 @@ export const TYPE_SPECS: Record<ContentType, TypeSpec> = {
     scoped: false,
     orderable: true,
     keyName: "slug",
-    where: "Products appear on the setup screen, grouped by family.",
+    where: "Solutions appear on the setup screen, grouped by solution type. Where a type has several, the presenter picks the type, then the component.",
     fields: [
-      { name: "slug", label: "Short id", kind: "slug", hint: "Used in links and to tie content to this product. It can't be changed later." },
+      { name: "slug", label: "Short id", kind: "slug", hint: "Used in links and to tie content to this solution. It can't be changed later." },
       { name: "name", label: "Name", kind: "text", required: true },
-      { name: "family", label: "Family", kind: "text", required: true, suggestFrom: true, hint: "Products in the same family are grouped together." },
-      { name: "moduleLabel", label: "Module label", kind: "text", hint: "Optional, e.g. \"Entra ID\" for one module of a family." },
+      { name: "family", label: "Solution type", kind: "text", required: true, suggestFrom: true, hint: "Solutions of the same type are grouped together on the setup screen, as in CriteriaIQ." },
+      { name: "moduleLabel", label: "Component", kind: "text", hint: "Optional, e.g. \"Entra ID\" when this solution is one component of its solution type." },
       { name: "tagline", label: "Tagline", kind: "text" },
       { name: "icon", label: "Icon", kind: "icon", colorField: "iconColor", hint: "Shown next to the solution name everywhere, including dropdowns." },
       { name: "image", label: "Logo or image", kind: "image", hint: "Optional. Used instead of the icon wherever both are set. PNG, JPEG, WebP or SVG, up to 150 KB." },
@@ -133,7 +133,7 @@ export const TYPE_SPECS: Record<ContentType, TypeSpec> = {
     where: "Competitor cards appear in the demo screen's tools panel.",
     fields: [
       { name: "competitorLabel", label: "Competitor", kind: "text", required: true },
-      { name: "competitorKey", label: "Short id", kind: "slug", hint: "Lower-case, unique within this product, e.g. \"varonis\"." },
+      { name: "competitorKey", label: "Short id", kind: "slug", hint: "Lower-case, unique within this solution, e.g. \"varonis\"." },
       {
         name: "points",
         label: "Talking points",
@@ -158,7 +158,7 @@ export const TYPE_SPECS: Record<ContentType, TypeSpec> = {
       { name: "question", label: "Question", kind: "textarea", rows: 2, required: true },
       { name: "answer", label: "Answer", kind: "textarea", rows: 6, required: true },
       { name: "keywords", label: "Keywords", kind: "strings", itemLabel: "Keyword", hint: "Extra words people might type that aren't in the question." },
-      { name: "productSlugs", label: "Products", kind: "products", hint: "Leave all unselected if the answer applies to every product." },
+      { name: "productSlugs", label: "Solutions", kind: "products", hint: "Leave all unselected if the answer applies to every solution." },
     ],
     blank: { question: "", answer: "", keywords: [], productSlugs: [] },
   },
@@ -184,7 +184,7 @@ export const TYPE_SPECS: Record<ContentType, TypeSpec> = {
     fields: [
       { name: "slug", label: "Short id", kind: "slug", hint: "It can't be changed later." },
       { name: "label", label: "Pain", kind: "text", required: true },
-      { name: "productSlugs", label: "Most relevant to", kind: "products", hint: "Listed first for these products. Leave empty for every product." },
+      { name: "productSlugs", label: "Most relevant to", kind: "products", hint: "Listed first for these solutions. Leave empty for every solution." },
     ],
     blank: { slug: "", label: "", productSlugs: [] },
   },

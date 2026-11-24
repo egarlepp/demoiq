@@ -124,7 +124,7 @@ export const ToolsPanel = forwardRef<HTMLInputElement, Props>(function ToolsPane
 
         {tab === "objections" && (
           <ul className="space-y-2">
-            {pkg.objections.length === 0 && <li className="text-sm text-muted">No objections saved for this product yet.</li>}
+            {pkg.objections.length === 0 && <li className="text-sm text-muted">No objections saved for this solution yet.</li>}
             {pkg.objections.map((o) => {
               const open = props.openObjection === o.id;
               return (
@@ -156,7 +156,7 @@ export const ToolsPanel = forwardRef<HTMLInputElement, Props>(function ToolsPane
                 ))}
               </div>
             </div>
-            {pkg.competitors.length === 0 && <p className="text-sm text-muted">No competitor cards for this product yet.</p>}
+            {pkg.competitors.length === 0 && <p className="text-sm text-muted">No competitor cards for this solution yet.</p>}
             {pkg.competitors.map((c) => {
               const open = props.openCompetitor === c.id || props.competitorsMentioned.includes(c.competitorLabel);
               return (

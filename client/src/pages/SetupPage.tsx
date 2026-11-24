@@ -65,7 +65,7 @@ function PainPicker({ pains, productSlug, value, onChange }: { pains: Pain[]; pr
   return (
     <div className="space-y-3">
       <FilterInput value={query} onChange={setQuery} label="Filter pains" />
-      {!searching && relevant.length > 0 && <p className="text-xs text-muted">Most relevant to this product first.</p>}
+      {!searching && relevant.length > 0 && <p className="text-xs text-muted">Most relevant to this solution first.</p>}
       <div className="flex flex-wrap gap-2">
         {[...(selectedHidden ? [selectedHidden] : []), ...visible].map((p) => (
           <Chip key={p.slug} selected={value === p.slug} onClick={() => onChange(value === p.slug ? null : p.slug)}>
@@ -143,7 +143,7 @@ function ProductPicker({ products, value, onChange }: { products: CatalogProduct
                 <ContentIcon {...first} size="md" fallback="product" />
                 <span className="min-w-0">
                   <span className="block font-medium">{family}</span>
-                  <span className="block text-sm text-muted">{items.length > 1 ? `${items.length} modules` : first.tagline}</span>
+                  <span className="block text-sm text-muted">{items.length > 1 ? `${items.length} components` : first.tagline}</span>
                 </span>
               </span>
             </button>
@@ -152,7 +152,7 @@ function ProductPicker({ products, value, onChange }: { products: CatalogProduct
       </div>
       {selected && products.filter((p) => p.family === selected.family).length > 1 && (
         <div>
-          <p className="mb-1.5 text-xs font-medium text-muted">Which {selected.family} module?</p>
+          <p className="mb-1.5 text-xs font-medium text-muted">Which {selected.family} component?</p>
           <div className="flex flex-wrap gap-2">
             {products
               .filter((p) => p.family === selected.family)
@@ -194,12 +194,12 @@ export function SetupPage() {
     onSuccess: ({ demo, skipDiscovery }) => navigate(skipDiscovery ? `/demo/${demo.id}/run` : `/demo/${demo.id}/discovery`),
   });
 
-  if (catalog.isPending) return <Spinner label="Loading products…" />;
+  if (catalog.isPending) return <Spinner label="Loading solutions…" />;
   if (catalog.isError) return <ErrorNote error={catalog.error} />;
 
   const { products, pains, personas } = catalog.data;
   if (products.length === 0) {
-    return <p className="mx-auto max-w-3xl p-6 text-muted">No products are published yet. An admin needs to add content first.</p>;
+    return <p className="mx-auto max-w-3xl p-6 text-muted">No solutions are published yet. An admin needs to add content first.</p>;
   }
   const known = (slug: string | undefined) => (slug && products.some((p) => p.slug === slug) ? slug : undefined);
   const product = known(productSlug ?? undefined) ?? known(last.productSlug) ?? products[0]!.slug;
@@ -226,11 +226,11 @@ export function SetupPage() {
       <form onSubmit={submit(false)} className="space-y-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Set up your demo</h1>
-          <p className="text-muted">Takes about 30 seconds. Only the product is required.</p>
+          <p className="text-muted">Takes about 30 seconds. Only the solution is required.</p>
         </div>
 
         <Card className="p-4 sm:p-5">
-          <SectionLabel>1 · Product</SectionLabel>
+          <SectionLabel>1 · Solution</SectionLabel>
           <ProductPicker products={products} value={product} onChange={setProductSlug} />
         </Card>
 

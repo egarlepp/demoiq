@@ -24,7 +24,7 @@ export function RunPage({ id }: { id: string }) {
   if (pkg.isError) return <ErrorNote error={pkg.error} />;
   if (!demo.data || !pkg.data || !kb.data) return <Spinner label="Loading demo…" />;
   if (demo.data.status !== "in_progress") return <Redirect to={`/demo/${id}/wrap-up`} replace />;
-  if (pkg.data.steps.length === 0) return <p className="p-6 text-muted">This product has no demo steps yet.</p>;
+  if (pkg.data.steps.length === 0) return <p className="p-6 text-muted">This solution has no demo steps yet.</p>;
   // Keyed on id so the clock and local state reset if the presenter opens another demo.
   return <Runner key={id} demo={demo.data} pkg={pkg.data} kb={kb.data} />;
 }

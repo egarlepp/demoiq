@@ -11,7 +11,7 @@ Steps 1 to 3 of 4 are done, and step 4 (integrations) is under way: 4a (Rescue M
 **Foundation (step 1):** the Postgres content library, starter content converted from the old HTML tool, email and password sign-in with `rep`, `se` and `admin` roles, encrypted settings, an audit log and Docker Compose.
 
 **Guided demo (step 2):**
-- **Setup:** pick the product, then the module where there is one. Pains most relevant to the product are listed first, roles are grouped, and both lists can be filtered. The prospect name is optional and personalises the talk track.
+- **Setup:** pick the solution, then the component where there is one. Pains most relevant to the solution are listed first, roles are grouped, and both lists can be filtered. The prospect name is optional and personalises the talk track.
 - **Discovery:** one question at a time. A live "demo focus" panel shows what each answer means for the demo.
 - **Demo screen:**
   - Step list with time per step against target, plus an overall clock that ignores skipped steps.
@@ -22,7 +22,7 @@ Steps 1 to 3 of 4 are done, and step 4 (integrations) is under way: 4a (Rescue M
 - **Saving:** every demo is saved as it runs, so a refresh or a closed laptop resumes where you were. Rescue Me questions that have no saved answer are kept with the demo so the team can fill the gaps.
 
 **Admin console (step 3a)**, at `/admin` for admins:
-- **Content:** edit products, demo steps, discovery questions, objections, competitor cards, Rescue Me answers, roles and pains. New items start as drafts, which only admins see (also in the demo flow, to preview them). Items can be published, unpublished, retired, reordered and marked as reviewed; "never reviewed" and anything not reviewed in 180 days is flagged.
+- **Content:** edit solutions, demo steps, discovery questions, objections, competitor cards, Rescue Me answers, roles and pains. New items start as drafts, which only admins see (also in the demo flow, to preview them). Items can be published, unpublished, retired, reordered and marked as reviewed; "never reviewed" and anything not reviewed in 180 days is flagged.
 - **History:** every change stores a full copy of the item. Any earlier version can be restored; restoring changes the content but not whether it is published. Starter content keeps its original as version 1 from its first edit.
 - **Edits to published items go live on save.** There is no separate draft copy of a published item; version history is the rollback.
 - **Usage:** demos started, completion rate and average length; the most-skipped steps, steps that run past their planned time, Rescue Me questions with no answer (with a shortcut to write one), agreed next steps and demos per presenter.
@@ -38,12 +38,12 @@ Steps 1 to 3 of 4 are done, and step 4 (integrations) is under way: 4a (Rescue M
 
 **Documentation sources (step 3c)**, under Admin → Documentation sources. DemoIQ copies product documentation into Postgres and keeps it current, so Rescue Me can answer from it in step 4:
 - **GitHub repositories**, like `netwrix/docs`: list the folders to copy (`docs/auditor/10.9`, `docs/kb/auditor`) and, optionally, a branch and an access token (stored encrypted; needed for private repositories and to raise GitHub's 60-requests-an-hour anonymous limit). Markdown and MDX files are read; unchanged files are recognised by their git hash and not downloaded again. Folders are listed one at a time, so very large repositories work as long as each listed folder has under about 100,000 files.
-- **Websites**, including sites that gather docs for several products: DemoIQ reads the sitemap when there is one, otherwise follows links from the start page, and stays within the start page's folder or the URL prefixes you list. It honours robots.txt and `noindex`, sends a few requests at a time, and only fetches public addresses (redirects included), so a source can't be pointed at DemoIQ's own network.
-- Each source has a page limit, a skip list, the products it covers (none means all), and a sync schedule (or manual only). The page shows the status, page count, last and next sync, and what the last sync did; "Sync now" runs one straight away.
+- **Websites**, including sites that gather docs for several solutions: DemoIQ reads the sitemap when there is one, otherwise follows links from the start page, and stays within the start page's folder or the URL prefixes you list. It honours robots.txt and `noindex`, sends a few requests at a time, and only fetches public addresses (redirects included), so a source can't be pointed at DemoIQ's own network.
+- Each source has a page limit, a skip list, the solutions it covers (none means all), and a sync schedule (or manual only). The page shows the status, page count, last and next sync, and what the last sync did; "Sync now" runs one straight away.
 - A page that fails to download keeps its last good copy. A page that is gone (deleted file, 404) is removed. If DemoIQ restarts mid-sync the run is marked interrupted and runs again at its next scheduled time.
 - Search is Postgres full-text search over sections split at headings (headings count more than body text). "Try a search" on the page shows what Rescue Me will find.
 
-**Rescue Me answers from the docs (step 4a).** When Rescue Me has no saved answer, it searches the synced documentation for the demo's product. With an AI provider set up under Admin → Integrations (Anthropic, OpenAI or Azure OpenAI), it drafts a two-to-four-sentence answer from the best passages and links each claim to its page. Without one, it shows the matching passages.
+**Rescue Me answers from the docs (step 4a).** When Rescue Me has no saved answer, it searches the synced documentation for the demo's solution. With an AI provider set up under Admin → Integrations (Anthropic, OpenAI or Azure OpenAI), it drafts a two-to-four-sentence answer from the best passages and links each claim to its page. Without one, it shows the matching passages.
 - The AI answers only from the passages DemoIQ sends it, and says so when they don't cover the question. If nothing in the docs matches, no AI call is made and the safe response is shown.
 - With a saved answer, Rescue Me shows it straight away plus up to three related doc pages, without an AI call.
 - Anthropic defaults to `claude-opus-5-5` at low effort, so answers come back quickly, with Anthropic's server-side fallback switched on (a declined request is retried on a fallback model). Set "AI model" to use another model; for Azure OpenAI it is the deployment name.
@@ -56,9 +56,11 @@ Steps 1 to 3 of 4 are done, and step 4 (integrations) is under way: 4a (Rescue M
 - Setup asks **what you expect the demo to lead to** (POC or trial, deal close, another demo, technical deep dive, security review, proposal, executive briefing, RFP shortlist, expansion or renewal, education only, or your own words). The wrap-up shows it next to the next step you actually agreed, and the summary includes it.
 
 **Icons, images and the Library.**
-- Each product (solution) and each demo step can have an **icon and icon colour**, chosen in the admin console by searching Lucide's icon set and picking a colour from the palette or any custom colour. A product can also have its own **logo or image** (PNG, JPEG, WebP or SVG, up to 150 KB), which is used instead of the icon.
-- Product icons show wherever a product does: setup, the demo bar, wrap-up, the demo list, the run sheet, the Library and every product dropdown in the admin console. Step icons show in the step list and step heading while demoing, and on the run sheet. The starter content comes with icons for every product and step.
-- In the **Library**, each product family is a section whose header expands and collapses; all start collapsed, and "Expand all" opens them together.
+- Each solution and each demo step can have an **icon and icon colour**, chosen in the admin console by searching Lucide's icon set and picking a colour from the palette or any custom colour. A product can also have its own **logo or image** (PNG, JPEG, WebP or SVG, up to 150 KB), which is used instead of the icon.
+- Solution icons show wherever a solution does: setup, the demo bar, wrap-up, the demo list, the run sheet, the Library and every solution dropdown in the admin console. Step icons show in the step list and step heading while demoing, and on the run sheet. The starter content comes with icons for every product and step.
+- In the **Library**, each solution is a section whose header expands and collapses; all start collapsed, and "Expand all" opens them together.
+
+**CriteriaIQ terms.** DemoIQ uses CriteriaIQ's names: what was a product is a **solution**, solutions are grouped by **solution type** (e.g. Netwrix Auditor), and the part of a type that one solution covers is its **component** (e.g. Entra ID). Setup shows the solution types, then the components when a type has more than one. The API and database keep their names (`products`, `productSlug`, `family`, `moduleLabel`), so integrations and saved demos are unaffected.
 
 **Demos logged to the CRM through ImpactIQ (step 4b).** With ImpactIQ set up under Admin → Integrations, each finished demo is sent to ImpactIQ's Activity Log API (`POST /api/v1/activities/log`, ImpactIQ 1.481 or later).
 - It lands as a **draft** activity on the presenter's ImpactIQ Activities list, matched by email, with the demo summary as its notes. The presenter links the opportunity and approves it in ImpactIQ, and ImpactIQ logs it to the CRM. Nothing reaches the CRM without that approval.

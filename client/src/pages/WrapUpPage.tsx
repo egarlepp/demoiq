@@ -6,6 +6,7 @@ import { NEXT_STEPS, expectedOutcomeLabel, type CompleteDemoBody } from "@shared
 import { Button, Card, Chip, ErrorNote, SectionLabel, Spinner } from "../components/ui";
 import { ContentIcon } from "../components/ContentIcon";
 import { DemoTimeline } from "../demo/DemoTimeline";
+import { CriteriaIqPocCard } from "../demo/CriteriaIqPocCard";
 import { productTitle } from "../demo/labels";
 import { summaryFor } from "../demo/summary";
 import { api, type Demo, type ProductPackage } from "../lib/api";
@@ -178,6 +179,7 @@ function WrapUp({ demo, pkg }: { demo: Demo; pkg: ProductPackage }) {
         )}
 
         {done && <ImpactIqStatus demo={demo} />}
+        {done && <CriteriaIqPocCard demo={demo} pkg={pkg} catalog={catalog.data} />}
         {done && <DemoTimeline demo={demo} />}
 
         {done && (

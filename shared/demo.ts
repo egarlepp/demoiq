@@ -70,3 +70,18 @@ export const completeDemoBody = z.object({
   wrapUpNotes: longText.default(""),
 });
 export type CompleteDemoBody = z.infer<typeof completeDemoBody>;
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "must be a date like 2026-12-01").refine((d) => !Number.isNaN(Date.parse(`${d}T00:00:00Z`)), "is not a real date");
+
+/** Wrap-up → Request a POC in CriteriaIQ. Matches CriteriaIQ's POST /api/v1/evaluation-requests. */
+export const criteriaIqRequestBody = z
+  .object({
+    customerId: z.number().int().positive(),
+    solutionIds: z.array(z.number().int().positive()).min(1, "Pick at least one solution").max(100),
+    startDate: isoDate,
+    endDate: isoDate,
+    topReasons: z.string().trim().min(1, "Say why they want a POC").max(5_000),
+    compellingEvent: z.string().trim().min(1, "Add the compelling event").max(5_000),
+  })
+  .refine((b) => b.endDate >= b.startDate, { message: "The end date must be on or after the start date", path: ["endDate"] });
+export type CriteriaIqRequestBody = z.infer<typeof criteriaIqRequestBody>;

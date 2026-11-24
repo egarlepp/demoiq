@@ -29,6 +29,7 @@ const PLACEHOLDERS: Record<string, string> = {
   "impactiq.baseUrl": "https://impactiq.example.com",
   "impactiq.apiKey": "iqk_…",
   "impactiq.activityType": "Demo",
+  "criteriaiq.baseUrl": "https://criteriaiq.example.com",
 };
 
 const SELECT_OPTIONS: Record<string, { value: string; label: string }[]> = {
@@ -87,6 +88,35 @@ function ImpactIqTest() {
           <span className="flex items-center gap-1.5 text-sm text-success" role="status">
             <CheckCircle2 className="size-4" aria-hidden /> Connected. Demos will be logged as “{test.data.activityType}
             ”.
+          </span>
+        ) : (
+          <span className="flex items-start gap-1.5 text-sm text-danger" role="alert">
+            <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden /> {test.data.message}
+          </span>
+        ))}
+      {test.isError && <ErrorNote error={test.error} />}
+    </div>
+  );
+}
+
+interface CriteriaIqTestResult {
+  ok: boolean;
+  solutions?: number;
+  message?: string;
+}
+
+function CriteriaIqTest() {
+  const test = useMutation({ mutationFn: () => api<CriteriaIqTestResult>("/admin/criteriaiq/test", { method: "POST" }) });
+  return (
+    <div className="flex flex-wrap items-center gap-3 py-3">
+      <Button type="button" size="sm" onClick={() => test.mutate()} disabled={test.isPending}>
+        {test.isPending ? "Testing…" : "Test connection"}
+      </Button>
+      {test.data &&
+        (test.data.ok ? (
+          <span className="flex items-center gap-1.5 text-sm text-success" role="status">
+            <CheckCircle2 className="size-4" aria-hidden /> Connected. CriteriaIQ offers {test.data.solutions} solution
+            {test.data.solutions === 1 ? "" : "s"} for POCs.
           </span>
         ) : (
           <span className="flex items-start gap-1.5 text-sm text-danger" role="alert">
@@ -376,10 +406,11 @@ export function SettingsPage() {
       <IntegrationCard
         icon={ClipboardCheck}
         name="CriteriaIQ"
-        description="Will turn a “POC or trial” next step into a CriteriaIQ project. On hold for now; the settings can be saved ahead of time."
+        description='When a demo ends with "POC or trial", the presenter can file a CriteriaIQ evaluation request from the wrap-up page (matched by email). CriteriaIQ tells the account team, and its team turns the request into a project. The key comes from CriteriaIQ: Integrations → n8n, DemoIQ preset (scope evaluation-requests:write).'
         status={ciqStatus}
       >
         {rowsFor(all, "criteriaiq.")}
+        <CriteriaIqTest />
       </IntegrationCard>
 
       <IntegrationCard

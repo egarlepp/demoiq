@@ -71,6 +71,13 @@
       "when": 1795557537037,
       "tag": "0009_content_icons",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795557565053,
+      "tag": "0010_demo_type",
+      "breakpoints": true
     }
   ]
 }

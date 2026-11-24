@@ -146,6 +146,7 @@ export interface Demo {
   wrapUpNotes: string;
   expectedOutcome: string | null;
   expectedOutcomeOther: string;
+  demoType: string | null;
   startedAt: string | null;
   endedAt: string | null;
   pausedAt: string | null;

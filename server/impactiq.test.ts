@@ -24,6 +24,17 @@ async function startFakeImpactIq() {
   let mode: "ok" | "unknown_user" | "bad_key" | "slow" = "ok";
   const app = express();
   app.use(express.json());
+  const typeCalls: string[] = [];
+  app.get("/api/v1/activities/subtypes", (req, res) => {
+    typeCalls.push(String(req.query.ownerEmail));
+    if (req.headers.authorization !== `Bearer ${KEY}`) return res.status(401).json({ data: null, error: "errors.apikey.invalid", meta: {} });
+    if (req.query.ownerEmail === "admin@example.com") return res.status(422).json({ data: null, error: "errors.activity_log.user_not_found", meta: {} });
+    res.json({
+      data: { version: 1, activityType: req.query.activityType, subtypesEnabled: true, subtypes: [{ id: "1", name: "Executive Demo" }, { id: "2", name: "Technical Demo" }] },
+      error: null,
+      meta: {},
+    });
+  });
   app.post("/api/v1/activities/log", async (req, res) => {
     calls.push({ headers: req.headers, body: req.body as Record<string, unknown> });
     if (req.headers.authorization !== `Bearer ${KEY}` || mode === "bad_key") return res.status(401).json({ data: null, error: "errors.apikey.invalid", meta: {} });
@@ -46,6 +57,7 @@ async function startFakeImpactIq() {
   return {
     url: `http://localhost:${(server.address() as AddressInfo).port}`,
     calls,
+    typeCalls,
     byRef,
     setMode: (m: typeof mode) => {
       mode = m;
@@ -174,5 +186,30 @@ describe.skipIf(!url)("ImpactIQ demo logging", () => {
 
     const other = (await se.post("/api/demos").send({ productSlug: slug })).body.data;
     expect((await se.post(`/api/demos/${other.id}/impactiq`)).status).toBe(409);
+  });
+
+  it("offers the presenter's ImpactIQ demo types and logs the one picked as the Subtype", async () => {
+    const se = await signIn("se@example.com", "se-password-1234");
+    const types = (await se.get("/api/demos/demo-types")).body.data;
+    expect(types).toEqual({ source: "impactiq", types: ["Executive Demo", "Technical Demo"], note: null });
+    expect(iq.typeCalls.at(-1)).toBe("se@example.com");
+    // Cached: a second look doesn't ask ImpactIQ again.
+    const before = iq.typeCalls.length;
+    await se.get("/api/demos/demo-types");
+    expect(iq.typeCalls.length).toBe(before);
+
+    const admin = await signIn("admin@example.com", "admin-password-123");
+    const missing = (await admin.get("/api/demos/demo-types")).body.data;
+    expect(missing).toMatchObject({ source: "impactiq", types: [] });
+    expect(missing.note).toContain("no user with the email");
+
+    const demo = (await se.post("/api/demos").send({ productSlug: slug, demoType: "Technical Demo" })).body.data;
+    expect(demo.demoType).toBe("Technical Demo");
+    await se.patch(`/api/demos/${demo.id}`).send({ started: true });
+    await se.post(`/api/demos/${demo.id}/complete`).send({ resonated: [], nextStep: null, wrapUpNotes: "" });
+    await settled(se, demo.id);
+    const sent = iq.calls.find((c) => c.body.externalRef === `demoiq:demo:${demo.id}`)!.body;
+    expect(sent.subtype).toBe("Technical Demo");
+    expect(String(sent.notes)).toContain("Demo type: Technical Demo");
   });
 });

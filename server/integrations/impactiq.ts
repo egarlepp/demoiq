@@ -52,6 +52,8 @@ export interface ActivityLogBody {
   endDatetime: string;
   notes: string;
   externalRef: string;
+  /** The demo type, sent as the activity's Subtype (ImpactIQ 1.482+; older versions ignore it). */
+  subtype?: string;
 }
 
 export interface ActivityLogResult {
@@ -139,6 +141,70 @@ export async function testImpactIq(cfg: ImpactIqConfig): Promise<void> {
   throw describe(status, json.error, {});
 }
 
+export interface DemoTypes {
+  /** The presenter's Demo Subtypes in ImpactIQ's order; empty when there are none to offer. */
+  types: string[];
+  /** Why there are none, in words for the presenter; null when the list came back fine. */
+  note: string | null;
+}
+
+const TYPES_TTL_MS = 5 * 60_000;
+const typesCache = new Map<string, { at: number; value: DemoTypes }>();
+
+/** Forgets cached demo types, e.g. after the ImpactIQ settings change. */
+export function clearDemoTypesCache(): void {
+  typesCache.clear();
+}
+
+/**
+ * The Demo Subtypes ImpactIQ offers this presenter (GET /api/v1/activities/subtypes, ImpactIQ
+ * 1.482+), cached for five minutes per person. Never throws: setup must work without ImpactIQ.
+ */
+export async function demoTypesFor(cfg: ImpactIqConfig, email: string): Promise<DemoTypes> {
+  const key = `${cfg.baseUrl}|${cfg.activityType}|${email.toLowerCase()}`;
+  const hit = typesCache.get(key);
+  if (hit && Date.now() - hit.at < TYPES_TTL_MS) return hit.value;
+
+  let value: DemoTypes;
+  try {
+    const qs = new URLSearchParams({ ownerEmail: email.toLowerCase(), activityType: cfg.activityType });
+    const res = await fetch(`${cfg.baseUrl}/api/v1/activities/subtypes?${qs}`, {
+      headers: { Authorization: `Bearer ${cfg.apiKey}` },
+      redirect: "error",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    const json = (await res.json().catch(() => ({}))) as {
+      data?: { subtypesEnabled?: boolean; subtypes?: { name?: unknown }[] } | null;
+      error?: string | null;
+    };
+    if (res.ok && json.data) {
+      const types = (json.data.subtypes ?? []).map((t) => t.name).filter((n): n is string => typeof n === "string" && n.trim() !== "");
+      value = {
+        types,
+        note: types.length
+          ? null
+          : json.data.subtypesEnabled
+            ? `Your ImpactIQ team has no ${cfg.activityType} subtypes yet.`
+            : "Your ImpactIQ team doesn't use subtypes.",
+      };
+    } else if (res.status === 404) {
+      value = { types: [], note: "This ImpactIQ can't list demo types yet (it needs version 1.482 or later)." };
+    } else {
+      value = { types: [], note: describe(res.status, json.error, { ownerEmail: email, activityType: cfg.activityType }).message };
+    }
+  } catch (err) {
+    value = {
+      types: [],
+      note: err instanceof Error && err.name === "TimeoutError" ? "ImpactIQ took too long to answer." : "Couldn't reach ImpactIQ.",
+    };
+    // Don't cache a network failure for the full five minutes.
+    typesCache.set(key, { at: Date.now() - TYPES_TTL_MS + 30_000, value });
+    return value;
+  }
+  typesCache.set(key, { at: Date.now(), value });
+  return value;
+}
+
 /** The activity ImpactIQ gets for a finished demo. */
 export async function activityForDemo(db: Db, demo: DemoSession, activityType: string): Promise<ActivityLogBody> {
   const [owner] = await db.select({ email: users.email }).from(users).where(eq(users.id, demo.userId)).limit(1);
@@ -169,6 +235,7 @@ export async function activityForDemo(db: Db, demo: DemoSession, activityType: s
     pausedSeconds: demo.pausedSeconds,
     pauseCount: demo.pauseCount,
     expectedOutcome: expectedOutcomeLabel(demo.expectedOutcome, demo.expectedOutcomeOther),
+    demoType: demo.demoType,
     personaLabels: demo.personaSlugs.map((s) => personaRows.find((p) => p.slug === s)?.label ?? s),
     painLabel: pain?.label ?? demo.painSlug,
     discovery: questions.filter((q) => demo.discoveryAnswers[q.id]).map((q) => ({ question: q.question, answer: demo.discoveryAnswers[q.id]! })),
@@ -192,6 +259,7 @@ export async function activityForDemo(db: Db, demo: DemoSession, activityType: s
     endDatetime: end.toISOString(),
     notes,
     externalRef: `demoiq:demo:${demo.id}`,
+    ...(demo.demoType ? { subtype: demo.demoType } : {}),
   };
 }
 

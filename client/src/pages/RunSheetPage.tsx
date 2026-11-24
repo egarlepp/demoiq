@@ -41,6 +41,12 @@ export function RunSheetPage({ id }: { id: string }) {
             <dd>{d.prospectName || "Not specified"}</dd>
             <dt className="text-muted">Date</dt>
             <dd>{new Date(d.startedAt ?? d.createdAt).toLocaleDateString(undefined, { dateStyle: "long" })}</dd>
+            {d.demoType && (
+              <>
+                <dt className="text-muted">Demo type</dt>
+                <dd>{d.demoType}</dd>
+              </>
+            )}
             <dt className="text-muted">On the call</dt>
             <dd>{personaLabels(catalog.data, d.personaSlugs).join(", ") || "Not specified"}</dd>
             <dt className="text-muted">Main pain</dt>

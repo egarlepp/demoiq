@@ -10,7 +10,7 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { docChunks, docPages, docSources, products } from "@shared/schema";
 import { createApp } from "./app";
-import { bootstrapAdmin } from "./bootstrap";
+import { createFirstAdmin } from "./first-admin";
 import { createDb, runMigrations, type Db } from "./db";
 import { extractHtml, extractMarkdown, splitSections } from "./docs/extract";
 import { isPrivateAddress } from "./docs/net";
@@ -231,8 +231,6 @@ describe.skipIf(!url)("documentation sources", () => {
     DATABASE_URL: url ?? "postgres://unused/unused",
     SESSION_SECRET: "t".repeat(40),
     ENCRYPTION_KEY: "33".repeat(32),
-    BOOTSTRAP_ADMIN_EMAIL: "admin@example.com",
-    BOOTSTRAP_ADMIN_PASSWORD: "admin-password-123",
   });
   let db: Db;
   let closeDb: () => Promise<void>;
@@ -251,7 +249,7 @@ describe.skipIf(!url)("documentation sources", () => {
     await db.execute(sql`drop schema if exists drizzle cascade`);
     await db.execute(sql`create schema public`);
     await runMigrations(db);
-    await bootstrapAdmin(db, env);
+    await createFirstAdmin(db, { email: "admin@example.com", password: "admin-password-123" });
     await db.insert(products).values([
       { slug: "auditor", name: "Auditor", family: "Data security" },
       { slug: "threat-prevention", name: "Threat Prevention", family: "Identity" },

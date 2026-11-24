@@ -6,7 +6,7 @@ import type { RequestHandler } from "express";
 export const SESSION_COOKIE = "demoiq.sid";
 const EIGHT_HOURS_MS = 8 * 60 * 60 * 1000;
 
-export function createSessionMiddleware(opts: { pool: pg.Pool; secret: string; secureCookies: boolean }): RequestHandler {
+export function createSessionMiddleware(opts: { pool: pg.Pool; secret: string; secureCookies: boolean | "auto" }): RequestHandler {
   const PgStore = connectPgSimple(session);
   return session({
     name: SESSION_COOKIE,

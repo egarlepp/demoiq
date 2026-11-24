@@ -34,7 +34,7 @@ Steps 1 to 3 of 4 are done, and step 4 (integrations) is under way: 4a (Rescue M
 - Someone who already has a DemoIQ account confirms their DemoIQ password once to link it. Admins can unlink an identity on the Users page.
 - Optional account creation on first sign-in, limited to listed email domains, with a group-to-role mapping (highest role wins) that can be re-applied at every sign-in. The last active admin is never demoted.
 - Email and password sign-in stays on, so an admin can always get in. `SSO_DISABLE=true` turns single sign-on off from the server.
-- Set `PUBLIC_APP_URL` to DemoIQ's real address: the redirect URI shown on the Sign-in page is built from it.
+- The redirect URI shown on the Sign-in page is built from the address you opened DemoIQ on (as the proxy reports it). If users sign in at a different address, set `PUBLIC_APP_URL`.
 
 **Documentation sources (step 3c)**, under Admin → Documentation sources. DemoIQ copies product documentation into Postgres and keeps it current, so Rescue Me can answer from it in step 4:
 - **GitHub repositories**, like `netwrix/docs`: list the folders to copy (`docs/auditor/10.9`, `docs/kb/auditor`) and, optionally, a branch and an access token (stored encrypted; needed for private repositories and to raise GitHub's 60-requests-an-hour anonymous limit). Markdown and MDX files are read; unchanged files are recognised by their git hash and not downloaded again. Folders are listed one at a time, so very large repositories work as long as each listed folder has under about 100,000 files.
@@ -60,60 +60,69 @@ Still to come: creating CriteriaIQ POC projects, then the DemoIQ REST API and re
 ## Run with Docker
 
 ```bash
-cp .env.example .env      # fill in POSTGRES_PASSWORD, SESSION_SECRET, ENCRYPTION_KEY and the BOOTSTRAP_ADMIN_* values
-docker compose up -d --build
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
 ```
 
-Open http://localhost:5000 and sign in as the bootstrap admin. On startup DemoIQ waits for Postgres, creates the database if it's missing, applies migrations, creates the bootstrap admin when there are no users, and imports `seed/content.json` when there is no content. Restarts change none of these.
+Nothing to configure first. Open http://localhost:5000: a new install shows **Set up DemoIQ**, where you create the first
+admin. It asks for a setup code, which DemoIQ prints to its log so only someone with access to the server can claim a new
+install:
+
+```bash
+docker compose logs app | grep '\[setup\]'
+```
+
+What the first start does, so there are no manual steps:
+
+- **Database:** `docker-compose.yml` runs Postgres on a private network only DemoIQ can reach and sets `DATABASE_URL`.
+  DemoIQ waits for it, creates the database if it's missing and applies migrations.
+- **Secrets:** `SESSION_SECRET` and `ENCRYPTION_KEY` are generated once into the `app_data` volume (`/data/secrets.json`).
+  An environment variable, when set, wins over the file.
+- **First admin:** created on the setup screen. Once any user exists, setup is closed for good.
+- **Content:** `seed/content.json` is imported when there is no content.
+
+Restarts change none of these. Every setting is optional; `.env.example` lists them.
+
+**Back up the `app_data` volume** (or set `ENCRYPTION_KEY` yourself and keep a copy). Without the key, the stored API keys
+can't be decrypted. If it's lost, DemoIQ doesn't start with silently broken keys: it shows a page explaining how to put
+the old key back, or to start over with `ACCEPT_NEW_ENCRYPTION_KEY=true` and enter the keys again.
+
+**When something is wrong** (no database, a bad setting, an unwritable data folder), DemoIQ doesn't exit and restart in a
+loop. It serves a page on its port saying what's wrong and how to fix it, and `/api/health` answers 503. When the
+database is merely not reachable yet, it keeps retrying every 30 seconds.
 
 Persona groups and the pain-to-product mapping in `scripts/starter-taxonomy.ts` are a first guess (the old tool had neither). Admins can correct them under Admin → Roles and Admin → Pains.
 
-Back up `ENCRYPTION_KEY`. Without it the stored API keys cannot be decrypted, and each one has to be entered again.
-
-Behind a reverse proxy, set `PUBLIC_APP_URL` to the `https://` address (this turns on secure cookies) and `TRUST_PROXY=1`.
-
 ## Deploy on Dokploy
 
-DemoIQ needs one Postgres database (16 or newer). On every start it waits for Postgres, creates the database named in
-`DATABASE_URL` if it's missing, applies migrations, creates the bootstrap admin and loads the starter content, so there
-are no manual database steps. The app itself keeps no files: everything lives in Postgres.
+The only thing to enter is the domain.
 
-**Option A: Application + a Dokploy Postgres** (the Dockerfile build)
+1. In a project, **Create Service → Compose**. Point it at this repository (branch `main`), **Compose Path**
+   `./docker-compose.yml`. Leave **Environment** empty.
+2. **Domains → Add Domain**: service `app`, your host name, **Container Port 5000**, HTTPS on (Let's Encrypt).
+3. **Deploy.** The first build takes a few minutes. When the `app` log shows `DemoIQ listening on :5000`, open the domain.
+4. Copy the setup code from the `app` log (the line starting with `[setup]`), then create the first admin.
 
-1. In the project, **Create Service → Database → PostgreSQL**. Deploy it, then copy its **Internal Connection URL**.
-   Dokploy keeps its data on its own volume; turn on its **Backups** if you have an S3 destination.
-2. In the DemoIQ application, **General → Build Type: Dockerfile** (path `Dockerfile`).
-3. **Environment**:
+DemoIQ takes its public address from the domain Traefik forwards (`TRUST_PROXY` defaults to 1, which fits Dokploy), so
+`PUBLIC_APP_URL` isn't needed unless users reach DemoIQ at another address. Postgres data stays in the `postgres_data`
+volume and the generated keys in `app_data`; Dokploy keeps both across redeploys. Back up `app_data`, or set
+`ENCRYPTION_KEY` under Environment and keep a copy.
 
-   | Variable | Value |
-   |---|---|
-   | `DATABASE_URL` | the Internal Connection URL from step 1 |
-   | `SESSION_SECRET` | `openssl rand -hex 32` |
-   | `ENCRYPTION_KEY` | `openssl rand -hex 32`. Keep a copy: losing it means re-entering every stored API key |
-   | `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` | the first admin (used only while there are no users) |
-   | `PUBLIC_APP_URL` | the `https://` address from the Domains tab |
-   | `TRUST_PROXY` | `1` (Traefik sits in front) |
+To use a Postgres you already run (a Dokploy database, say), set `DATABASE_URL` under Environment; the bundled one then
+sits unused, or remove it from your copy of the compose file. The `DATABASE_URL` user needs permission to create
+databases only when the database doesn't exist yet.
 
-4. **Domains**: add the host name with **Container Port 5000** and HTTPS on. No published port is needed.
-5. **Volumes**: none for the app.
-6. Deploy. The log ends with `DemoIQ listening on :5000`, and the container reports healthy once `/api/health` answers.
+**Without Compose** (an Application with the Dockerfile build): set `DATABASE_URL`, add a volume mounted at `/data` (or
+set `SESSION_SECRET` and `ENCRYPTION_KEY`), and add the domain on port 5000.
 
-**Option B: Compose** (bundles Postgres): create a **Compose** service pointing at `docker-compose.yml`, set
-`POSTGRES_PASSWORD` (`openssl rand -hex 24`) plus the variables above except `DATABASE_URL`, and add the domain on the
-`app` service, port 5000. Postgres data stays in the `postgres_data` named volume. If host port 5000 is taken, set
-`APP_PORT` to another one (the domain doesn't use it).
-
-The `DATABASE_URL` user needs permission to create databases only when the database doesn't exist yet. With a
-locked-down user, create the database once and DemoIQ does the rest.
+A one-click Dokploy template isn't offered yet: templates deploy a ready-made image, and DemoIQ doesn't publish one to a
+registry. The Compose service above builds it from the repository instead.
 
 ## Develop
 
 ```bash
 npm install
 export DATABASE_URL=postgres://demoiq:demoiq@localhost:5432/demoiq
-export SESSION_SECRET=$(openssl rand -hex 32) ENCRYPTION_KEY=$(openssl rand -hex 32)
-export BOOTSTRAP_ADMIN_EMAIL=you@example.com BOOTSTRAP_ADMIN_PASSWORD='a-long-password'
-npm run dev               # API on :5000
+npm run dev               # API on :5000; secrets go to ./data, the setup code to the console
 npx vite                  # client on :5173, proxies /api to :5000
 ```
 
@@ -130,7 +139,7 @@ npx vite                  # client on :5173, proxies /api to :5000
 
 ```
 client/    React app (Vite, Tailwind 4, TanStack Query, wouter)
-server/    Express API: auth, admin (content, usage, users, settings, audit, doc sources), content, demos, startup bootstrap
+server/    Express API: auth, admin (content, usage, users, settings, audit, doc sources), content, demos, first-run setup and the startup error page
 server/docs/  Documentation sync: GitHub and website readers, text extraction, scheduler, search
 client/src/admin/  Admin console screens
 shared/    Drizzle schema, roles, settings registry, seed-content schema

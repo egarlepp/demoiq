@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { users } from "@shared/schema";
 import { createApp } from "./app";
 import { readIdentity, roleFromGroups } from "./auth/sso";
-import { bootstrapAdmin } from "./bootstrap";
+import { createFirstAdmin } from "./first-admin";
 import { createDb, runMigrations, type Db } from "./db";
 import { loadEnv } from "./env";
 
@@ -101,8 +101,6 @@ describe.skipIf(!url)("single sign-on", () => {
     DATABASE_URL: url ?? "postgres://unused/unused",
     SESSION_SECRET: "t".repeat(40),
     ENCRYPTION_KEY: "22".repeat(32),
-    BOOTSTRAP_ADMIN_EMAIL: "admin@example.com",
-    BOOTSTRAP_ADMIN_PASSWORD: "admin-password-123",
   });
   let db: Db;
   let close: () => Promise<void>;
@@ -117,7 +115,7 @@ describe.skipIf(!url)("single sign-on", () => {
     await db.execute(sql`drop schema if exists drizzle cascade`);
     await db.execute(sql`create schema public`);
     await runMigrations(db);
-    await bootstrapAdmin(db, env);
+    await createFirstAdmin(db, { email: "admin@example.com", password: "admin-password-123" });
     app = createApp({ db, pool: created.pool, env });
     idp = await startFakeIdp("demoiq-client", "s3cret-value");
   });
@@ -166,7 +164,12 @@ describe.skipIf(!url)("single sign-on", () => {
 
     const saved = await a.put("/api/admin/sso/okta").send({ ...oktaSettings, issuerUrl: idp.base });
     expect(saved.status).toBe(200);
-    expect(saved.body.data).toMatchObject({ enabled: true, clientSecretSet: true, redirectUri: "http://localhost:5000/api/auth/sso/okta/callback" });
+    // No PUBLIC_APP_URL: the address comes from the request, so here the test server's own.
+    expect(saved.body.data).toMatchObject({ enabled: true, clientSecretSet: true });
+    expect(saved.body.data.redirectUri).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/api\/auth\/sso\/okta\/callback$/);
+    // Behind a proxy (TRUST_PROXY defaults to 1), the forwarded scheme and host are DemoIQ's public address.
+    const proxied = await a.get("/api/admin/sso").set("X-Forwarded-Proto", "https").set("X-Forwarded-Host", "demoiq.example.com");
+    expect(proxied.body.data.providers[0].redirectUri).toBe("https://demoiq.example.com/api/auth/sso/okta/callback");
     expect(JSON.stringify(saved.body)).not.toContain("s3cret-value");
 
     // A blank secret on a later save keeps the stored one.

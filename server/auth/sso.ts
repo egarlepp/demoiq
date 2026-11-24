@@ -41,13 +41,14 @@ import type { Env } from "../env";
 import { writeAudit } from "../lib/audit";
 import { decryptSecret, normalizeEmail, verifyPassword } from "../lib/crypto";
 import { HttpError, ok, parseBody } from "../lib/http";
+import { publicBaseUrl } from "../lib/public-url";
 
 const AZURE_AUTHORITY = "https://login.microsoftonline.com";
 const FLOW_TTL_MS = 10 * 60 * 1000;
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const callbackPath = (provider: SsoProvider) => `/api/auth/sso/${provider}/callback`;
-export const redirectUriFor = (env: Env, provider: SsoProvider) => `${env.PUBLIC_APP_URL.replace(/\/+$/, "")}${callbackPath(provider)}`;
+export const redirectUriFor = (baseUrl: string, provider: SsoProvider) => `${baseUrl}${callbackPath(provider)}`;
 
 function log(message: string, meta: Record<string, unknown> = {}): void {
   console.log("[sso] %s %j", message, meta);
@@ -244,7 +245,7 @@ export function ssoRouter(db: Db, env: Env, sso: SsoService): Router {
     req.session.oidc = { provider, state, nonce, codeVerifier, createdAt: Date.now() };
     await saveSession(req);
     const url = buildAuthorizationUrl(loaded.config, {
-      redirect_uri: redirectUriFor(env, provider),
+      redirect_uri: redirectUriFor(publicBaseUrl(env, req), provider),
       scope: "openid email profile",
       state,
       nonce,
@@ -271,8 +272,9 @@ export function ssoRouter(db: Db, env: Env, sso: SsoService): Router {
     let claims: Record<string, unknown> | undefined;
     try {
       // The token request's redirect_uri is taken from this URL, so it must be the registered one.
-      const current = new URL(redirectUriFor(env, provider));
-      current.search = new URL(req.originalUrl, env.PUBLIC_APP_URL).search;
+      const base = publicBaseUrl(env, req);
+      const current = new URL(redirectUriFor(base, provider));
+      current.search = new URL(req.originalUrl, base).search;
       const tokens = await authorizationCodeGrant(config, current, {
         expectedState: pending.state,
         expectedNonce: pending.nonce,

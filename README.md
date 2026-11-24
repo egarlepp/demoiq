@@ -6,7 +6,7 @@ It is built on the same stack as ImpactIQ and CriteriaIQ (React, Vite, Express 5
 
 ## Status
 
-Steps 1 and 2 of 4 are done, and step 3 (admin console) is under way: 3a (content admin) and 3b (single sign-on) are in.
+Steps 1 and 2 of 4 are done, and step 3 (admin console) is under way: 3a (content admin), 3b (single sign-on) and 3c (documentation sources) are in.
 
 **Foundation (step 1):** the Postgres content library, starter content converted from the old HTML tool, email and password sign-in with `rep`, `se` and `admin` roles, encrypted settings, an audit log and Docker Compose.
 
@@ -36,7 +36,14 @@ Steps 1 and 2 of 4 are done, and step 3 (admin console) is under way: 3a (conten
 - Email and password sign-in stays on, so an admin can always get in. `SSO_DISABLE=true` turns single sign-on off from the server.
 - Set `PUBLIC_APP_URL` to DemoIQ's real address: the redirect URI shown on the Sign-in page is built from it.
 
-Still to come: documentation sources (the rest of step 3), and then the integrations themselves (AI answers in Rescue Me, logging demos to the CRM through ImpactIQ, creating CriteriaIQ POC projects).
+**Documentation sources (step 3c)**, under Admin → Documentation sources. DemoIQ copies product documentation into Postgres and keeps it current, so Rescue Me can answer from it in step 4:
+- **GitHub repositories**, like `netwrix/docs`: list the folders to copy (`docs/auditor/10.9`, `docs/kb/auditor`) and, optionally, a branch and an access token (stored encrypted; needed for private repositories and to raise GitHub's 60-requests-an-hour anonymous limit). Markdown and MDX files are read; unchanged files are recognised by their git hash and not downloaded again. Folders are listed one at a time, so very large repositories work as long as each listed folder has under about 100,000 files.
+- **Websites**, including sites that gather docs for several products: DemoIQ reads the sitemap when there is one, otherwise follows links from the start page, and stays within the start page's folder or the URL prefixes you list. It honours robots.txt and `noindex`, sends a few requests at a time, and only fetches public addresses (redirects included), so a source can't be pointed at DemoIQ's own network.
+- Each source has a page limit, a skip list, the products it covers (none means all), and a sync schedule (or manual only). The page shows the status, page count, last and next sync, and what the last sync did; "Sync now" runs one straight away.
+- A page that fails to download keeps its last good copy. A page that is gone (deleted file, 404) is removed. If DemoIQ restarts mid-sync the run is marked interrupted and runs again at its next scheduled time.
+- Search is Postgres full-text search over sections split at headings (headings count more than body text). "Try a search" on the page shows what Rescue Me will find.
+
+Still to come: the integrations themselves (AI answers in Rescue Me, logging demos to the CRM through ImpactIQ, creating CriteriaIQ POC projects).
 
 ## Run with Docker
 
@@ -77,7 +84,8 @@ npx vite                  # client on :5173, proxies /api to :5000
 
 ```
 client/    React app (Vite, Tailwind 4, TanStack Query, wouter)
-server/    Express API: auth, admin (content, usage, users, settings, audit), content, demos, startup bootstrap
+server/    Express API: auth, admin (content, usage, users, settings, audit, doc sources), content, demos, startup bootstrap
+server/docs/  Documentation sync: GitHub and website readers, text extraction, scheduler, search
 client/src/admin/  Admin console screens
 shared/    Drizzle schema, roles, settings registry, seed-content schema
 scripts/   Legacy HTML converter
@@ -105,5 +113,8 @@ Every response is `{ data, error }`. Content and admin routes need a signed-in s
 | GET | `/api/auth/sso/status` · `/api/auth/sso/:provider/login` · `/api/auth/sso/:provider/callback` | anyone; provider is `okta` or `azure` |
 | GET/POST | `/api/auth/sso/link` | the browser that just signed in with SSO; links an existing account after its password is confirmed |
 | GET · PUT · POST | `/api/admin/sso` · `/api/admin/sso/:provider` · `/api/admin/sso/:provider/test` | admin |
+| GET | `/api/docs/search?q=&product=&limit=` | signed in; matched words in `snippet` are wrapped in `⟦ ⟧` |
+| GET/POST | `/api/admin/docs/sources` · GET/PUT/DELETE `/api/admin/docs/sources/:id` | admin; a source's type can't change, and one can't be deleted mid-sync |
+| POST · GET | `/api/admin/docs/sources/:id/sync` · `/api/admin/docs/sources/:id/pages?limit=` | admin; sync answers 202, or 409 if one is already running |
 
 People are matched to ImpactIQ and CriteriaIQ by trimmed, lower-cased email, the same rule those apps use.

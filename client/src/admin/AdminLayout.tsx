@@ -19,6 +19,7 @@ const SECTIONS: { title: string; items: NavItem[] }[] = [
       { href: "/admin/users", label: "Users" },
       { href: "/admin/sign-in", label: "Sign-in" },
       { href: "/admin/integrations", label: "Integrations" },
+      { href: "/admin/docs", label: "Documentation sources" },
       { href: "/admin/audit", label: "Audit log" },
     ],
   },

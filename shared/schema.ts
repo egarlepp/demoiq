@@ -1,7 +1,9 @@
-import { sql } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
+  customType,
   index,
   integer,
   jsonb,
@@ -260,6 +262,115 @@ export const kbEntries = pgTable(
   },
   (t) => [uniqueIndex("kb_entries_question_uq").on(t.question)],
 );
+
+// ─── Documentation sources ────────────────────────────────────────────────────
+
+export type DocSourceKind = "github" | "website";
+export type DocSyncStatus = "never" | "running" | "ok" | "partial" | "error";
+
+const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
+
+/**
+ * A place DemoIQ copies product documentation from: a GitHub repository (markdown files) or a
+ * documentation website (HTML pages, found through its sitemap or by following links).
+ * Rescue Me searches the copied text, so answers can cite the docs.
+ */
+export const docSources = pgTable(
+  "doc_sources",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").$type<DocSourceKind>().notNull(),
+    name: text("name").notNull(),
+    enabled: boolean("enabled").notNull().default(true),
+    /** Products these docs are about. Empty = all products. */
+    productSlugs: text("product_slugs").array().notNull().default(sql`'{}'::text[]`),
+    /** GitHub: "owner/repo". Website: the start URL. */
+    location: text("location").notNull(),
+    /** GitHub only; empty = the repository's default branch. */
+    branch: text("branch").notNull().default(""),
+    /** GitHub: folders to copy (empty = whole repo). Website: URL prefixes to stay within (empty = the start URL's folder). */
+    includePaths: text("include_paths").array().notNull().default(sql`'{}'::text[]`),
+    /** Paths or URLs containing any of these are skipped. */
+    excludePatterns: text("exclude_patterns").array().notNull().default(sql`'{}'::text[]`),
+    /** Website only: sitemap to read; empty = try /sitemap.xml, then follow links. */
+    sitemapUrl: text("sitemap_url").notNull().default(""),
+    maxPages: integer("max_pages").notNull().default(2000),
+    /** GitHub only: token for private repositories or higher rate limits, AES-256-GCM encrypted. */
+    token: text("token"),
+    /** Hours between automatic syncs; 0 = only when an admin clicks "Sync now". */
+    syncIntervalHours: integer("sync_interval_hours").notNull().default(24),
+    lastSyncStatus: text("last_sync_status").$type<DocSyncStatus>().notNull().default("never"),
+    lastSyncStartedAt: timestamp("last_sync_started_at", { withTimezone: true }),
+    lastSyncFinishedAt: timestamp("last_sync_finished_at", { withTimezone: true }),
+    lastSyncMessage: text("last_sync_message").notNull().default(""),
+    /** What the last sync did: pages added, changed, unchanged, removed, failed. */
+    lastSyncStats: jsonb("last_sync_stats").$type<Record<string, number>>().notNull().default({}),
+    /** GitHub: commit the last successful sync copied. */
+    lastRevision: text("last_revision"),
+    pageCount: integer("page_count").notNull().default(0),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+    ...timestamps,
+  },
+  (t) => [
+    check("doc_sources_kind_ck", sql`${t.kind} in ('github', 'website')`),
+    check("doc_sources_status_ck", sql`${t.lastSyncStatus} in ('never', 'running', 'ok', 'partial', 'error')`),
+    check("doc_sources_interval_ck", sql`${t.syncIntervalHours} between 0 and 720`),
+    check("doc_sources_max_pages_ck", sql`${t.maxPages} between 1 and 50000`),
+  ],
+);
+
+/** One copied document: a markdown file or a web page, as plain text. */
+export const docPages = pgTable(
+  "doc_pages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sourceId: uuid("source_id")
+      .notNull()
+      .references(() => docSources.id, { onDelete: "cascade" }),
+    /** GitHub: file path in the repo. Website: the normalized URL. */
+    path: text("path").notNull(),
+    /** Where a person reads it. */
+    url: text("url").notNull(),
+    title: text("title").notNull(),
+    /** Change detection: the git blob sha, or a hash of the page text. */
+    revision: text("revision").notNull(),
+    bytes: bigint("bytes", { mode: "number" }).notNull().default(0),
+    fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("doc_pages_source_path_uq").on(t.sourceId, t.path)],
+);
+
+/** A section of a page (split at headings), the unit search returns and AI answers cite. */
+export const docChunks = pgTable(
+  "doc_chunks",
+  {
+    id: serial("id").primaryKey(),
+    pageId: uuid("page_id")
+      .notNull()
+      .references(() => docPages.id, { onDelete: "cascade" }),
+    sourceId: uuid("source_id")
+      .notNull()
+      .references(() => docSources.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    heading: text("heading").notNull().default(""),
+    text: text("text").notNull(),
+    search: tsvector("search")
+      .notNull()
+      .generatedAlwaysAs(
+        (): SQL =>
+          sql`setweight(to_tsvector('english', coalesce(${docChunks.heading}, '')), 'A') || setweight(to_tsvector('english', ${docChunks.text}), 'B')`,
+      ),
+  },
+  (t) => [
+    index("doc_chunks_page_idx").on(t.pageId, t.position),
+    index("doc_chunks_source_idx").on(t.sourceId),
+    index("doc_chunks_search_idx").using("gin", t.search),
+  ],
+);
+
+export type DocSource = typeof docSources.$inferSelect;
+export type DocPage = typeof docPages.$inferSelect;
 
 // ─── Content history ──────────────────────────────────────────────────────────
 

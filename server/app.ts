@@ -9,6 +9,7 @@ import { authRouter } from "./auth/routes";
 import { createSessionMiddleware } from "./auth/session";
 import { SsoService, ssoRouter } from "./auth/sso";
 import type { Db } from "./db";
+import { DocSync } from "./docs/sync";
 import type { Env } from "./env";
 import { errorHandler, HttpError, ok } from "./lib/http";
 import { adminRouter } from "./routes/admin";
@@ -17,6 +18,7 @@ import { adminInsightsRouter } from "./routes/admin-insights";
 import { adminSsoRouter } from "./routes/admin-sso";
 import { contentRouter } from "./routes/content";
 import { demosRouter } from "./routes/demos";
+import { adminDocsRouter, docsSearchRouter } from "./routes/docs";
 
 export interface AppDeps {
   db: Db;
@@ -24,9 +26,11 @@ export interface AppDeps {
   env: Env;
   /** Directory holding the built client. Omitted in dev (Vite serves it) and in tests. */
   staticDir?: string;
+  /** The documentation sync service. index.ts passes its own so it can run the scheduler; tests inject fake GitHub endpoints. */
+  docSync?: DocSync;
 }
 
-export function createApp({ db, pool, env, staticDir }: AppDeps): Express {
+export function createApp({ db, pool, env, staticDir, docSync = new DocSync(db, env) }: AppDeps): Express {
   const app = express();
   app.disable("x-powered-by");
   if (env.TRUST_PROXY > 0) app.set("trust proxy", env.TRUST_PROXY);
@@ -65,6 +69,8 @@ export function createApp({ db, pool, env, staticDir }: AppDeps): Express {
   app.use("/api/admin/content", adminContentRouter(db));
   app.use("/api/admin/insights", adminInsightsRouter(db));
   app.use("/api/admin/sso", adminSsoRouter(db, env, sso));
+  app.use("/api/docs", docsSearchRouter(db));
+  app.use("/api/admin/docs", adminDocsRouter(db, env, docSync));
   app.use("/api/admin", adminRouter(db, env.ENCRYPTION_KEY));
   app.use("/api", () => {
     throw new HttpError(404, "not_found", "No such API route");

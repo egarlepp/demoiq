@@ -449,8 +449,17 @@ export const demoSessions = pgTable(
     resonated: text("resonated").array().notNull().default(sql`'{}'::text[]`),
     nextStep: text("next_step"),
     wrapUpNotes: text("wrap_up_notes").notNull().default(""),
+    /** What the presenter expects the demo to lead to (EXPECTED_OUTCOMES), set before it starts. */
+    expectedOutcome: text("expected_outcome"),
+    /** The presenter's own words when expectedOutcome is "Other". */
+    expectedOutcomeOther: text("expected_outcome_other").notNull().default(""),
     startedAt: timestamp("started_at", { withTimezone: true }),
     endedAt: timestamp("ended_at", { withTimezone: true }),
+    /** Set while the demo is paused; the clock doesn't run. */
+    pausedAt: timestamp("paused_at", { withTimezone: true }),
+    /** Total time spent paused, in seconds, not counting a pause still open. */
+    pausedSeconds: integer("paused_seconds").notNull().default(0),
+    pauseCount: integer("pause_count").notNull().default(0),
     /** Logging the finished demo to ImpactIQ: null until tried (or when ImpactIQ isn't set up). */
     impactiqStatus: text("impactiq_status").$type<ImpactIqStatus>(),
     impactiqActivityId: text("impactiq_activity_id"),
@@ -468,6 +477,44 @@ export const demoSessions = pgTable(
 );
 
 export type DemoSession = typeof demoSessions.$inferSelect;
+
+export type DemoEventKind = "started" | "step" | "paused" | "resumed" | "completed" | "abandoned";
+
+/**
+ * The audit trail of one demo: when it started, each step it moved to (and any step skipped on the
+ * way), each pause and resume, and how it ended. Written by the server, so the times are the server's.
+ * Step titles are copied in, so the trail still reads right after the content changes.
+ */
+export const demoEvents = pgTable(
+  "demo_events",
+  {
+    id: serial("id").primaryKey(),
+    demoId: uuid("demo_id")
+      .notNull()
+      .references(() => demoSessions.id, { onDelete: "cascade" }),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+    kind: text("kind").$type<DemoEventKind>().notNull(),
+    /** For "step": the step moved to. */
+    stepId: uuid("step_id"),
+    stepIndex: integer("step_index"),
+    stepTitle: text("step_title"),
+    /** For "step": the step left and whether it was skipped. For "resumed": seconds paused. */
+    detail: jsonb("detail").$type<DemoEventDetail>().notNull().default({}),
+  },
+  (t) => [
+    index("demo_events_demo_idx").on(t.demoId, t.at),
+    check("demo_events_kind_ck", sql`${t.kind} in ('started', 'step', 'paused', 'resumed', 'completed', 'abandoned')`),
+  ],
+);
+
+export interface DemoEventDetail {
+  fromStepTitle?: string;
+  fromStepIndex?: number;
+  skippedFrom?: boolean;
+  pausedSeconds?: number;
+}
+
+export type DemoEvent = typeof demoEvents.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Product = typeof products.$inferSelect;
 export type DemoStep = typeof demoSteps.$inferSelect;

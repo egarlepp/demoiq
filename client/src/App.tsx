@@ -78,7 +78,7 @@ export function App() {
       <Switch>
         <Route path="/" component={HomePage} />
         <Route path="/library">
-          <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+          <main className="px-4 py-6 sm:px-6 lg:px-8">
             <LibraryPage />
           </main>
         </Route>

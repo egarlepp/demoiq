@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowRight, Check, Clock, Flag, Keyboard, Lightbulb, MessageCircleQuestion, Search, SkipForward, Target } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, ArrowRight, Check, Clock, Flag, Keyboard, Lightbulb, MessageCircleQuestion, Pause, Play, Search, SkipForward, Target } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Redirect, useLocation } from "wouter";
 import { formatDuration } from "@shared/demo-summary";
@@ -8,8 +9,9 @@ import { Button, Card, ErrorNote, Kbd, Spinner, cx } from "../components/ui";
 import { productTitle } from "../demo/labels";
 import { QuickSearch, type SearchHit } from "../demo/QuickSearch";
 import { ToolsPanel, type ToolTab } from "../demo/ToolsPanel";
+import { pausedSecondsSoFar } from "../demo/summary";
 import { useStepClock } from "../demo/useStepClock";
-import type { Demo, KbEntry, ProductPackage, Step } from "../lib/api";
+import { api, type Demo, type KbEntry, type ProductPackage, type Step } from "../lib/api";
 import { useDemo, useKb, useProductPackage } from "../lib/queries";
 import { useAutosave, type SaveState } from "../lib/useAutosave";
 
@@ -30,6 +32,7 @@ const SHORTCUTS: [string[], string][] = [
   [["→", "J"], "Next step"],
   [["←", "K"], "Previous step"],
   [["S"], "Skip step"],
+  [["P"], "Pause or resume"],
   [["Ctrl", "K"], "Search this demo"],
   [["/"], "Ask Rescue Me"],
   [["N"], "Notes for this step"],
@@ -148,11 +151,32 @@ function Runner({ demo, pkg, kb }: { demo: Demo; pkg: ProductPackage; kb: KbEntr
   const notesRef = useRef<HTMLTextAreaElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
 
+  const queryClient = useQueryClient();
+  const pauseToggle = useMutation({
+    mutationFn: (action: "pause" | "resume") => api<Demo>(`/demos/${demo.id}/${action}`, { method: "POST" }),
+    onSuccess: (updated) => queryClient.setQueryData(["demo", demo.id], updated),
+  });
+  // Shown as paused the moment the button is pressed; the server keeps the real times.
+  const paused = pauseToggle.isPending ? pauseToggle.variables === "pause" : Boolean(demo.pausedAt);
+
   const step = steps[index]!;
-  const clock = useStepClock(demo.stepSeconds, step.id);
+  const clock = useStepClock(demo.stepSeconds, step.id, paused);
   const { commit, switchTo } = clock;
   const startedAt = demo.startedAt ? Date.parse(demo.startedAt) : Date.parse(demo.createdAt);
-  const elapsed = Math.max(0, Math.round((clock.now - startedAt) / 1000));
+  const pausedFor = pausedSecondsSoFar(demo, clock.now);
+  const elapsed = Math.max(0, Math.round((clock.now - startedAt) / 1000 - pausedFor));
+  const thisPause = demo.pausedAt ? Math.max(0, Math.round((clock.now - Date.parse(demo.pausedAt)) / 1000)) : 0;
+
+  const togglePause = useCallback(async () => {
+    if (pauseToggle.isPending) return;
+    const action = paused ? "resume" : "pause";
+    // Bank the step time before the pause so nothing is lost if the page is closed while paused.
+    if (action === "pause") {
+      save({ stepSeconds: commit() }, { immediate: true });
+      await flush();
+    }
+    pauseToggle.mutate(action);
+  }, [commit, flush, pauseToggle, paused, save]);
   const targetMinutes = useMemo(() => steps.filter((s) => !skipped.includes(s.id)).reduce((n, s) => n + s.durationMinutes, 0), [steps, skipped]);
   const overallTone = elapsed > targetMinutes * 60 ? "text-danger" : elapsed > targetMinutes * 60 - 240 ? "text-warn" : "text-text";
 
@@ -164,7 +188,7 @@ function Runner({ demo, pkg, kb }: { demo: Demo; pkg: ProductPackage; kb: KbEntr
 
   const goTo = useCallback(
     (next: number, opts?: { skip?: boolean }) => {
-      if (next < 0 || next >= steps.length || next === index) return;
+      if (paused || next < 0 || next >= steps.length || next === index) return;
       const current = steps[index]!;
       // Skipping marks the step you leave; going to a step means you are showing it, so it is no longer skipped.
       const target = steps[next]!.id;
@@ -176,7 +200,7 @@ function Runner({ demo, pkg, kb }: { demo: Demo; pkg: ProductPackage; kb: KbEntr
       mainRef.current?.scrollTo({ top: 0 });
       window.scrollTo({ top: 0 });
     },
-    [switchTo, index, save, skipped, steps],
+    [switchTo, index, paused, save, skipped, steps],
   );
 
   const endDemo = useCallback(async () => {
@@ -211,7 +235,9 @@ function Runner({ demo, pkg, kb }: { demo: Demo; pkg: ProductPackage; kb: KbEntr
       }
       if (searchOpen || helpOpen || isTyping(e.target) || e.altKey || e.ctrlKey || e.metaKey) return;
       const k = e.key;
-      if (k === "ArrowRight" || k === "j") goTo(index + 1);
+      if (k === "p") void togglePause();
+      else if (paused) return;
+      else if (k === "ArrowRight" || k === "j") goTo(index + 1);
       else if (k === "ArrowLeft" || k === "k") goTo(index - 1);
       else if (k === "s") goTo(index + 1, { skip: true });
       else if (k === "?") setHelpOpen(true);
@@ -227,13 +253,13 @@ function Runner({ demo, pkg, kb }: { demo: Demo; pkg: ProductPackage; kb: KbEntr
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [goTo, helpOpen, index, searchOpen]);
+  }, [goTo, helpOpen, index, paused, searchOpen, togglePause]);
 
   const isLast = index === steps.length - 1;
   const doneCount = [...visited].filter((i) => i < index && !skipped.includes(steps[i]!.id)).length;
 
   return (
-    <div className="mx-auto max-w-[1400px] px-3 py-3 sm:px-4">
+    <div className="px-3 py-3 sm:px-4 lg:px-6">
       {/* Demo bar */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-2.5">
         <div className="min-w-0">
@@ -242,10 +268,23 @@ function Runner({ demo, pkg, kb }: { demo: Demo; pkg: ProductPackage; kb: KbEntr
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <SaveIndicator state={saveState} />
-          <span className={cx("font-mono text-lg font-semibold tabular-nums", overallTone)} title="Elapsed vs target for the steps not skipped">
+          <span
+            className={cx("font-mono text-lg font-semibold tabular-nums", paused ? "text-warn" : overallTone)}
+            title="Elapsed vs target for the steps not skipped. Paused time doesn't count."
+          >
             {formatDuration(elapsed)}
             <span className="ml-1 text-xs font-normal text-muted">/ {targetMinutes} min</span>
           </span>
+          <Button
+            size="sm"
+            variant={paused ? "primary" : "secondary"}
+            onClick={() => void togglePause()}
+            disabled={pauseToggle.isPending}
+            title={paused ? "Resume the demo (P)" : "Pause the demo and its clock (P)"}
+          >
+            {paused ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
+            {paused ? "Resume" : "Pause"}
+          </Button>
           <Button size="sm" onClick={() => setSearchOpen(true)} title="Search this demo (Ctrl+K)">
             <Search className="size-4" aria-hidden /> <span className="hidden sm:inline">Search</span> <Kbd>Ctrl K</Kbd>
           </Button>
@@ -264,12 +303,37 @@ function Runner({ demo, pkg, kb }: { demo: Demo; pkg: ProductPackage; kb: KbEntr
         <div className="h-full bg-primary transition-all" style={{ width: `${((index + 1) / steps.length) * 100}%` }} />
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-[230px_minmax(0,1fr)_360px]">
+      {pauseToggle.isError && (
+        <div className="mb-3">
+          <ErrorNote error={pauseToggle.error} />
+        </div>
+      )}
+      {paused && (
+        <div
+          className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warn/40 bg-warn/10 px-4 py-3"
+          role="status"
+          aria-live="polite"
+        >
+          <p className="flex items-center gap-2 text-sm">
+            <Pause className="size-4 text-warn" aria-hidden />
+            <span>
+              <span className="font-semibold">Demo paused</span>
+              {demo.pausedAt && <span className="tabular-nums"> for {formatDuration(thisPause)}</span>}. The clock is stopped and
+              steps are locked until you resume.
+            </span>
+          </p>
+          <Button variant="primary" onClick={() => void togglePause()} disabled={pauseToggle.isPending}>
+            <Play className="size-4" aria-hidden /> Resume
+          </Button>
+        </div>
+      )}
+
+      <div className={cx("grid gap-3 lg:grid-cols-[260px_minmax(0,1fr)_400px]", paused && "[&_nav]:opacity-60")}>
         {/* Step rail */}
         <nav aria-label="Demo steps" className="lg:sticky lg:top-16 lg:self-start">
           <label className="block lg:hidden">
             <span className="sr-only">Jump to step</span>
-            <select value={index} onChange={(e) => goTo(Number(e.target.value))} className="w-full rounded-lg border border-border bg-surface px-3 py-2">
+            <select value={index} disabled={paused} onChange={(e) => goTo(Number(e.target.value))} className="w-full rounded-lg border border-border bg-surface px-3 py-2">
               {steps.map((s, i) => (
                 <option key={s.id} value={i}>
                   {i + 1}. {s.title}
@@ -287,6 +351,7 @@ function Runner({ demo, pkg, kb }: { demo: Demo; pkg: ProductPackage; kb: KbEntr
                   <li key={s.id}>
                     <button
                       onClick={() => goTo(i)}
+                      disabled={paused}
                       aria-current={i === index ? "step" : undefined}
                       className={cx(
                         "flex w-full items-start gap-2 rounded-lg px-2 py-2 text-left text-sm",
@@ -361,12 +426,12 @@ function Runner({ demo, pkg, kb }: { demo: Demo; pkg: ProductPackage; kb: KbEntr
             </label>
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
-              <Button onClick={() => goTo(index - 1)} disabled={index === 0}>
+              <Button onClick={() => goTo(index - 1)} disabled={paused || index === 0}>
                 <ArrowLeft className="size-4" aria-hidden /> Back
               </Button>
               <div className="flex gap-2">
                 {!isLast && (
-                  <Button variant="ghost" onClick={() => goTo(index + 1, { skip: true })}>
+                  <Button variant="ghost" onClick={() => goTo(index + 1, { skip: true })} disabled={paused}>
                     <SkipForward className="size-4" aria-hidden /> Skip
                   </Button>
                 )}
@@ -375,7 +440,7 @@ function Runner({ demo, pkg, kb }: { demo: Demo; pkg: ProductPackage; kb: KbEntr
                     Wrap up <ArrowRight className="size-4" aria-hidden />
                   </Button>
                 ) : (
-                  <Button variant="primary" onClick={() => goTo(index + 1)}>
+                  <Button variant="primary" onClick={() => goTo(index + 1)} disabled={paused}>
                     Next: {steps[index + 1]!.title} <ArrowRight className="size-4" aria-hidden />
                   </Button>
                 )}

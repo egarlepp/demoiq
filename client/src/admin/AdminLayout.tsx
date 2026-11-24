@@ -32,7 +32,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   const [location, navigate] = useLocation();
   const current = SECTIONS.flatMap((s) => s.items).find((i) => isActive(i.href, location));
   return (
-    <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[12rem_minmax(0,1fr)]">
+    <div className="grid gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:px-8">
       {/* Phones and tablets: one compact picker instead of a sidebar. */}
       <label className="lg:hidden">
         <span className="sr-only">Admin section</span>

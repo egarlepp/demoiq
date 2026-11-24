@@ -139,8 +139,13 @@ export interface Demo {
   resonated: string[];
   nextStep: string | null;
   wrapUpNotes: string;
+  expectedOutcome: string | null;
+  expectedOutcomeOther: string;
   startedAt: string | null;
   endedAt: string | null;
+  pausedAt: string | null;
+  pausedSeconds: number;
+  pauseCount: number;
   impactiqStatus: "pending" | "logged" | "failed" | null;
   impactiqActivityId: string | null;
   impactiqUrl: string | null;
@@ -148,6 +153,17 @@ export interface Demo {
   impactiqLoggedAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface DemoEvent {
+  id: number;
+  demoId: string;
+  at: string;
+  kind: "started" | "step" | "paused" | "resumed" | "completed" | "abandoned";
+  stepId: string | null;
+  stepIndex: number | null;
+  stepTitle: string | null;
+  detail: { fromStepTitle?: string; fromStepIndex?: number; skippedFrom?: boolean; pausedSeconds?: number };
 }
 
 export interface DemoListItem {

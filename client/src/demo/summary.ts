@@ -1,3 +1,4 @@
+import { expectedOutcomeLabel } from "@shared/demo";
 import { buildDemoSummary } from "@shared/demo-summary";
 import type { Catalog, Demo, ProductPackage } from "../lib/api";
 import { painLabel, personaLabels, productTitle } from "./labels";
@@ -11,7 +12,10 @@ export function summaryFor(demo: Demo, pkg: ProductPackage, catalog: Catalog | u
     productName: productTitle(pkg.product),
     prospectName: d.prospectName,
     date: new Date(start),
-    durationSeconds: (end - start) / 1000,
+    durationSeconds: Math.max(0, (end - start) / 1000 - pausedSecondsSoFar(d, end)),
+    pausedSeconds: pausedSecondsSoFar(d, end),
+    pauseCount: d.pauseCount,
+    expectedOutcome: expectedOutcomeLabel(d.expectedOutcome, d.expectedOutcomeOther),
     personaLabels: personaLabels(catalog, d.personaSlugs),
     painLabel: painLabel(catalog, d.painSlug),
     discovery: pkg.discovery.filter((q) => d.discoveryAnswers[q.id]).map((q) => ({ question: q.question, answer: d.discoveryAnswers[q.id]! })),
@@ -23,4 +27,9 @@ export function summaryFor(demo: Demo, pkg: ProductPackage, catalog: Catalog | u
     notes: d.wrapUpNotes,
     stepNotes: pkg.steps.filter((s) => d.stepNotes[s.id]?.trim()).map((s) => ({ step: s.title, note: d.stepNotes[s.id]! })),
   });
+}
+
+/** Paused time up to `at`, including a pause still open. */
+export function pausedSecondsSoFar(demo: Pick<Demo, "pausedSeconds" | "pausedAt">, at: number): number {
+  return demo.pausedSeconds + (demo.pausedAt ? Math.max(0, (at - Date.parse(demo.pausedAt)) / 1000) : 0);
 }

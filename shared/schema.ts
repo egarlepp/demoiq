@@ -474,6 +474,10 @@ export const demoSessions = pgTable(
     impactiqUrl: text("impactiq_url"),
     impactiqError: text("impactiq_error"),
     impactiqLoggedAt: timestamp("impactiq_logged_at", { withTimezone: true }),
+    /** The CriteriaIQ evaluation request filed for a "POC or trial" next step, if any. */
+    criteriaiqRequestId: integer("criteriaiq_request_id"),
+    criteriaiqUrl: text("criteriaiq_url"),
+    criteriaiqRequestedAt: timestamp("criteriaiq_requested_at", { withTimezone: true }),
     ...timestamps,
   },
   (t) => [

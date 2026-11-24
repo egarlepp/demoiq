@@ -65,7 +65,13 @@ Steps 1 to 3 of 4 are done, and step 4 (integrations) is under way: 4a (Rescue M
 - The key is created by an ImpactIQ App Admin under My Settings → API Keys with the `activities:log` scope. "ImpactIQ activity type" defaults to `Demo`. "Test connection" checks the URL and key without logging anything.
 - Finishing a demo never waits on ImpactIQ. The wrap-up page shows "Logged to ImpactIQ" with a link, or the reason it failed and a Try again button. The demo id is sent as ImpactIQ's `externalRef`, so a retry never logs a demo twice. A send cut short by a restart is marked failed for retry.
 
-Still to come: creating CriteriaIQ POC projects, then the DemoIQ REST API and read-only MCP.
+**POC requests in CriteriaIQ (step 4c).** With CriteriaIQ set up under Admin → Integrations, a demo that ends with "POC or trial" gets a **Request a POC in CriteriaIQ** form on its wrap-up page.
+- The presenter picks the CriteriaIQ account (searched as they type, starting from the prospect name) and the solutions to evaluate (preselected when one matches the demo's product), sets the dates (two weeks out, for 30 days, by default), and gives the reasons (prefilled from the pain and what resonated) and the compelling event.
+- DemoIQ files a CriteriaIQ **evaluation request** under the presenter's name, matched by email (`POST /api/v1/evaluation-requests`). CriteriaIQ tells the account's rep and engineer, and its team turns the request into a project. The page then links to the request.
+- The key comes from CriteriaIQ under Integrations → n8n, with the DemoIQ preset (scope `evaluation-requests:write`). "Test connection" checks the URL and key without creating anything.
+- Only the presenter can file it, once per demo. The demo id is sent as CriteriaIQ's `externalRef`, so a retry never files it twice. If CriteriaIQ refuses (an unknown requester, an inactive account), the form shows why and nothing changes.
+
+Still to come: the DemoIQ REST API and read-only MCP.
 
 ## Run with Docker
 

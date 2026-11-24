@@ -456,9 +456,9 @@ export const demoSessions = pgTable(
     resonated: text("resonated").array().notNull().default(sql`'{}'::text[]`),
     nextStep: text("next_step"),
     wrapUpNotes: text("wrap_up_notes").notNull().default(""),
-    /** What the presenter expects the demo to lead to (EXPECTED_OUTCOMES), set before it starts. */
-    expectedOutcome: text("expected_outcome"),
-    /** The presenter's own words when expectedOutcome is "Other". */
+    /** Every outcome the presenter expects the demo to lead to (EXPECTED_OUTCOMES), set before it starts. */
+    expectedOutcomes: text("expected_outcomes").array().notNull().default(sql`'{}'::text[]`),
+    /** The presenter's own words when expectedOutcomes includes "Other". */
     expectedOutcomeOther: text("expected_outcome_other").notNull().default(""),
     /** The type of demo, one of the presenter's ImpactIQ Demo Subtypes; sent with the activity. */
     demoType: text("demo_type"),

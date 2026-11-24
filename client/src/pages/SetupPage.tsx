@@ -215,7 +215,7 @@ export function SetupPage() {
   const [painSlug, setPainSlug] = useState<string | null>(null);
   const [personaSlugs, setPersonaSlugs] = useState<string[] | null>(null);
   const [prospectName, setProspectName] = useState("");
-  const [outcome, setOutcome] = useState<ExpectedOutcome | null>(null);
+  const [outcomes, setOutcomes] = useState<ExpectedOutcome[]>([]);
   const [outcomeOther, setOutcomeOther] = useState("");
   const [demoType, setDemoType] = useState<string | null>(null);
   const demoTypes = useDemoTypes();
@@ -249,8 +249,8 @@ export function SetupPage() {
         painSlug,
         personaSlugs: roles,
         prospectName: prospectName.trim(),
-        expectedOutcome: outcome,
-        expectedOutcomeOther: outcome === "Other" ? outcomeOther.trim() : "",
+        expectedOutcomes: outcomes,
+        expectedOutcomeOther: outcomes.includes("Other") ? outcomeOther.trim() : "",
         demoType,
       },
       skipDiscovery,
@@ -294,15 +294,21 @@ export function SetupPage() {
         </Card>
 
         <Card className="p-4 sm:p-5">
-          <SectionLabel hint="Optional">5 · What do you expect this demo to lead to?</SectionLabel>
+          <SectionLabel hint={outcomes.length ? `${outcomes.length} selected` : "Optional. Select all that apply"}>
+            5 · What do you expect this demo to lead to?
+          </SectionLabel>
           <div className="flex flex-wrap gap-2">
             {EXPECTED_OUTCOMES.map((o) => (
-              <Chip key={o} selected={outcome === o} onClick={() => setOutcome(outcome === o ? null : o)}>
+              <Chip
+                key={o}
+                selected={outcomes.includes(o)}
+                onClick={() => setOutcomes((list) => (list.includes(o) ? list.filter((x) => x !== o) : [...list, o]))}
+              >
                 {o}
               </Chip>
             ))}
           </div>
-          {outcome === "Other" && (
+          {outcomes.includes("Other") && (
             <input
               value={outcomeOther}
               onChange={(e) => setOutcomeOther(e.target.value)}

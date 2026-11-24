@@ -234,7 +234,7 @@ export async function activityForDemo(db: Db, demo: DemoSession, activityType: s
     durationSeconds: Math.max(0, (end.getTime() - start.getTime()) / 1000 - demo.pausedSeconds),
     pausedSeconds: demo.pausedSeconds,
     pauseCount: demo.pauseCount,
-    expectedOutcome: expectedOutcomeLabel(demo.expectedOutcome, demo.expectedOutcomeOther),
+    expectedOutcome: expectedOutcomeLabel(demo.expectedOutcomes, demo.expectedOutcomeOther),
     demoType: demo.demoType,
     personaLabels: demo.personaSlugs.map((s) => personaRows.find((p) => p.slug === s)?.label ?? s),
     painLabel: pain?.label ?? demo.painSlug,

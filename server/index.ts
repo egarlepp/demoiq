@@ -5,6 +5,7 @@ import { bootstrapAdmin } from "./bootstrap";
 import { contentIsEmpty, importSeed } from "./content/import";
 import { readSeedFile } from "./content/seed-file";
 import { createDb, runMigrations } from "./db";
+import { DocSync } from "./docs/sync";
 import { loadEnv } from "./env";
 
 async function main(): Promise<void> {
@@ -26,12 +27,16 @@ async function main(): Promise<void> {
 
   const here = path.dirname(fileURLToPath(import.meta.url));
   const staticDir = env.NODE_ENV === "production" ? path.resolve(here, "../public") : undefined;
-  const app = createApp({ db, pool, env, staticDir });
+  const docSync = new DocSync(db, env);
+  await docSync.markInterrupted();
+  const stopScheduler = docSync.startScheduler();
+  const app = createApp({ db, pool, env, staticDir, docSync });
 
   const server = app.listen(env.PORT, () => console.log(`[startup] DemoIQ listening on :${env.PORT}`));
 
   const shutdown = (signal: string) => {
     console.log(`[shutdown] ${signal} received`);
+    stopScheduler();
     server.close(() => {
       pool.end().finally(() => process.exit(0));
     });

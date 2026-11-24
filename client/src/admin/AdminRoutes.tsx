@@ -4,6 +4,7 @@ import type { Me } from "../lib/api";
 import { AdminLayout } from "./AdminLayout";
 import { AuditPage } from "./AuditPage";
 import { ContentAdmin } from "./ContentAdmin";
+import { DocSourcesPage } from "./DocSourcesPage";
 import { SettingsPage } from "./SettingsPage";
 import { SignInSettingsPage } from "./SignInSettingsPage";
 import { UsagePage } from "./UsagePage";
@@ -31,6 +32,7 @@ export function AdminRoutes({ me }: { me: Me }) {
         </Route>
         <Route path="/admin/sign-in" component={SignInSettingsPage} />
         <Route path="/admin/integrations" component={SettingsPage} />
+        <Route path="/admin/docs" component={DocSourcesPage} />
         <Route path="/admin/audit" component={AuditPage} />
         <Route>
           <p className="text-muted">Page not found.</p>

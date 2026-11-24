@@ -4,7 +4,9 @@
 FROM node:24-bookworm-slim AS builder
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm npm ci
+# Each stage gets its own npm cache, locked, so BuildKit never runs both
+# installs against one cache at once (that failed with ENOTEMPTY on Dokploy).
+RUN --mount=type=cache,id=demoiq-npm-build,target=/root/.npm,sharing=locked npm ci
 COPY . .
 RUN npm run build
 
@@ -13,7 +15,8 @@ ENV NODE_ENV=production \
     PORT=5000
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev && npm cache clean --force
+# No `npm cache clean` here: the cache is a build mount, not part of the image.
+RUN --mount=type=cache,id=demoiq-npm-runtime,target=/root/.npm,sharing=locked npm ci --omit=dev --no-audit --no-fund
 COPY --from=builder /app/dist ./dist
 COPY migrations ./migrations
 COPY seed ./seed

@@ -1,6 +1,6 @@
 {
-  "id": "7c2acc36-5abe-44b5-8793-49fc0c4616bc",
-  "prevId": "60fae63c-bc23-4c8b-9954-a25e19278e98",
+  "id": "2139a9f0-d414-4fdf-8a63-4ce63386e791",
+  "prevId": "3d0da152-74fc-4b27-a49c-ab42c4ae492b",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -717,6 +717,24 @@
           "primaryKey": false,
           "notNull": false
         },
+        "criteriaiq_request_id": {
+          "name": "criteriaiq_request_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criteriaiq_url": {
+          "name": "criteriaiq_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criteriaiq_requested_at": {
+          "name": "criteriaiq_requested_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -874,18 +892,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "''"
-        },
-        "icon": {
-          "name": "icon",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "icon_color": {
-          "name": "icon_color",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         },
         "status": {
           "name": "status",
@@ -2141,24 +2147,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'[]'::jsonb"
-        },
-        "icon": {
-          "name": "icon",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "icon_color": {
-          "name": "icon_color",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "image": {
-          "name": "image",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         },
         "sort_order": {
           "name": "sort_order",

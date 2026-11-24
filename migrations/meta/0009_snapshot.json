@@ -1,6 +1,6 @@
 {
-  "id": "9a4e2092-bb92-4e92-a317-e2e0910dafcc",
-  "prevId": "7c2acc36-5abe-44b5-8793-49fc0c4616bc",
+  "id": "3d156fdb-1dfd-4faa-9e50-c66d8e1e7dea",
+  "prevId": "2139a9f0-d414-4fdf-8a63-4ce63386e791",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -655,12 +655,6 @@
           "notNull": true,
           "default": "''"
         },
-        "demo_type": {
-          "name": "demo_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "started_at": {
           "name": "started_at",
           "type": "timestamp with time zone",
@@ -719,6 +713,24 @@
         },
         "impactiq_logged_at": {
           "name": "impactiq_logged_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criteriaiq_request_id": {
+          "name": "criteriaiq_request_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criteriaiq_url": {
+          "name": "criteriaiq_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criteriaiq_requested_at": {
+          "name": "criteriaiq_requested_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false

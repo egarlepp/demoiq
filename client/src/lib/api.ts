@@ -157,6 +157,9 @@ export interface Demo {
   impactiqUrl: string | null;
   impactiqError: string | null;
   impactiqLoggedAt: string | null;
+  criteriaiqRequestId: number | null;
+  criteriaiqUrl: string | null;
+  criteriaiqRequestedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -170,6 +173,17 @@ export interface DemoEvent {
   stepIndex: number | null;
   stepTitle: string | null;
   detail: { fromStepTitle?: string; fromStepIndex?: number; skippedFrom?: boolean; pausedSeconds?: number };
+}
+
+export interface CriteriaIqOption {
+  id: number;
+  name: string;
+}
+
+export interface CriteriaIqOptions {
+  configured: boolean;
+  accounts: CriteriaIqOption[];
+  solutions: CriteriaIqOption[];
 }
 
 export interface DemoListItem {

@@ -1,5 +1,5 @@
 {
-  "id": "60fae63c-bc23-4c8b-9954-a25e19278e98",
+  "id": "3d0da152-74fc-4b27-a49c-ab42c4ae492b",
   "prevId": "098f951f-6682-4886-be1a-0a73bd2015e1",
   "version": "7",
   "dialect": "postgresql",
@@ -419,110 +419,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.demo_events": {
-      "name": "demo_events",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "demo_id": {
-          "name": "demo_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "at": {
-          "name": "at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "step_id": {
-          "name": "step_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "step_index": {
-          "name": "step_index",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "step_title": {
-          "name": "step_title",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "detail": {
-          "name": "detail",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::jsonb"
-        }
-      },
-      "indexes": {
-        "demo_events_demo_idx": {
-          "name": "demo_events_demo_idx",
-          "columns": [
-            {
-              "expression": "demo_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "demo_events_demo_id_demo_sessions_id_fk": {
-          "name": "demo_events_demo_id_demo_sessions_id_fk",
-          "tableFrom": "demo_events",
-          "tableTo": "demo_sessions",
-          "columnsFrom": [
-            "demo_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "demo_events_kind_ck": {
-          "name": "demo_events_kind_ck",
-          "value": "\"demo_events\".\"kind\" in ('started', 'step', 'paused', 'resumed', 'completed', 'abandoned')"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.demo_sessions": {
       "name": "demo_sessions",
       "schema": "",
@@ -642,19 +538,6 @@
           "notNull": true,
           "default": "''"
         },
-        "expected_outcome": {
-          "name": "expected_outcome",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "expected_outcome_other": {
-          "name": "expected_outcome_other",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
         "started_at": {
           "name": "started_at",
           "type": "timestamp with time zone",
@@ -666,26 +549,6 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
-        },
-        "paused_at": {
-          "name": "paused_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "paused_seconds": {
-          "name": "paused_seconds",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "pause_count": {
-          "name": "pause_count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
         },
         "impactiq_status": {
           "name": "impactiq_status",
@@ -713,6 +576,24 @@
         },
         "impactiq_logged_at": {
           "name": "impactiq_logged_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criteriaiq_request_id": {
+          "name": "criteriaiq_request_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criteriaiq_url": {
+          "name": "criteriaiq_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criteriaiq_requested_at": {
+          "name": "criteriaiq_requested_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false

@@ -407,6 +407,9 @@ export interface RescueQuery {
   at: string;
 }
 
+/** pending: being sent; logged: ImpactIQ has a draft activity for it; failed: see impactiq_error. */
+export type ImpactIqStatus = "pending" | "logged" | "failed";
+
 /**
  * One demo, from setup to wrap-up. Saved as it runs so a refresh or a dropped
  * connection loses nothing, and later steps read it to log the demo in ImpactIQ
@@ -441,9 +444,17 @@ export const demoSessions = pgTable(
     wrapUpNotes: text("wrap_up_notes").notNull().default(""),
     startedAt: timestamp("started_at", { withTimezone: true }),
     endedAt: timestamp("ended_at", { withTimezone: true }),
+    /** Logging the finished demo to ImpactIQ: null until tried (or when ImpactIQ isn't set up). */
+    impactiqStatus: text("impactiq_status").$type<ImpactIqStatus>(),
+    impactiqActivityId: text("impactiq_activity_id"),
+    /** Opens the activity in ImpactIQ, as ImpactIQ reported it. */
+    impactiqUrl: text("impactiq_url"),
+    impactiqError: text("impactiq_error"),
+    impactiqLoggedAt: timestamp("impactiq_logged_at", { withTimezone: true }),
     ...timestamps,
   },
   (t) => [
+    check("demo_sessions_impactiq_ck", sql`${t.impactiqStatus} is null or ${t.impactiqStatus} in ('pending', 'logged', 'failed')`),
     index("demo_sessions_user_idx").on(t.userId, t.createdAt),
     check("demo_sessions_status_ck", sql`${t.status} in ('in_progress', 'completed', 'abandoned')`),
   ],

@@ -14,9 +14,20 @@ const GROUPS: { title: string; prefix: string; about: string }[] = [
     about:
       "When Rescue Me has no saved answer, it drafts one from the synced documentation and links to the pages it used. The model is optional: Anthropic defaults to claude-opus-5-5; for Azure OpenAI, put the deployment name.",
   },
-  { title: "ImpactIQ", prefix: "impactiq.", about: "Demos are logged to the CRM through ImpactIQ. Wired up in the integrations update." },
+  {
+    title: "ImpactIQ",
+    prefix: "impactiq.",
+    about:
+      "Each finished demo lands in ImpactIQ as a draft activity for the presenter (matched by email), who links the opportunity and approves it there; ImpactIQ then logs it to the CRM. The key comes from an ImpactIQ App Admin: My Settings → API Keys, scope activities:log. The activity type defaults to Demo.",
+  },
   { title: "CriteriaIQ", prefix: "criteriaiq.", about: 'Turns a "POC or trial" next step into a CriteriaIQ project. Wired up in the integrations update.' },
 ];
+
+const PLACEHOLDERS: Record<string, string> = {
+  "impactiq.baseUrl": "https://impactiq.example.com",
+  "impactiq.apiKey": "iqk_…",
+  "impactiq.activityType": "Demo",
+};
 
 const SELECT_OPTIONS: Record<string, { value: string; label: string }[]> = {
   "ai.provider": [
@@ -45,6 +56,34 @@ function AiTest() {
         (test.data.ok ? (
           <span className="flex items-center gap-1.5 text-sm text-success" role="status">
             <CheckCircle2 className="size-4" aria-hidden /> Connected. {test.data.model} answered.
+          </span>
+        ) : (
+          <span className="flex items-start gap-1.5 text-sm text-danger" role="alert">
+            <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden /> {test.data.message}
+          </span>
+        ))}
+      {test.isError && <ErrorNote error={test.error} />}
+    </div>
+  );
+}
+
+interface ImpactIqTestResult {
+  ok: boolean;
+  activityType?: string;
+  message?: string;
+}
+
+function ImpactIqTest() {
+  const test = useMutation({ mutationFn: () => api<ImpactIqTestResult>("/admin/impactiq/test", { method: "POST" }) });
+  return (
+    <div className="flex flex-wrap items-center gap-3 py-3">
+      <Button type="button" size="sm" onClick={() => test.mutate()} disabled={test.isPending}>
+        {test.isPending ? "Testing…" : "Test connection"}
+      </Button>
+      {test.data &&
+        (test.data.ok ? (
+          <span className="flex items-center gap-1.5 text-sm text-success" role="status">
+            <CheckCircle2 className="size-4" aria-hidden /> Connected. Demos will be logged as “{test.data.activityType}”.
           </span>
         ) : (
           <span className="flex items-start gap-1.5 text-sm text-danger" role="alert">
@@ -108,7 +147,7 @@ function SettingRow({ setting }: { setting: SettingView }) {
             type={setting.secret ? "password" : "text"}
             autoComplete="off"
             value={draft}
-            placeholder={setting.secret && setting.configured ? "Saved. Type a new value to replace it." : undefined}
+            placeholder={setting.secret && setting.configured ? "Saved. Type a new value to replace it." : PLACEHOLDERS[setting.key]}
             onChange={(e) => {
               setDraft(e.target.value);
               setSaved(false);
@@ -161,6 +200,7 @@ export function SettingsPage() {
                   <SettingRow key={`${s.key}:${s.updatedAt ?? ""}`} setting={s} />
                 ))}
               {g.prefix === "ai." && <AiTest />}
+              {g.prefix === "impactiq." && <ImpactIqTest />}
             </div>
           </Card>
         ))

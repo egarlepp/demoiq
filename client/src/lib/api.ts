@@ -141,6 +141,11 @@ export interface Demo {
   wrapUpNotes: string;
   startedAt: string | null;
   endedAt: string | null;
+  impactiqStatus: "pending" | "logged" | "failed" | null;
+  impactiqActivityId: string | null;
+  impactiqUrl: string | null;
+  impactiqError: string | null;
+  impactiqLoggedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }

@@ -47,7 +47,7 @@ function Discovery({ demo, pkg }: { demo: Demo; pkg: NonNullable<ReturnType<type
   };
 
   return (
-    <main className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_320px]">
+    <main className="grid gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-8">
       <div className="space-y-4">
         <div>
           <p className="text-sm text-muted">{productTitle(pkg.product)}{demo.prospectName && ` · ${demo.prospectName}`}</p>

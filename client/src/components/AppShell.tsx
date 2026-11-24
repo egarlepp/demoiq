@@ -23,7 +23,7 @@ export function AppShell({ me, onSignOut, children }: { me: Me; onSignOut: () =>
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur print:hidden">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
             <Link href="/" className="rounded focus-visible:outline-2 focus-visible:outline-primary">
               <Logo />

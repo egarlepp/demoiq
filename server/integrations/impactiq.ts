@@ -7,6 +7,7 @@
  * The demo id is sent as the activity's externalRef, so a retry never logs the demo twice.
  */
 import { asc, eq, inArray } from "drizzle-orm";
+import { expectedOutcomeLabel } from "@shared/demo";
 import { buildDemoSummary, type SummaryInput } from "@shared/demo-summary";
 import { demoSessions, demoSteps, discoveryQuestions, pains, personas, products, users, type DemoSession } from "@shared/schema";
 import type { Db } from "../db";
@@ -164,7 +165,10 @@ export async function activityForDemo(db: Db, demo: DemoSession, activityType: s
     productName,
     prospectName: demo.prospectName,
     date: start,
-    durationSeconds: (end.getTime() - start.getTime()) / 1000,
+    durationSeconds: Math.max(0, (end.getTime() - start.getTime()) / 1000 - demo.pausedSeconds),
+    pausedSeconds: demo.pausedSeconds,
+    pauseCount: demo.pauseCount,
+    expectedOutcome: expectedOutcomeLabel(demo.expectedOutcome, demo.expectedOutcomeOther),
     personaLabels: demo.personaSlugs.map((s) => personaRows.find((p) => p.slug === s)?.label ?? s),
     painLabel: pain?.label ?? demo.painSlug,
     discovery: questions.filter((q) => demo.discoveryAnswers[q.id]).map((q) => ({ question: q.question, answer: demo.discoveryAnswers[q.id]! })),

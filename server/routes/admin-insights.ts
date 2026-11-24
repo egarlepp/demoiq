@@ -32,14 +32,14 @@ export async function buildInsights(db: Db, days: number, productSlug: string | 
              count(*) filter (where d.status = 'completed') as completed,
              count(*) filter (where d.status = 'abandoned') as abandoned,
              count(*) filter (where d.status = 'in_progress') as in_progress,
-             avg(extract(epoch from (d.ended_at - d.started_at)))
+             avg(extract(epoch from (d.ended_at - d.started_at)) - d.paused_seconds)
                filter (where d.status = 'completed' and d.started_at is not null and d.ended_at is not null) as avg_seconds
       from demo_sessions d where ${scope}`),
     db.execute<Record<string, unknown>>(sql`
       select d.product_slug, p.name,
              count(*) as started,
              count(*) filter (where d.status = 'completed') as completed,
-             avg(extract(epoch from (d.ended_at - d.started_at)))
+             avg(extract(epoch from (d.ended_at - d.started_at)) - d.paused_seconds)
                filter (where d.status = 'completed' and d.started_at is not null and d.ended_at is not null) as avg_seconds
       from demo_sessions d join products p on p.slug = d.product_slug
       where ${scope}

@@ -3,7 +3,11 @@ export interface SummaryInput {
   productName: string;
   prospectName: string;
   date: Date;
+  /** Time the demo ran, not counting pauses. */
   durationSeconds: number;
+  pausedSeconds?: number;
+  pauseCount?: number;
+  expectedOutcome?: string | null;
   personaLabels: string[];
   painLabel: string | null;
   discovery: { question: string; answer: string }[];
@@ -30,10 +34,13 @@ export function buildDemoSummary(i: SummaryInput): string {
     `DemoIQ: ${i.productName}`,
     `Prospect: ${i.prospectName.trim() || "Not specified"}`,
     `Date: ${i.date.toISOString().slice(0, 10)}`,
-    `Duration: ${formatDuration(i.durationSeconds)}`,
+    `Duration: ${formatDuration(i.durationSeconds)}${
+      i.pauseCount ? ` (paused ${i.pauseCount === 1 ? "once" : `${i.pauseCount} times`}, ${formatDuration(i.pausedSeconds ?? 0)}, not counted)` : ""
+    }`,
     `On the call: ${list(i.personaLabels)}`,
     `Main pain: ${i.painLabel ?? "Not specified"}`,
     `What resonated: ${list(i.resonated)}`,
+    ...(i.expectedOutcome ? [`Expected outcome: ${i.expectedOutcome}`] : []),
     `Next step agreed: ${i.nextStep ?? "Not recorded"}`,
     `Competitors mentioned: ${list(i.competitorsMentioned)}`,
     `Steps shown: ${list(i.stepsShown)}`,

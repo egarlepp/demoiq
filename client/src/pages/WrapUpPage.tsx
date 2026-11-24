@@ -2,8 +2,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check, CheckCircle2, ClipboardCopy, ExternalLink, Play, Printer, RotateCcw, XCircle } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { NEXT_STEPS, type CompleteDemoBody } from "@shared/demo";
+import { NEXT_STEPS, expectedOutcomeLabel, type CompleteDemoBody } from "@shared/demo";
 import { Button, Card, Chip, ErrorNote, SectionLabel, Spinner } from "../components/ui";
+import { DemoTimeline } from "../demo/DemoTimeline";
 import { CriteriaIqPocCard } from "../demo/CriteriaIqPocCard";
 import { productTitle } from "../demo/labels";
 import { summaryFor } from "../demo/summary";
@@ -99,6 +100,7 @@ function WrapUp({ demo, pkg }: { demo: Demo; pkg: ProductPackage }) {
   const [resonated, setResonated] = useState<string[]>(demo.resonated);
   const [nextStep, setNextStep] = useState<string | null>(demo.nextStep);
   const [notes, setNotes] = useState(demo.wrapUpNotes);
+  const expected = expectedOutcomeLabel(demo.expectedOutcome, demo.expectedOutcomeOther);
 
   const complete = useMutation({
     mutationFn: (body: CompleteDemoBody) => api<Demo>(`/demos/${demo.id}/complete`, { method: "POST", body }),
@@ -111,7 +113,7 @@ function WrapUp({ demo, pkg }: { demo: Demo; pkg: ProductPackage }) {
   const summary = summaryFor(demo, pkg, catalog.data, done ? undefined : { resonated, nextStep, wrapUpNotes: notes });
 
   return (
-    <main className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_420px]">
+    <main className="grid gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:px-8">
       <div className="space-y-5">
         <div>
           <p className="text-sm text-muted">
@@ -135,7 +137,7 @@ function WrapUp({ demo, pkg }: { demo: Demo; pkg: ProductPackage }) {
               </div>
             </Card>
             <Card className="p-4 sm:p-5">
-              <SectionLabel>Next step agreed</SectionLabel>
+              <SectionLabel hint={expected ? `You expected: ${expected}` : undefined}>Next step agreed</SectionLabel>
               <div className="flex flex-wrap gap-2">
                 {NEXT_STEPS.map((n) => (
                   <Chip key={n} selected={nextStep === n} onClick={() => setNextStep(nextStep === n ? null : n)}>
@@ -176,6 +178,7 @@ function WrapUp({ demo, pkg }: { demo: Demo; pkg: ProductPackage }) {
 
         {done && <ImpactIqStatus demo={demo} />}
         {done && <CriteriaIqPocCard demo={demo} pkg={pkg} catalog={catalog.data} />}
+        {done && <DemoTimeline demo={demo} />}
 
         {done && (
           <div className="flex flex-wrap gap-2">

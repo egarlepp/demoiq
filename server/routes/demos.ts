@@ -1,9 +1,20 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { Router, type Request } from "express";
 import { z } from "zod";
 import { completeDemoBody, createDemoBody, criteriaIqRequestBody, updateDemoBody } from "@shared/demo";
 import { roleAtLeast } from "@shared/roles";
-import { demoSessions, demoSteps, discoveryQuestions, pains, personas, products, type DemoSession } from "@shared/schema";
+import {
+  demoEvents,
+  demoSessions,
+  demoSteps,
+  discoveryQuestions,
+  pains,
+  personas,
+  products,
+  type DemoEventDetail,
+  type DemoEventKind,
+  type DemoSession,
+} from "@shared/schema";
 import { requireAuth } from "../auth/middleware";
 import type { Db } from "../db";
 import type { Env } from "../env";
@@ -72,6 +83,33 @@ export function demosRouter(db: Db, env: Env): Router {
     }
   }
 
+  async function productSteps(productSlug: string) {
+    return db
+      .select({ id: demoSteps.id, title: demoSteps.title })
+      .from(demoSteps)
+      .where(eq(demoSteps.productSlug, productSlug))
+      .orderBy(asc(demoSteps.position));
+  }
+
+  async function recordEvent(
+    demoId: string,
+    kind: DemoEventKind,
+    fields: { step?: { id: string; title: string; index: number }; detail?: DemoEventDetail } = {},
+  ): Promise<void> {
+    await db.insert(demoEvents).values({
+      demoId,
+      kind,
+      stepId: fields.step?.id ?? null,
+      stepIndex: fields.step?.index ?? null,
+      stepTitle: fields.step?.title ?? null,
+      detail: fields.detail ?? {},
+    });
+  }
+
+  /** Seconds of a pause still open, folded in when the demo resumes or ends. */
+  const openPauseSeconds = (demo: DemoSession, now: Date): number =>
+    demo.pausedAt ? Math.max(0, Math.round((now.getTime() - demo.pausedAt.getTime()) / 1000)) : 0;
+
   router.get("/", async (req, res) => {
     const limit = z.coerce.number().int().min(1).max(100).default(20).parse(req.query.limit);
     const rows = await db
@@ -126,6 +164,9 @@ export function demosRouter(db: Db, env: Env): Router {
       Object.keys(body.discoveryAnswers ?? {}),
     );
 
+    const stepChanged = body.currentStepIndex !== undefined && body.currentStepIndex !== demo.currentStepIndex;
+    if (stepChanged && demo.pausedAt) throw new HttpError(409, "demo_paused", "Resume the demo before moving to another step");
+
     const { rescueQuery, started, ...fields } = body;
     const [updated] = await db
       .update(demoSessions)
@@ -150,7 +191,79 @@ export function demosRouter(db: Db, env: Env): Router {
       .where(and(eq(demoSessions.id, demo.id), eq(demoSessions.status, "in_progress")))
       .returning();
     if (!updated) throw new HttpError(409, "demo_closed", "This demo has already ended");
+
+    const startedNow = Boolean(started && !demo.startedAt);
+    if (startedNow || stepChanged) {
+      const steps = await productSteps(demo.productSlug);
+      const at = (i: number) => (steps[i] ? { id: steps[i].id, title: steps[i].title, index: i } : undefined);
+      if (startedNow) await recordEvent(demo.id, "started", { step: at(updated.currentStepIndex) });
+      if (stepChanged) {
+        const from = steps[demo.currentStepIndex];
+        await recordEvent(demo.id, "step", {
+          step: at(updated.currentStepIndex),
+          detail: {
+            fromStepIndex: demo.currentStepIndex,
+            ...(from && { fromStepTitle: from.title, skippedFrom: updated.skippedStepIds.includes(from.id) }),
+          },
+        });
+      }
+    }
     ok(res, updated);
+  });
+
+  /** Stops the demo clock. Server-timed, so the paused time is right even if the page is closed meanwhile. */
+  router.post("/:id/pause", async (req, res) => {
+    const demo = await loadDemo(req);
+    assertOwnerAndOpen(req, demo);
+    if (demo.pausedAt) {
+      ok(res, demo);
+      return;
+    }
+    const now = new Date();
+    const [updated] = await db
+      .update(demoSessions)
+      .set({ pausedAt: now, pauseCount: sql`${demoSessions.pauseCount} + 1`, updatedAt: now })
+      .where(and(eq(demoSessions.id, demo.id), eq(demoSessions.status, "in_progress"), isNull(demoSessions.pausedAt)))
+      .returning();
+    if (!updated) {
+      ok(res, await loadDemo(req));
+      return;
+    }
+    const steps = await productSteps(demo.productSlug);
+    const step = steps[demo.currentStepIndex];
+    await recordEvent(demo.id, "paused", { step: step && { ...step, index: demo.currentStepIndex } });
+    ok(res, updated);
+  });
+
+  router.post("/:id/resume", async (req, res) => {
+    const demo = await loadDemo(req);
+    assertOwnerAndOpen(req, demo);
+    if (!demo.pausedAt) {
+      ok(res, demo);
+      return;
+    }
+    const now = new Date();
+    const seconds = openPauseSeconds(demo, now);
+    const [updated] = await db
+      .update(demoSessions)
+      .set({ pausedAt: null, pausedSeconds: sql`${demoSessions.pausedSeconds} + ${seconds}`, updatedAt: now })
+      .where(and(eq(demoSessions.id, demo.id), eq(demoSessions.status, "in_progress"), isNotNull(demoSessions.pausedAt)))
+      .returning();
+    if (!updated) {
+      ok(res, await loadDemo(req));
+      return;
+    }
+    const steps = await productSteps(demo.productSlug);
+    const step = steps[demo.currentStepIndex];
+    await recordEvent(demo.id, "resumed", { step: step && { ...step, index: demo.currentStepIndex }, detail: { pausedSeconds: seconds } });
+    ok(res, updated);
+  });
+
+  /** The demo's audit trail, oldest first. */
+  router.get("/:id/events", async (req, res) => {
+    const demo = await loadDemo(req);
+    const rows = await db.select().from(demoEvents).where(eq(demoEvents.demoId, demo.id)).orderBy(asc(demoEvents.at), asc(demoEvents.id));
+    ok(res, rows);
   });
 
   router.post("/:id/complete", async (req, res) => {
@@ -161,10 +274,20 @@ export function demosRouter(db: Db, env: Env): Router {
     const impactiq = await loadImpactIqConfig(db, env);
     const [updated] = await db
       .update(demoSessions)
-      .set({ ...body, status: "completed", startedAt: demo.startedAt ?? now, endedAt: now, updatedAt: now, impactiqStatus: impactiq ? "pending" : null })
+      .set({
+        ...body,
+        status: "completed",
+        startedAt: demo.startedAt ?? now,
+        endedAt: now,
+        pausedAt: null,
+        pausedSeconds: demo.pausedSeconds + openPauseSeconds(demo, now),
+        updatedAt: now,
+        impactiqStatus: impactiq ? "pending" : null,
+      })
       .where(and(eq(demoSessions.id, demo.id), eq(demoSessions.status, "in_progress")))
       .returning();
     if (!updated) throw new HttpError(409, "demo_closed", "This demo has already ended");
+    await recordEvent(demo.id, "completed", demo.pausedAt ? { detail: { pausedSeconds: openPauseSeconds(demo, now) } } : {});
     await auditFromRequest(db, req, { action: "demo.complete", targetType: "demo", targetId: demo.id, detail: { product: demo.productSlug } });
     ok(res, updated);
     // Logged after the response so finishing a demo never waits on ImpactIQ; the page polls the status.
@@ -241,12 +364,14 @@ export function demosRouter(db: Db, env: Env): Router {
   router.post("/:id/abandon", async (req, res) => {
     const demo = await loadDemo(req);
     assertOwnerAndOpen(req, demo);
+    const now = new Date();
     const [updated] = await db
       .update(demoSessions)
-      .set({ status: "abandoned", endedAt: new Date(), updatedAt: new Date() })
+      .set({ status: "abandoned", endedAt: now, pausedAt: null, pausedSeconds: demo.pausedSeconds + openPauseSeconds(demo, now), updatedAt: now })
       .where(and(eq(demoSessions.id, demo.id), eq(demoSessions.status, "in_progress")))
       .returning();
     if (!updated) throw new HttpError(409, "demo_closed", "This demo has already ended");
+    await recordEvent(demo.id, "abandoned");
     ok(res, updated);
   });
 

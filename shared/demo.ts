@@ -3,6 +3,28 @@ import { z } from "zod";
 /** Wrap-up "next step agreed" choices. Admin-editable in the admin console step. */
 export const NEXT_STEPS = ["Full SE technical demo", "POC or trial", "Follow-up call", "Send resources only", "No next step agreed"] as const;
 
+/** Setup "what do you expect this demo to lead to?" choices. */
+export const EXPECTED_OUTCOMES = [
+  "POC or trial",
+  "Deal close or commercial decision",
+  "Another demo",
+  "Technical deep dive or architecture review",
+  "Security or compliance review",
+  "Proposal, pricing or quote",
+  "Executive briefing",
+  "Shortlist for an RFP or evaluation",
+  "Expansion or renewal",
+  "Education only, no decision expected",
+  "Other",
+] as const;
+export type ExpectedOutcome = (typeof EXPECTED_OUTCOMES)[number];
+
+/** The expected outcome as it reads in summaries: "Other" shows the presenter's own words. */
+export function expectedOutcomeLabel(outcome: string | null, other: string): string | null {
+  if (!outcome) return null;
+  return outcome === "Other" ? other.trim() || "Other" : outcome;
+}
+
 const slug = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
 const uuid = z.string().uuid();
 const shortText = z.string().trim().max(200);
@@ -13,6 +35,8 @@ export const createDemoBody = z.object({
   prospectName: shortText.default(""),
   painSlug: slug.nullable().default(null),
   personaSlugs: z.array(slug).max(30).default([]),
+  expectedOutcome: z.enum(EXPECTED_OUTCOMES).nullable().default(null),
+  expectedOutcomeOther: shortText.default(""),
 });
 export type CreateDemoBody = z.infer<typeof createDemoBody>;
 
@@ -22,6 +46,8 @@ export const updateDemoBody = z
     prospectName: shortText,
     painSlug: slug.nullable(),
     personaSlugs: z.array(slug).max(30),
+    expectedOutcome: z.enum(EXPECTED_OUTCOMES).nullable(),
+    expectedOutcomeOther: shortText,
     discoveryAnswers: z.record(uuid, z.string().max(500)),
     started: z.literal(true),
     currentStepIndex: z.number().int().min(0).max(500),

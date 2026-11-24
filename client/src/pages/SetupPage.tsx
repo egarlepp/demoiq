@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { ArrowRight, Search, SkipForward } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { useLocation } from "wouter";
-import type { CreateDemoBody } from "@shared/demo";
+import { EXPECTED_OUTCOMES, type CreateDemoBody, type ExpectedOutcome } from "@shared/demo";
 import { Button, Card, Chip, ErrorNote, SectionLabel, Spinner, cx } from "../components/ui";
 import { api, type CatalogProduct, type Demo, type Pain, type Persona } from "../lib/api";
 import { useCatalog } from "../lib/queries";
@@ -170,6 +170,8 @@ export function SetupPage() {
   const [painSlug, setPainSlug] = useState<string | null>(null);
   const [personaSlugs, setPersonaSlugs] = useState<string[] | null>(null);
   const [prospectName, setProspectName] = useState("");
+  const [outcome, setOutcome] = useState<ExpectedOutcome | null>(null);
+  const [outcomeOther, setOutcomeOther] = useState("");
 
   const create = useMutation({
     mutationFn: async ({ body, skipDiscovery }: { body: CreateDemoBody; skipDiscovery: boolean }) => {
@@ -194,11 +196,21 @@ export function SetupPage() {
   const submit = (skipDiscovery: boolean) => (e?: FormEvent) => {
     e?.preventDefault();
     rememberSetup({ productSlug: product, personaSlugs: roles });
-    create.mutate({ body: { productSlug: product, painSlug, personaSlugs: roles, prospectName: prospectName.trim() }, skipDiscovery });
+    create.mutate({
+      body: {
+        productSlug: product,
+        painSlug,
+        personaSlugs: roles,
+        prospectName: prospectName.trim(),
+        expectedOutcome: outcome,
+        expectedOutcomeOther: outcome === "Other" ? outcomeOther.trim() : "",
+      },
+      skipDiscovery,
+    });
   };
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+    <main className="px-4 py-8 sm:px-6 lg:px-8">
       <form onSubmit={submit(false)} className="space-y-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Set up your demo</h1>
@@ -230,6 +242,27 @@ export function SetupPage() {
         <Card className="p-4 sm:p-5">
           <SectionLabel hint={roles.length ? `${roles.length} selected` : "Select all that apply"}>4 · Who is on the call</SectionLabel>
           <PersonaPicker personas={personas} value={roles} onChange={setPersonaSlugs} />
+        </Card>
+
+        <Card className="p-4 sm:p-5">
+          <SectionLabel hint="Optional">5 · What do you expect this demo to lead to?</SectionLabel>
+          <div className="flex flex-wrap gap-2">
+            {EXPECTED_OUTCOMES.map((o) => (
+              <Chip key={o} selected={outcome === o} onClick={() => setOutcome(outcome === o ? null : o)}>
+                {o}
+              </Chip>
+            ))}
+          </div>
+          {outcome === "Other" && (
+            <input
+              value={outcomeOther}
+              onChange={(e) => setOutcomeOther(e.target.value)}
+              maxLength={200}
+              placeholder="Describe the outcome you expect"
+              aria-label="Expected outcome"
+              className="mt-3 w-full rounded-lg border border-border bg-bg px-3 py-2"
+            />
+          )}
         </Card>
 
         {create.isError && <ErrorNote error={create.error} />}

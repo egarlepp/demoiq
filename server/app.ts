@@ -19,6 +19,7 @@ import { adminSsoRouter } from "./routes/admin-sso";
 import { contentRouter } from "./routes/content";
 import { demosRouter } from "./routes/demos";
 import { adminDocsRouter, docsSearchRouter } from "./routes/docs";
+import { adminCriteriaIqRouter } from "./routes/admin-criteriaiq";
 import { adminImpactIqRouter } from "./routes/admin-impactiq";
 import { adminAiRouter, rescueRouter } from "./routes/rescue";
 import type { AiEndpoints } from "./ai/client";
@@ -97,6 +98,7 @@ export function createApp({
   app.use("/api/rescue", rescueRouter(db, env, aiEndpoints));
   app.use("/api/admin/ai", adminAiRouter(db, env, aiEndpoints));
   app.use("/api/admin/impactiq", adminImpactIqRouter(db, env));
+  app.use("/api/admin/criteriaiq", adminCriteriaIqRouter(db, env));
   app.use("/api/admin", adminRouter(db, env.ENCRYPTION_KEY));
   app.use("/api", () => {
     throw new HttpError(404, "not_found", "No such API route");

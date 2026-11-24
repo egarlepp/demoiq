@@ -1,12 +1,19 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { Router, type Request } from "express";
 import { z } from "zod";
-import { completeDemoBody, createDemoBody, updateDemoBody } from "@shared/demo";
+import { completeDemoBody, createDemoBody, criteriaIqRequestBody, updateDemoBody } from "@shared/demo";
 import { roleAtLeast } from "@shared/roles";
 import { demoSessions, demoSteps, discoveryQuestions, pains, personas, products, type DemoSession } from "@shared/schema";
 import { requireAuth } from "../auth/middleware";
 import type { Db } from "../db";
 import type { Env } from "../env";
+import {
+  CriteriaIqError,
+  getCriteriaIqOptions,
+  loadCriteriaIqConfig,
+  requestPocInCriteriaIq,
+  type CriteriaIqConfig,
+} from "../integrations/criteriaiq";
 import { loadImpactIqConfig, logDemoToImpactIq } from "../integrations/impactiq";
 import { auditFromRequest } from "../lib/audit";
 import { HttpError, ok, parseBody } from "../lib/http";
@@ -177,6 +184,56 @@ export function demosRouter(db: Db, env: Env): Router {
       targetType: "demo",
       targetId: demo.id,
       detail: { status: updated?.impactiqStatus ?? null },
+    });
+    ok(res, updated);
+  });
+
+  /** A finished demo of the caller's own, with CriteriaIQ set up, for a POC request. */
+  async function loadForCriteriaIq(req: Request): Promise<{ demo: DemoSession; cfg: CriteriaIqConfig | null }> {
+    const demo = await loadDemo(req);
+    if (demo.userId !== req.user!.id) throw new HttpError(403, "forbidden", "Only the presenter can request a POC for this demo");
+    if (demo.status !== "completed") throw new HttpError(409, "demo_not_completed", "Finish the demo first");
+    return { demo, cfg: await loadCriteriaIqConfig(db, env) };
+  }
+
+  function criteriaIqFailure(err: unknown): never {
+    if (err instanceof CriteriaIqError) throw new HttpError(502, err.config ? "criteriaiq_config" : "criteriaiq_refused", err.message);
+    throw err;
+  }
+
+  /** What the POC request form picks from: CriteriaIQ's solutions, and accounts matching ?account=. */
+  router.get("/:id/criteriaiq/options", async (req, res) => {
+    const { cfg } = await loadForCriteriaIq(req);
+    if (!cfg) {
+      ok(res, { configured: false, accounts: [], solutions: [] });
+      return;
+    }
+    const account = typeof req.query.account === "string" ? req.query.account.slice(0, 200) : "";
+    try {
+      ok(res, { configured: true, ...(await getCriteriaIqOptions(cfg, account)) });
+    } catch (err) {
+      criteriaIqFailure(err);
+    }
+  });
+
+  /** Files a CriteriaIQ evaluation request for the presenter. CriteriaIQ dedupes on the demo id. */
+  router.post("/:id/criteriaiq", async (req, res) => {
+    const { demo, cfg } = await loadForCriteriaIq(req);
+    if (!cfg) throw new HttpError(400, "criteriaiq_not_configured", "CriteriaIQ isn't set up. An admin adds it under Admin → Integrations.");
+    if (demo.criteriaiqRequestId) throw new HttpError(409, "criteriaiq_already_requested", "A POC was already requested for this demo");
+    const body = parseBody(criteriaIqRequestBody, req.body);
+    let updated: DemoSession;
+    try {
+      updated = await requestPocInCriteriaIq(db, cfg, demo, body);
+    } catch (err) {
+      await auditFromRequest(db, req, { action: "demo.criteriaiq_request", targetType: "demo", targetId: demo.id, detail: { ok: false } });
+      criteriaIqFailure(err);
+    }
+    await auditFromRequest(db, req, {
+      action: "demo.criteriaiq_request",
+      targetType: "demo",
+      targetId: demo.id,
+      detail: { ok: true, requestId: updated.criteriaiqRequestId, customerId: body.customerId },
     });
     ok(res, updated);
   });

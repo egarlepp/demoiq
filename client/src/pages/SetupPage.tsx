@@ -3,6 +3,7 @@ import { ArrowRight, Search, SkipForward } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { useLocation } from "wouter";
 import { EXPECTED_OUTCOMES, type CreateDemoBody, type ExpectedOutcome } from "@shared/demo";
+import { ContentIcon } from "../components/ContentIcon";
 import { Button, Card, Chip, ErrorNote, SectionLabel, Spinner, cx } from "../components/ui";
 import { api, type CatalogProduct, type Demo, type Pain, type Persona } from "../lib/api";
 import { useCatalog } from "../lib/queries";
@@ -138,8 +139,13 @@ function ProductPicker({ products, value, onChange }: { products: CatalogProduct
                 active ? "border-primary bg-primary/10" : "border-border bg-surface hover:border-primary/60",
               )}
             >
-              <span className="block font-medium">{family}</span>
-              <span className="block text-sm text-muted">{items.length > 1 ? `${items.length} modules` : first.tagline}</span>
+              <span className="flex items-center gap-3">
+                <ContentIcon {...first} size="md" fallback="product" />
+                <span className="min-w-0">
+                  <span className="block font-medium">{family}</span>
+                  <span className="block text-sm text-muted">{items.length > 1 ? `${items.length} modules` : first.tagline}</span>
+                </span>
+              </span>
             </button>
           );
         })}
@@ -152,7 +158,13 @@ function ProductPicker({ products, value, onChange }: { products: CatalogProduct
               .filter((p) => p.family === selected.family)
               .map((p) => (
                 <Chip key={p.slug} selected={p.slug === value} onClick={() => onChange(p.slug)} title={p.tagline}>
-                  {p.moduleLabel ?? p.name}
+                  <span className="inline-flex items-center gap-1.5">
+                    {/* A white backing keeps the tinted icon visible on the selected (primary-coloured) chip. */}
+                    <span className="rounded bg-surface">
+                      <ContentIcon {...p} size="xs" fallback="product" />
+                    </span>
+                    {p.moduleLabel ?? p.name}
+                  </span>
                 </Chip>
               ))}
           </div>

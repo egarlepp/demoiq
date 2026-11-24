@@ -1,4 +1,5 @@
 import { ArrowRight, CheckCircle2, CircleDashed, Play, XCircle } from "lucide-react";
+import { ContentIcon } from "../components/ContentIcon";
 import { Link } from "wouter";
 import type { DemoListItem } from "../lib/api";
 import { useMyDemos } from "../lib/queries";
@@ -62,11 +63,12 @@ export function HomePage() {
               {demos.data.map((d) => {
                 const href = d.status === "in_progress" ? resumePath(d) : `/demo/${d.id}/wrap-up`;
                 const duration =
-                  d.startedAt && d.endedAt ? formatDuration((Date.parse(d.endedAt) - Date.parse(d.startedAt)) / 1000) : null;
+                  d.startedAt && d.endedAt ? formatDuration((Date.parse(d.endedAt) - Date.parse(d.startedAt)) / 1000 - d.pausedSeconds) : null;
                 return (
                   <li key={d.id}>
                     <Link href={href} className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-subtle">
-                      <div className="min-w-0">
+                      <ContentIcon icon={d.productIcon} iconColor={d.productIconColor} image={d.productImage} size="md" fallback="product" />
+                      <div className="min-w-0 flex-1">
                         <p className="truncate font-medium">{d.prospectName || "Unnamed prospect"}</p>
                         <p className="truncate text-sm text-muted">
                           {d.productName} · {when(d.updatedAt)}

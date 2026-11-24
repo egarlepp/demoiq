@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { iconColor, iconName, imageDataUri, optional } from "./icons";
 import type { ContentType } from "./schema";
 
 /** Request schemas for the admin content API, shared by the server (validation) and the editors (types). */
@@ -24,6 +25,9 @@ export const CONTENT_SCHEMAS = {
     moduleLabel: opt(200).nullable().default(null).transform((v) => (v ? v : null)),
     closingQuestion: opt(2000).default(""),
     resonatedOptions: list(50, 200).default([]),
+    icon: optional(iconName),
+    iconColor: optional(iconColor),
+    image: optional(imageDataUri),
     ...meta,
   }),
   step: z.object({
@@ -36,6 +40,8 @@ export const CONTENT_SCHEMAS = {
     keyPoints: list(30, 500).default([]),
     why: opt(2000).default(""),
     checkIn: opt(1000).default(""),
+    icon: optional(iconName),
+    iconColor: optional(iconColor),
     ...meta,
   }),
   discovery: z.object({

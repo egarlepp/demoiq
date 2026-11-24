@@ -50,6 +50,9 @@ export interface CatalogProduct {
   tagline: string;
   family: string;
   moduleLabel: string | null;
+  icon: string | null;
+  iconColor: string | null;
+  image: string | null;
   status: string;
 }
 
@@ -82,6 +85,8 @@ export interface Step {
   keyPoints: string[];
   why: string;
   checkIn: string;
+  icon: string | null;
+  iconColor: string | null;
 }
 
 export interface DiscoveryQuestion {
@@ -184,11 +189,15 @@ export interface DemoListItem {
   id: string;
   productSlug: string;
   productName: string;
+  productIcon: string | null;
+  productIconColor: string | null;
+  productImage: string | null;
   prospectName: string;
   status: DemoStatus;
   nextStep: string | null;
   startedAt: string | null;
   endedAt: string | null;
+  pausedSeconds: number;
   createdAt: string;
   updatedAt: string;
 }

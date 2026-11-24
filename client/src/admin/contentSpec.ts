@@ -13,6 +13,9 @@ export type FieldSpec =
   | { name: string; label: string; kind: "bool"; hint?: string }
   | { name: string; label: string; kind: "strings"; hint?: string; itemLabel: string; multiline?: boolean }
   | { name: string; label: string; kind: "products"; hint?: string }
+  /** Edits `name` (a Lucide icon) and `colorField` (its colour) together. */
+  | { name: string; label: string; kind: "icon"; hint?: string; colorField: string }
+  | { name: string; label: string; kind: "image"; hint?: string }
   | { name: string; label: string; kind: "objects"; hint?: string; itemLabel: string; fields: SubField[]; blank: Record<string, string> };
 
 export interface TypeSpec {
@@ -48,10 +51,12 @@ export const TYPE_SPECS: Record<ContentType, TypeSpec> = {
       { name: "family", label: "Family", kind: "text", required: true, suggestFrom: true, hint: "Products in the same family are grouped together." },
       { name: "moduleLabel", label: "Module label", kind: "text", hint: "Optional, e.g. \"Entra ID\" for one module of a family." },
       { name: "tagline", label: "Tagline", kind: "text" },
+      { name: "icon", label: "Icon", kind: "icon", colorField: "iconColor", hint: "Shown next to the solution name everywhere, including dropdowns." },
+      { name: "image", label: "Logo or image", kind: "image", hint: "Optional. Used instead of the icon wherever both are set. PNG, JPEG, WebP or SVG, up to 150 KB." },
       { name: "closingQuestion", label: "Closing question", kind: "textarea", rows: 2, hint: "Asked on the wrap-up screen." },
       { name: "resonatedOptions", label: "\"What resonated?\" options", kind: "strings", itemLabel: "Option" },
     ],
-    blank: { slug: "", name: "", family: "", moduleLabel: "", tagline: "", closingQuestion: "", resonatedOptions: [] },
+    blank: { slug: "", name: "", family: "", moduleLabel: "", tagline: "", icon: null, iconColor: null, image: null, closingQuestion: "", resonatedOptions: [] },
   },
   step: {
     titleField: "title",
@@ -61,6 +66,7 @@ export const TYPE_SPECS: Record<ContentType, TypeSpec> = {
     where: "Steps make up the guided demo, in this order.",
     fields: [
       { name: "title", label: "Title", kind: "text", required: true },
+      { name: "icon", label: "Icon", kind: "icon", colorField: "iconColor", hint: "Shown in the step list and heading while demoing." },
       { name: "durationMinutes", label: "Planned minutes", kind: "number", min: 0, max: 120 },
       { name: "optional", label: "Optional step (can be skipped without a warning)", kind: "bool" },
       { name: "why", label: "Why this step matters", kind: "textarea", rows: 2 },
@@ -80,7 +86,7 @@ export const TYPE_SPECS: Record<ContentType, TypeSpec> = {
       { name: "keyPoints", label: "Key points", kind: "strings", itemLabel: "Point" },
       { name: "checkIn", label: "Check-in question", kind: "textarea", rows: 2 },
     ],
-    blank: { title: "", durationMinutes: 3, optional: false, why: "", talkTrack: [], doSteps: [], keyPoints: [], checkIn: "" },
+    blank: { title: "", icon: null, iconColor: null, durationMinutes: 3, optional: false, why: "", talkTrack: [], doSteps: [], keyPoints: [], checkIn: "" },
   },
   discovery: {
     titleField: "question",
@@ -184,6 +190,11 @@ export const TYPE_SPECS: Record<ContentType, TypeSpec> = {
   },
 };
 
+/** Every value name a field edits: its own name, plus the colour an icon field carries. */
+export function fieldNames(f: FieldSpec): string[] {
+  return f.kind === "icon" ? [f.name, f.colorField] : [f.name];
+}
+
 /** Fields that only exist when an item is created; the API refuses to change them. */
 export const CREATE_ONLY = new Set(["slug"]);
 
@@ -200,7 +211,7 @@ export function itemKey(type: ContentType, item: Record<string, unknown>): strin
 export function formValues(type: ContentType, item: Record<string, unknown>): Record<string, unknown> {
   const spec = TYPE_SPECS[type];
   const out: Record<string, unknown> = {};
-  for (const f of spec.fields) out[f.name] = item[f.name] ?? spec.blank[f.name] ?? null;
+  for (const f of spec.fields) for (const name of fieldNames(f)) out[name] = item[name] ?? spec.blank[name] ?? null;
   if (spec.scoped) out.productSlug = item.productSlug;
   if (type === "product" && out.moduleLabel === null) out.moduleLabel = "";
   return out;
@@ -209,5 +220,7 @@ export function formValues(type: ContentType, item: Record<string, unknown>): Re
 /** Names of editable fields that differ between two snapshots, for the history view. */
 export function changedFields(type: ContentType, a: Record<string, unknown>, b: Record<string, unknown> | undefined): string[] {
   if (!b) return [];
-  return TYPE_SPECS[type].fields.filter((f) => JSON.stringify(a[f.name] ?? null) !== JSON.stringify(b[f.name] ?? null)).map((f) => f.label);
+  return TYPE_SPECS[type].fields
+    .filter((f) => fieldNames(f).some((n) => JSON.stringify(a[n] ?? null) !== JSON.stringify(b[n] ?? null)))
+    .map((f) => f.label);
 }

@@ -39,6 +39,9 @@ export function contentRouter(db: Db): Router {
           tagline: products.tagline,
           family: products.family,
           moduleLabel: products.moduleLabel,
+          icon: products.icon,
+          iconColor: products.iconColor,
+          image: products.image,
           status: products.status,
         })
         .from(products)

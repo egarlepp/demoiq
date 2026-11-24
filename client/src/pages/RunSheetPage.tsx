@@ -1,5 +1,6 @@
 import { ArrowLeft, Printer } from "lucide-react";
 import { personalise } from "@shared/personalise";
+import { ContentIcon } from "../components/ContentIcon";
 import { Button, ErrorNote, Spinner } from "../components/ui";
 import { painLabel, personaLabels, productTitle } from "../demo/labels";
 import { useCatalog, useDemo, useProductPackage } from "../lib/queries";
@@ -31,7 +32,10 @@ export function RunSheetPage({ id }: { id: string }) {
       <article className="space-y-6 text-sm leading-relaxed">
         <header className="border-b border-border pb-4">
           <p className="text-xs tracking-wide text-muted uppercase">DemoIQ run sheet</p>
-          <h1 className="text-2xl font-semibold">{productTitle(p.product)}</h1>
+          <h1 className="flex items-center gap-3 text-2xl font-semibold">
+            <ContentIcon {...p.product} size="md" />
+            {productTitle(p.product)}
+          </h1>
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
             <dt className="text-muted">Prospect</dt>
             <dd>{d.prospectName || "Not specified"}</dd>
@@ -65,7 +69,8 @@ export function RunSheetPage({ id }: { id: string }) {
           <h2 className="font-semibold">Steps</h2>
           {p.steps.map((s, i) => (
             <div key={s.id} className="break-inside-avoid rounded-lg border border-border p-3">
-              <h3 className="font-semibold">
+              <h3 className="flex items-center gap-2 font-semibold">
+                <ContentIcon icon={s.icon} iconColor={s.iconColor} size="xs" />
                 {i + 1}. {s.title} <span className="font-normal text-muted">· {s.durationMinutes} min{s.optional ? " · optional" : ""}</span>
               </h3>
               {s.doSteps.length > 0 && (

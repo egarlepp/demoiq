@@ -162,6 +162,10 @@ export const products = pgTable("products", {
   closingQuestion: text("closing_question").notNull().default(""),
   /** Options offered on the wrap-up screen under "What resonated most?". */
   resonatedOptions: jsonb("resonated_options").$type<string[]>().notNull().default([]),
+  /** Lucide icon name and colour shown wherever the product appears; `image` (a data URI) wins over the icon. */
+  icon: text("icon"),
+  iconColor: text("icon_color"),
+  image: text("image"),
   sortOrder: integer("sort_order").notNull().default(0),
   ...contentMeta,
 });
@@ -188,6 +192,9 @@ export const demoSteps = pgTable(
     keyPoints: jsonb("key_points").$type<string[]>().notNull().default([]),
     why: text("why").notNull().default(""),
     checkIn: text("check_in").notNull().default(""),
+    /** Lucide icon name and colour shown on the step while demoing. */
+    icon: text("icon"),
+    iconColor: text("icon_color"),
     ...contentMeta,
   },
   (t) => [

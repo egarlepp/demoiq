@@ -21,6 +21,8 @@ export const seedContentSchema = z.object({
       moduleLabel: z.string().nullable(),
       closingQuestion: z.string(),
       resonatedOptions: z.array(nonEmpty),
+      icon: z.string().nullable().optional(),
+      iconColor: z.string().nullable().optional(),
       steps: z.array(
         z.object({
           title: nonEmpty,
@@ -31,6 +33,8 @@ export const seedContentSchema = z.object({
           keyPoints: z.array(z.string()),
           why: z.string(),
           checkIn: z.string(),
+          icon: z.string().nullable().optional(),
+          iconColor: z.string().nullable().optional(),
         }),
       ),
       discovery: z.array(

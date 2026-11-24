@@ -7,8 +7,13 @@ import { cx } from "./ui";
 
 export function Logo() {
   return (
-    <span className="text-lg font-semibold tracking-tight">
-      Demo<span className="text-primary">IQ</span>
+    <span className="flex items-baseline gap-1.5">
+      <span className="text-lg font-semibold tracking-tight">
+        Demo<span className="text-primary">IQ</span>
+      </span>
+      <span className="font-mono text-[10px] leading-none text-muted" aria-label={`version ${__APP_VERSION__}`}>
+        v{__APP_VERSION__}
+      </span>
     </span>
   );
 }

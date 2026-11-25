@@ -1,4 +1,4 @@
-import { LogOut } from "lucide-react";
+import { Library, LogOut, Presentation, Settings, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import type { Me } from "../lib/api";
@@ -18,10 +18,11 @@ export function Logo() {
   );
 }
 
-const NAV = [
-  { href: "/", label: "Demos" },
-  { href: "/library", label: "Library" },
+const NAV: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/", label: "Demos", icon: Presentation },
+  { href: "/library", label: "Library", icon: Library },
 ];
+const ADMIN_NAV = { href: "/admin", label: "Admin", icon: Settings };
 
 export function AppShell({ me, onSignOut, children }: { me: Me; onSignOut: () => void; children: ReactNode }) {
   const [location] = useLocation();
@@ -34,19 +35,22 @@ export function AppShell({ me, onSignOut, children }: { me: Me; onSignOut: () =>
               <Logo />
             </Link>
             <nav className="flex gap-1" aria-label="Main">
-              {[...NAV, ...(me.role === "admin" ? [{ href: "/admin", label: "Admin" }] : [])].map((n) => {
+              {[...NAV, ...(me.role === "admin" ? [ADMIN_NAV] : [])].map((n) => {
                 const active = n.href === "/" ? location === "/" || location.startsWith("/demo") : location.startsWith(n.href);
                 return (
                   <Link
                     key={n.href}
                     href={n.href}
+                    title={n.label}
                     aria-current={active ? "page" : undefined}
                     className={cx(
-                      "rounded-md px-3 py-1.5 text-sm",
+                      "flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm sm:px-3",
                       active ? "bg-subtle font-medium text-text" : "text-muted hover:text-text",
                     )}
                   >
-                    {n.label}
+                    <n.icon className={cx("size-4 shrink-0", active && "text-primary")} aria-hidden />
+                    {/* Phones show the icons only, so the header stays on one line. */}
+                    <span className="sr-only sm:not-sr-only">{n.label}</span>
                   </Link>
                 );
               })}

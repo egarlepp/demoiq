@@ -1,6 +1,6 @@
 {
   "name": "demoiq",
-  "version": "0.27.0",
+  "version": "0.27.1",
   "description": "DemoIQ: guided product demos, discovery and objection handling for SEs and sales reps.",
   "type": "module",
   "private": true,
@@ -58,5 +58,10 @@
     "typescript": "^6.0.3",
     "vite": "^8.3.8",
     "vitest": "^5.1.1"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.12"
+    }
   }
 }

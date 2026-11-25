@@ -28,6 +28,7 @@ import type { SsoConfigView } from "@shared/sso";
 import { Button, Card, ErrorNote, Spinner, cx } from "../components/ui";
 import { api } from "../lib/api";
 import { useSettings, type SettingView } from "./adminApi";
+import { CriteriaIqIcons } from "./CriteriaIqIcons";
 import { inputClass } from "./fields";
 import { SsoProviderForm } from "./SsoProviderForm";
 import { formatDate } from "./format";
@@ -551,6 +552,7 @@ export function SettingsPage() {
       >
         {rowsFor(all, "criteriaiq.")}
         <CriteriaIqTest />
+        <CriteriaIqIcons ready={isSet(all, "criteriaiq.baseUrl") && isSet(all, "criteriaiq.apiKey")} />
       </IntegrationCard>
 
       <IntegrationCard

@@ -134,6 +134,17 @@ function FieldInput({
         />
       );
       break;
+    case "select":
+      control = (
+        <select id={id} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} className={cx(inputClass, "max-w-sm")}>
+          {spec.options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      );
+      break;
     case "bool":
       return <Toggle id={id} checked={Boolean(value)} onChange={onChange} label={spec.label} />;
     case "strings":

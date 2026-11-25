@@ -1,7 +1,7 @@
 import { expectedOutcomeLabel } from "@shared/demo";
 import { buildDemoSummary } from "@shared/demo-summary";
 import type { Catalog, Demo, ProductPackage } from "../lib/api";
-import { painLabel, personaLabels, productTitle } from "./labels";
+import { painLabel, personaLabels, planTitle } from "./labels";
 
 export function summaryFor(demo: Demo, pkg: ProductPackage, catalog: Catalog | undefined, overrides?: Partial<Pick<Demo, "resonated" | "nextStep" | "wrapUpNotes">>): string {
   const d = { ...demo, ...overrides };
@@ -9,7 +9,7 @@ export function summaryFor(demo: Demo, pkg: ProductPackage, catalog: Catalog | u
   const end = d.endedAt ? Date.parse(d.endedAt) : Date.now();
   const shown = pkg.steps.filter((s) => (d.stepSeconds[s.id] ?? 0) > 0 && !d.skippedStepIds.includes(s.id));
   return buildDemoSummary({
-    productName: productTitle(pkg.product),
+    productName: planTitle(pkg),
     prospectName: d.prospectName,
     date: new Date(start),
     durationSeconds: Math.max(0, (end - start) / 1000 - pausedSecondsSoFar(d, end)),

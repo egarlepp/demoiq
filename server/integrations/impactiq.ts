@@ -6,13 +6,14 @@
  *
  * The demo id is sent as the activity's externalRef, so a retry never logs the demo twice.
  */
-import { asc, eq, inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { expectedOutcomeLabel } from "@shared/demo";
 import { buildDemoSummary, type SummaryInput } from "@shared/demo-summary";
-import { demoSessions, demoSteps, discoveryQuestions, pains, personas, products, users, type DemoSession } from "@shared/schema";
+import { demoSessions, pains, personas, users, type DemoSession } from "@shared/schema";
 import type { Db } from "../db";
 import type { Env } from "../env";
 import { readSetting } from "../lib/settings";
+import { demoPlanInput, loadDemoPackage, productDisplayName } from "../lib/demo-package";
 
 export interface ImpactIqConfig {
   baseUrl: string;
@@ -208,16 +209,12 @@ export async function demoTypesFor(cfg: ImpactIqConfig, email: string): Promise<
 /** The activity ImpactIQ gets for a finished demo. */
 export async function activityForDemo(db: Db, demo: DemoSession, activityType: string): Promise<ActivityLogBody> {
   const [owner] = await db.select({ email: users.email }).from(users).where(eq(users.id, demo.userId)).limit(1);
-  const [product] = await db.select().from(products).where(eq(products.slug, demo.productSlug)).limit(1);
-  if (!owner || !product) throw new ImpactIqError("This demo's presenter or solution no longer exists.");
-  const productName = product.moduleLabel ? `${product.family} · ${product.moduleLabel}` : product.name;
-
-  const steps = await db.select().from(demoSteps).where(eq(demoSteps.productSlug, demo.productSlug)).orderBy(asc(demoSteps.position));
-  const questions = await db
-    .select()
-    .from(discoveryQuestions)
-    .where(eq(discoveryQuestions.productSlug, demo.productSlug))
-    .orderBy(asc(discoveryQuestions.position));
+  const { productSlugs, meetingMinutes } = demoPlanInput(demo);
+  // Drafts too: an admin may have run a demo from draft content.
+  const pkg = await loadDemoPackage(db, productSlugs, meetingMinutes, ["draft", "published"]);
+  if (!owner || !pkg) throw new ImpactIqError("This demo's presenter or solution no longer exists.");
+  const productName = pkg.products.map(productDisplayName).join(" + ");
+  const { steps, discovery: questions } = pkg;
   const personaRows = demo.personaSlugs.length ? await db.select().from(personas).where(inArray(personas.slug, demo.personaSlugs)) : [];
   const [pain] = demo.painSlug ? await db.select().from(pains).where(eq(pains.slug, demo.painSlug)).limit(1) : [];
 
@@ -236,6 +233,7 @@ export async function activityForDemo(db: Db, demo: DemoSession, activityType: s
     pauseCount: demo.pauseCount,
     expectedOutcome: expectedOutcomeLabel(demo.expectedOutcomes, demo.expectedOutcomeOther),
     demoType: demo.demoType,
+    meetingMinutes: demo.meetingMinutes,
     personaLabels: demo.personaSlugs.map((s) => personaRows.find((p) => p.slug === s)?.label ?? s),
     painLabel: pain?.label ?? demo.painSlug,
     discovery: questions.filter((q) => demo.discoveryAnswers[q.id]).map((q) => ({ question: q.question, answer: demo.discoveryAnswers[q.id]! })),

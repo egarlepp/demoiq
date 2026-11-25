@@ -1,5 +1,6 @@
 import vm from "node:vm";
 import type { SeedContent } from "../shared/seed-content";
+import { guessStepRole } from "../shared/demo-plan";
 import { PAIN_PRODUCTS, personaGroup } from "./starter-taxonomy";
 
 /** Shapes used by the original single-file "Demo Pilot" HTML tool. */
@@ -185,10 +186,11 @@ export function legacyHtmlToSeed(html: string, sourceName: string): SeedContent 
           moduleLabel: fam.moduleLabel,
           closingQuestion: script.closingQ ?? "",
           resonatedOptions: script.resonated ?? [],
-          steps: script.steps.map((s) => ({
+          steps: script.steps.map((s, i, all) => ({
             title: s.title,
             durationMinutes: parseDurationMinutes(s.duration),
             optional: Boolean(s.optional),
+            role: guessStepRole(i, all.length, s.title),
             talkTrack: s.talk ?? [],
             doSteps: (s.doSteps ?? []).map((d) => ({ action: d.action ?? "", nav: d.nav ?? "", tip: d.tip ?? "" })),
             keyPoints: s.points ?? [],

@@ -27,6 +27,7 @@ import {
 } from "../integrations/criteriaiq";
 import { demoTypesFor, loadImpactIqConfig, logDemoToImpactIq } from "../integrations/impactiq";
 import { auditFromRequest } from "../lib/audit";
+import { contentStatusesFor, demoPlanInput, loadDemoPackage } from "../lib/demo-package";
 import { HttpError, ok, parseBody } from "../lib/http";
 
 const MAX_RESCUE_QUERIES = 200;
@@ -63,32 +64,31 @@ export function demosRouter(db: Db, env: Env): Router {
     }
   }
 
-  /** Ids sent by the client must belong to this demo's product. */
-  async function assertProductIds(productSlug: string, stepIds: string[], questionIds: string[]): Promise<void> {
+  /** Ids sent by the client must belong to one of this demo's solutions. */
+  async function assertProductIds(productSlugs: string[], stepIds: string[], questionIds: string[]): Promise<void> {
     if (stepIds.length) {
       const found = await db
         .select({ id: demoSteps.id })
         .from(demoSteps)
-        .where(and(eq(demoSteps.productSlug, productSlug), inArray(demoSteps.id, stepIds)));
+        .where(and(inArray(demoSteps.productSlug, productSlugs), inArray(demoSteps.id, stepIds)));
       if (found.length !== new Set(stepIds).size) throw new HttpError(400, "unknown_step", "A step does not belong to this solution");
     }
     if (questionIds.length) {
       const found = await db
         .select({ id: discoveryQuestions.id })
         .from(discoveryQuestions)
-        .where(and(eq(discoveryQuestions.productSlug, productSlug), inArray(discoveryQuestions.id, questionIds)));
+        .where(and(inArray(discoveryQuestions.productSlug, productSlugs), inArray(discoveryQuestions.id, questionIds)));
       if (found.length !== new Set(questionIds).size) {
         throw new HttpError(400, "unknown_question", "A discovery question does not belong to this solution");
       }
     }
   }
 
-  async function productSteps(productSlug: string) {
-    return db
-      .select({ id: demoSteps.id, title: demoSteps.title })
-      .from(demoSteps)
-      .where(eq(demoSteps.productSlug, productSlug))
-      .orderBy(asc(demoSteps.position));
+  /** The demo's planned steps, in the order the presenter sees them, so step indexes line up with the screen. */
+  async function planSteps(req: Request, demo: DemoSession): Promise<{ id: string; title: string }[]> {
+    const { productSlugs, meetingMinutes } = demoPlanInput(demo);
+    const pkg = await loadDemoPackage(db, productSlugs, meetingMinutes, contentStatusesFor(req.user!.role));
+    return (pkg?.steps ?? []).map((s) => ({ id: s.id, title: s.title }));
   }
 
   async function recordEvent(
@@ -127,6 +127,7 @@ export function demosRouter(db: Db, env: Env): Router {
       .select({
         id: demoSessions.id,
         productSlug: demoSessions.productSlug,
+        productSlugs: demoSessions.productSlugs,
         productName: products.name,
         productIcon: products.icon,
         productIconColor: products.iconColor,
@@ -150,12 +151,12 @@ export function demosRouter(db: Db, env: Env): Router {
 
   router.post("/", async (req, res) => {
     const body = parseBody(createDemoBody, req.body);
-    const [product] = await db
+    const found = await db
       .select({ slug: products.slug })
       .from(products)
-      .where(and(eq(products.slug, body.productSlug), eq(products.status, "published")))
-      .limit(1);
-    if (!product) throw new HttpError(400, "unknown_product", `Unknown product "${body.productSlug}"`);
+      .where(and(inArray(products.slug, body.productSlugs), eq(products.status, "published")));
+    const missing = body.productSlugs.filter((s) => !found.some((f) => f.slug === s));
+    if (missing.length) throw new HttpError(400, "unknown_product", `Unknown solution: ${missing.join(", ")}`);
     await assertKnown(body.painSlug, body.personaSlugs);
     const [created] = await db
       .insert(demoSessions)
@@ -174,7 +175,7 @@ export function demosRouter(db: Db, env: Env): Router {
     const body = parseBody(updateDemoBody, req.body);
     await assertKnown(body.painSlug, body.personaSlugs);
     await assertProductIds(
-      demo.productSlug,
+      demoPlanInput(demo).productSlugs,
       [...Object.keys(body.stepSeconds ?? {}), ...Object.keys(body.stepNotes ?? {}), ...(body.skippedStepIds ?? [])],
       Object.keys(body.discoveryAnswers ?? {}),
     );
@@ -209,7 +210,7 @@ export function demosRouter(db: Db, env: Env): Router {
 
     const startedNow = Boolean(started && !demo.startedAt);
     if (startedNow || stepChanged) {
-      const steps = await productSteps(demo.productSlug);
+      const steps = await planSteps(req, demo);
       const at = (i: number) => (steps[i] ? { id: steps[i].id, title: steps[i].title, index: i } : undefined);
       if (startedNow) await recordEvent(demo.id, "started", { step: at(updated.currentStepIndex) });
       if (stepChanged) {
@@ -244,7 +245,7 @@ export function demosRouter(db: Db, env: Env): Router {
       ok(res, await loadDemo(req));
       return;
     }
-    const steps = await productSteps(demo.productSlug);
+    const steps = await planSteps(req, demo);
     const step = steps[demo.currentStepIndex];
     await recordEvent(demo.id, "paused", { step: step && { ...step, index: demo.currentStepIndex } });
     ok(res, updated);
@@ -268,7 +269,7 @@ export function demosRouter(db: Db, env: Env): Router {
       ok(res, await loadDemo(req));
       return;
     }
-    const steps = await productSteps(demo.productSlug);
+    const steps = await planSteps(req, demo);
     const step = steps[demo.currentStepIndex];
     await recordEvent(demo.id, "resumed", { step: step && { ...step, index: demo.currentStepIndex }, detail: { pausedSeconds: seconds } });
     ok(res, updated);

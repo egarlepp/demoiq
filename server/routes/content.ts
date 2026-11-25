@@ -1,7 +1,7 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { Router, type Request } from "express";
 import { z } from "zod";
-import { roleAtLeast } from "@shared/roles";
+import { MAX_DEMO_PRODUCTS, MEETING_LENGTHS, type MeetingLength } from "@shared/demo-plan";
 import {
   competitorCards,
   demoSteps,
@@ -11,18 +11,27 @@ import {
   pains,
   personas,
   products,
-  type ContentStatus,
 } from "@shared/schema";
 import { requireAuth } from "../auth/middleware";
 import type { Db } from "../db";
+import { contentStatusesFor, loadDemoPackage } from "../lib/demo-package";
 import { HttpError, ok } from "../lib/http";
 
-/** Admins see drafts too (to preview them); everyone else sees published content only. */
-function visibleStatuses(req: Request): ContentStatus[] {
-  return req.user && roleAtLeast(req.user.role, "admin") ? ["draft", "published"] : ["published"];
-}
+const visibleStatuses = (req: Request) => contentStatusesFor(req.user?.role);
 
 const slugParam = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
+
+const planQuery = z.object({
+  products: z
+    .string()
+    .transform((v) => v.split(",").filter(Boolean))
+    .pipe(z.array(slugParam).min(1).max(MAX_DEMO_PRODUCTS)),
+  minutes: z
+    .string()
+    .optional()
+    .transform((v) => (v ? Number(v) : null))
+    .refine((m): m is MeetingLength | null => m === null || (MEETING_LENGTHS as readonly number[]).includes(m), "must be 30, 60, 90 or 120"),
+});
 
 export function contentRouter(db: Db): Router {
   const router = Router();
@@ -85,11 +94,23 @@ export function contentRouter(db: Db): Router {
     ok(res, { product, steps, discovery, objections: objectionRows, competitors });
   });
 
-  /** Rescue Me knowledge base, optionally narrowed to entries that apply to one product. */
+  /**
+   * The merged plan for a demo of one or more solutions: ?products=a,b (in order) and an optional
+   * ?minutes=30|60|90|120 to fit. Setup previews it; the demo screens run from it.
+   */
+  router.get("/plan", async (req, res) => {
+    const q = planQuery.parse(req.query);
+    const pkg = await loadDemoPackage(db, q.products, q.minutes, visibleStatuses(req));
+    if (!pkg) throw new HttpError(404, "not_found", "Solution not found");
+    ok(res, pkg);
+  });
+
+  /** Rescue Me knowledge base, optionally narrowed to entries that apply to the given solutions. */
   router.get("/kb", async (req, res) => {
-    const product = req.query.product === undefined ? undefined : slugParam.parse(req.query.product);
+    // ?product=a or ?product=a,b for a demo that covers several solutions.
+    const wanted = req.query.product === undefined ? [] : z.array(slugParam).parse(String(req.query.product).split(",").filter(Boolean));
     const rows = await db.select().from(kbEntries).where(inArray(kbEntries.status, visibleStatuses(req))).orderBy(asc(kbEntries.question));
-    ok(res, product ? rows.filter((r) => r.productSlugs.length === 0 || r.productSlugs.includes(product)) : rows);
+    ok(res, wanted.length ? rows.filter((r) => r.productSlugs.length === 0 || r.productSlugs.some((s) => wanted.includes(s))) : rows);
   });
 
   return router;

@@ -71,7 +71,8 @@ export function HomePage() {
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-medium">{d.prospectName || "Unnamed prospect"}</p>
                         <p className="truncate text-sm text-muted">
-                          {d.productName} · {when(d.updatedAt)}
+                          {d.productName}
+                          {d.productSlugs.length > 1 && ` + ${d.productSlugs.length - 1} more`} · {when(d.updatedAt)}
                           {duration && ` · ${duration}`}
                           {d.nextStep && ` · Next: ${d.nextStep}`}
                         </p>

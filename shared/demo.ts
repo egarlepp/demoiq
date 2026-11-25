@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_DEMO_PRODUCTS, MEETING_LENGTHS, type MeetingLength } from "./demo-plan";
 
 /** Wrap-up "next step agreed" choices. Admin-editable in the admin console step. */
 export const NEXT_STEPS = ["Full SE technical demo", "POC or trial", "Follow-up call", "Send resources only", "No next step agreed"] as const;
@@ -36,17 +37,38 @@ const uuid = z.string().uuid();
 const shortText = z.string().trim().max(200);
 const longText = z.string().max(10_000);
 
-export const createDemoBody = z.object({
-  productSlug: slug,
-  prospectName: shortText.default(""),
-  painSlug: slug.nullable().default(null),
-  personaSlugs: z.array(slug).max(30).default([]),
-  expectedOutcomes: expectedOutcomes.default([]),
-  expectedOutcomeOther: shortText.default(""),
-  /** An ImpactIQ Demo Subtype name. Free text: ImpactIQ ignores a name it doesn't know. */
-  demoType: shortText.nullable().default(null).transform((v) => v || null),
-});
+export const createDemoBody = z
+  .object({
+    /** The first solution. Optional when productSlugs is sent. */
+    productSlug: slug.optional(),
+    /** Every solution (component) the demo covers, in order. Defaults to [productSlug]. */
+    productSlugs: z.array(slug).min(1).max(MAX_DEMO_PRODUCTS).optional(),
+    /** How long the meeting is; the plan is fitted to it. */
+    meetingMinutes: z
+      .number()
+      .int()
+      .refine((m): m is MeetingLength => (MEETING_LENGTHS as readonly number[]).includes(m), "must be 30, 60, 90 or 120")
+      .nullable()
+      .default(null),
+    prospectName: shortText.default(""),
+    painSlug: slug.nullable().default(null),
+    personaSlugs: z.array(slug).max(30).default([]),
+    expectedOutcomes: expectedOutcomes.default([]),
+    expectedOutcomeOther: shortText.default(""),
+    /** An ImpactIQ Demo Subtype name. Free text: ImpactIQ ignores a name it doesn't know. */
+    demoType: shortText.nullable().default(null).transform((v) => v || null),
+  })
+  .transform(({ productSlug, productSlugs, ...rest }, ctx) => {
+    const list = [...new Set(productSlugs ?? (productSlug ? [productSlug] : []))];
+    if (!list.length) {
+      ctx.addIssue({ code: "custom", path: ["productSlugs"], message: "Choose at least one solution" });
+      return z.NEVER;
+    }
+    return { ...rest, productSlug: list[0]!, productSlugs: list };
+  });
 export type CreateDemoBody = z.infer<typeof createDemoBody>;
+/** What a client sends to create a demo (before defaults and the productSlugs list are filled in). */
+export type CreateDemoInput = z.input<typeof createDemoBody>;
 
 /** Autosave payload while a demo runs. Every field is optional; only what is sent changes. */
 export const updateDemoBody = z

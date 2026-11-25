@@ -7,14 +7,14 @@ import { Button, Card, Chip, ErrorNote, SectionLabel, Spinner } from "../compone
 import { ContentIcon } from "../components/ContentIcon";
 import { DemoTimeline } from "../demo/DemoTimeline";
 import { CriteriaIqPocCard } from "../demo/CriteriaIqPocCard";
-import { productTitle } from "../demo/labels";
+import { planTitle } from "../demo/labels";
 import { summaryFor } from "../demo/summary";
 import { api, type Demo, type ProductPackage } from "../lib/api";
-import { useCatalog, useDemo, useProductPackage } from "../lib/queries";
+import { useCatalog, useDemo, useDemoPackage } from "../lib/queries";
 
 export function WrapUpPage({ id }: { id: string }) {
   const demo = useDemo(id);
-  const pkg = useProductPackage(demo.data?.productSlug);
+  const pkg = useDemoPackage(demo.data);
   if (demo.isError) return <ErrorNote error={demo.error} />;
   if (pkg.isError) return <ErrorNote error={pkg.error} />;
   if (!demo.data || !pkg.data) return <Spinner />;
@@ -119,7 +119,7 @@ function WrapUp({ demo, pkg }: { demo: Demo; pkg: ProductPackage }) {
         <div>
           <p className="flex items-center gap-2 text-sm text-muted">
             <ContentIcon {...pkg.product} size="xs" />
-            {productTitle(pkg.product)}
+            {planTitle(pkg)}
             {demo.prospectName && ` · ${demo.prospectName}`}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight">{done ? "Demo summary" : "Wrap up"}</h1>

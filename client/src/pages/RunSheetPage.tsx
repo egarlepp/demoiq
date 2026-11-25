@@ -2,13 +2,13 @@ import { ArrowLeft, Printer } from "lucide-react";
 import { personalise } from "@shared/personalise";
 import { ContentIcon } from "../components/ContentIcon";
 import { Button, ErrorNote, Spinner } from "../components/ui";
-import { painLabel, personaLabels, productTitle } from "../demo/labels";
-import { useCatalog, useDemo, useProductPackage } from "../lib/queries";
+import { painLabel, personaLabels, planTitle } from "../demo/labels";
+import { useCatalog, useDemo, useDemoPackage } from "../lib/queries";
 
 /** Printable run sheet: one page per demo for prep or for leaving with the AE. */
 export function RunSheetPage({ id }: { id: string }) {
   const demo = useDemo(id);
-  const pkg = useProductPackage(demo.data?.productSlug);
+  const pkg = useDemoPackage(demo.data);
   const catalog = useCatalog();
   if (demo.isError) return <ErrorNote error={demo.error} />;
   if (pkg.isError) return <ErrorNote error={pkg.error} />;
@@ -34,7 +34,7 @@ export function RunSheetPage({ id }: { id: string }) {
           <p className="text-xs tracking-wide text-muted uppercase">DemoIQ run sheet</p>
           <h1 className="flex items-center gap-3 text-2xl font-semibold">
             <ContentIcon {...p.product} size="md" />
-            {productTitle(p.product)}
+            {planTitle(p)}
           </h1>
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
             <dt className="text-muted">Prospect</dt>
@@ -51,6 +51,12 @@ export function RunSheetPage({ id }: { id: string }) {
             <dd>{personaLabels(catalog.data, d.personaSlugs).join(", ") || "Not specified"}</dd>
             <dt className="text-muted">Main pain</dt>
             <dd>{painLabel(catalog.data, d.painSlug) ?? "Not specified"}</dd>
+            {p.plan.meetingMinutes && (
+              <>
+                <dt className="text-muted">Meeting</dt>
+                <dd>{p.plan.meetingMinutes} min</dd>
+              </>
+            )}
             <dt className="text-muted">Plan</dt>
             <dd>
               {p.steps.length} steps, {totalMinutes} min
@@ -95,6 +101,18 @@ export function RunSheetPage({ id }: { id: string }) {
             </div>
           ))}
         </section>
+
+        {p.cut.some((c) => c.reason === "time") && (
+          <section className="break-inside-avoid">
+            <h2 className="mb-1 font-semibold">Left out to fit the meeting</h2>
+            <p className="text-muted">
+              {p.cut
+                .filter((c) => c.reason === "time")
+                .map((c) => `${c.step.title} (${c.step.durationMinutes} min)`)
+                .join(" · ")}
+            </p>
+          </section>
+        )}
 
         {p.product.closingQuestion && (
           <section className="break-inside-avoid">

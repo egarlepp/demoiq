@@ -1,4 +1,5 @@
 import type { ContentType } from "@shared/schema";
+import { STEP_ROLES, STEP_ROLE_LABELS } from "@shared/demo-plan";
 import type { SubField } from "./fields";
 
 /**
@@ -11,6 +12,7 @@ export type FieldSpec =
   | { name: string; label: string; kind: "textarea"; hint?: string; rows?: number; required?: boolean }
   | { name: string; label: string; kind: "number"; hint?: string; min: number; max: number }
   | { name: string; label: string; kind: "bool"; hint?: string }
+  | { name: string; label: string; kind: "select"; hint?: string; options: { value: string; label: string }[] }
   | { name: string; label: string; kind: "strings"; hint?: string; itemLabel: string; multiline?: boolean }
   | { name: string; label: string; kind: "products"; hint?: string }
   /** Edits `name` (a Lucide icon) and `colorField` (its colour) together. */
@@ -69,6 +71,13 @@ export const TYPE_SPECS: Record<ContentType, TypeSpec> = {
       { name: "icon", label: "Icon", kind: "icon", colorField: "iconColor", hint: "Shown in the step list and heading while demoing." },
       { name: "durationMinutes", label: "Planned minutes", kind: "number", min: 0, max: 120 },
       { name: "optional", label: "Optional step (can be skipped without a warning)", kind: "bool" },
+      {
+        name: "role",
+        label: "Place in a combined demo",
+        kind: "select",
+        options: STEP_ROLES.map((r) => ({ value: r, label: STEP_ROLE_LABELS[r] })),
+        hint: "When a demo covers several solutions, it uses one opening and one closing step, from the first solution chosen. Main steps are trimmed to fit the meeting length, optional ones first.",
+      },
       { name: "why", label: "Why this step matters", kind: "textarea", rows: 2 },
       { name: "talkTrack", label: "Talk track", kind: "strings", itemLabel: "Paragraph", multiline: true, hint: "Phrases like \"your environment\" become \"Acme's environment\" when the presenter enters a prospect name." },
       {
@@ -86,7 +95,7 @@ export const TYPE_SPECS: Record<ContentType, TypeSpec> = {
       { name: "keyPoints", label: "Key points", kind: "strings", itemLabel: "Point" },
       { name: "checkIn", label: "Check-in question", kind: "textarea", rows: 2 },
     ],
-    blank: { title: "", icon: null, iconColor: null, durationMinutes: 3, optional: false, why: "", talkTrack: [], doSteps: [], keyPoints: [], checkIn: "" },
+    blank: { title: "", icon: null, iconColor: null, durationMinutes: 3, optional: false, role: "core", why: "", talkTrack: [], doSteps: [], keyPoints: [], checkIn: "" },
   },
   discovery: {
     titleField: "question",

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { STEP_ROLES } from "./demo-plan";
 
 /**
  * The portable content format DemoIQ imports from (and, in a later step, exports to).
@@ -28,6 +29,7 @@ export const seedContentSchema = z.object({
           title: nonEmpty,
           durationMinutes: z.number().int().min(0).max(120),
           optional: z.boolean(),
+          role: z.enum(STEP_ROLES).default("core"),
           talkTrack: z.array(z.string()),
           doSteps: z.array(z.object({ action: z.string(), nav: z.string(), tip: z.string() })),
           keyPoints: z.array(z.string()),

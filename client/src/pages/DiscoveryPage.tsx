@@ -5,21 +5,21 @@ import { Redirect, useLocation } from "wouter";
 import { Button, Card, ErrorNote, SectionLabel, Spinner, cx } from "../components/ui";
 import { Insights } from "../demo/Insights";
 import { ContentIcon } from "../components/ContentIcon";
-import { productTitle } from "../demo/labels";
+import { planTitle } from "../demo/labels";
 import { api, type Demo } from "../lib/api";
-import { useDemo, useProductPackage } from "../lib/queries";
+import { useDemo, useDemoPackage } from "../lib/queries";
 import { useAutosave } from "../lib/useAutosave";
 
 export function DiscoveryPage({ id }: { id: string }) {
   const demo = useDemo(id);
-  const pkg = useProductPackage(demo.data?.productSlug);
+  const pkg = useDemoPackage(demo.data);
   if (demo.isError) return <ErrorNote error={demo.error} />;
   if (pkg.isError) return <ErrorNote error={pkg.error} />;
   if (!demo.data || !pkg.data) return <Spinner />;
   return <Discovery demo={demo.data} pkg={pkg.data} />;
 }
 
-function Discovery({ demo, pkg }: { demo: Demo; pkg: NonNullable<ReturnType<typeof useProductPackage>["data"]> }) {
+function Discovery({ demo, pkg }: { demo: Demo; pkg: NonNullable<ReturnType<typeof useDemoPackage>["data"]> }) {
   const [, navigate] = useLocation();
   const { save, flush } = useAutosave(demo.id);
   const [answers, setAnswers] = useState<Record<string, string>>(demo.discoveryAnswers);
@@ -51,7 +51,7 @@ function Discovery({ demo, pkg }: { demo: Demo; pkg: NonNullable<ReturnType<type
     <main className="grid gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-8">
       <div className="space-y-4">
         <div>
-          <p className="flex items-center gap-2 text-sm text-muted"><ContentIcon {...pkg.product} size="xs" />{productTitle(pkg.product)}{demo.prospectName && ` · ${demo.prospectName}`}</p>
+          <p className="flex items-center gap-2 text-sm text-muted"><ContentIcon {...pkg.product} size="xs" />{planTitle(pkg)}{demo.prospectName && ` · ${demo.prospectName}`}</p>
           <h1 className="text-2xl font-semibold tracking-tight">Quick discovery</h1>
           <p className="text-muted">About two minutes. Your answers shape which steps to emphasise and which objections to expect.</p>
         </div>

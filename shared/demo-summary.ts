@@ -9,6 +9,8 @@ export interface SummaryInput {
   pauseCount?: number;
   expectedOutcome?: string | null;
   demoType?: string | null;
+  /** The meeting length the plan was fitted to. */
+  meetingMinutes?: number | null;
   personaLabels: string[];
   painLabel: string | null;
   discovery: { question: string; answer: string }[];
@@ -35,6 +37,7 @@ export function buildDemoSummary(i: SummaryInput): string {
     `DemoIQ: ${i.productName}`,
     ...(i.demoType ? [`Demo type: ${i.demoType}`] : []),
     `Prospect: ${i.prospectName.trim() || "Not specified"}`,
+    ...(i.meetingMinutes ? [`Meeting length: ${i.meetingMinutes} min`] : []),
     `Date: ${i.date.toISOString().slice(0, 10)}`,
     `Duration: ${formatDuration(i.durationSeconds)}${
       i.pauseCount ? ` (paused ${i.pauseCount === 1 ? "once" : `${i.pauseCount} times`}, ${formatDuration(i.pausedSeconds ?? 0)}, not counted)` : ""

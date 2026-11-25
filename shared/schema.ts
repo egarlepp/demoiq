@@ -14,6 +14,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { StepRole } from "./demo-plan";
 import type { Role } from "./roles";
 import type { SsoProvider } from "./sso";
 
@@ -187,6 +188,8 @@ export const demoSteps = pgTable(
     title: text("title").notNull(),
     durationMinutes: integer("duration_minutes").notNull(),
     optional: boolean("optional").notNull().default(false),
+    /** "opening" and "closing" steps are used once in a demo that combines solutions (shared/demo-plan.ts). */
+    role: text("role").$type<StepRole>().notNull().default("core"),
     talkTrack: jsonb("talk_track").$type<string[]>().notNull().default([]),
     doSteps: jsonb("do_steps").$type<DoStep[]>().notNull().default([]),
     keyPoints: jsonb("key_points").$type<string[]>().notNull().default([]),
@@ -200,6 +203,7 @@ export const demoSteps = pgTable(
   (t) => [
     uniqueIndex("demo_steps_product_position_uq").on(t.productSlug, t.position),
     check("demo_steps_duration_ck", sql`${t.durationMinutes} between 0 and 120`),
+    check("demo_steps_role_ck", sql`${t.role} in ('opening', 'core', 'closing')`),
   ],
 );
 
@@ -439,6 +443,10 @@ export const demoSessions = pgTable(
     productSlug: text("product_slug")
       .notNull()
       .references(() => products.slug, { onDelete: "restrict", onUpdate: "cascade" }),
+    /** Every solution (component) the demo covers, in the order chosen; productSlug is the first. */
+    productSlugs: text("product_slugs").array().notNull().default(sql`'{}'::text[]`),
+    /** How long the meeting is (MEETING_LENGTHS); the plan is fitted to it. Null fits nothing. */
+    meetingMinutes: integer("meeting_minutes"),
     prospectName: text("prospect_name").notNull().default(""),
     painSlug: text("pain_slug"),
     personaSlugs: text("persona_slugs").array().notNull().default(sql`'{}'::text[]`),
@@ -485,6 +493,7 @@ export const demoSessions = pgTable(
   (t) => [
     check("demo_sessions_impactiq_ck", sql`${t.impactiqStatus} is null or ${t.impactiqStatus} in ('pending', 'logged', 'failed')`),
     index("demo_sessions_user_idx").on(t.userId, t.createdAt),
+    check("demo_sessions_meeting_ck", sql`${t.meetingMinutes} is null or ${t.meetingMinutes} in (30, 60, 90, 120)`),
     check("demo_sessions_status_ck", sql`${t.status} in ('in_progress', 'completed', 'abandoned')`),
   ],
 );

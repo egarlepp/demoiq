@@ -1,3 +1,4 @@
+import type { CutReason, MeetingLength, StepRole } from "@shared/demo-plan";
 import type { DemoStatus, DoStep, DiscoveryOption, CompetitorPoint, RescueQuery } from "@shared/schema";
 
 export class ApiError extends Error {
@@ -76,10 +77,12 @@ export interface Catalog {
 
 export interface Step {
   id: string;
+  productSlug: string;
   position: number;
   title: string;
   durationMinutes: number;
   optional: boolean;
+  role: StepRole;
   talkTrack: string[];
   doSteps: DoStep[];
   keyPoints: string[];
@@ -110,12 +113,27 @@ export interface CompetitorCard {
   points: CompetitorPoint[];
 }
 
+export type PackageProduct = CatalogProduct & { closingQuestion: string; resonatedOptions: string[] };
+
 export interface ProductPackage {
-  product: CatalogProduct & { closingQuestion: string; resonatedOptions: string[] };
+  product: PackageProduct;
   steps: Step[];
   discovery: DiscoveryQuestion[];
   objections: Objection[];
   competitors: CompetitorCard[];
+}
+
+/** A demo's merged plan across one or more solutions (GET /content/plan). */
+export interface DemoPackage extends ProductPackage {
+  /** Every solution in the demo, in the order chosen; `product` is the first. */
+  products: PackageProduct[];
+  cut: { step: Step; reason: CutReason }[];
+  plan: {
+    meetingMinutes: MeetingLength | null;
+    reserveMinutes: number;
+    budgetMinutes: number | null;
+    plannedMinutes: number;
+  };
 }
 
 export interface KbEntry {
@@ -130,6 +148,8 @@ export interface Demo {
   id: string;
   userId: string;
   productSlug: string;
+  productSlugs: string[];
+  meetingMinutes: MeetingLength | null;
   prospectName: string;
   painSlug: string | null;
   personaSlugs: string[];
@@ -189,6 +209,8 @@ export interface CriteriaIqOptions {
 export interface DemoListItem {
   id: string;
   productSlug: string;
+  /** Every solution in the demo; the name and icon are the first one's. */
+  productSlugs: string[];
   productName: string;
   productIcon: string | null;
   productIconColor: string | null;

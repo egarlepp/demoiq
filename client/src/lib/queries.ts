@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { api, type Catalog, type Demo, type DemoListItem, type KbEntry, type ProductPackage } from "./api";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import type { MeetingLength } from "@shared/demo-plan";
+import { api, type Catalog, type Demo, type DemoPackage, type DemoListItem, type KbEntry, type ProductPackage } from "./api";
 
 // Content changes rarely during a session; keep it cached so screens switch instantly.
 const CONTENT_STALE_MS = 5 * 60 * 1000;
@@ -15,11 +16,29 @@ export const useProductPackage = (slug: string | undefined) =>
     staleTime: CONTENT_STALE_MS,
   });
 
-export const useKb = (productSlug: string | undefined) =>
+/** The merged, time-fitted plan for these solutions (in order). Setup previews it; the demo screens run from it. */
+export const usePlan = (productSlugs: readonly string[], meetingMinutes: MeetingLength | null, { preview = false } = {}) =>
   useQuery({
-    queryKey: ["kb", productSlug],
-    queryFn: () => api<KbEntry[]>(`/content/kb?product=${encodeURIComponent(productSlug ?? "")}`),
-    enabled: Boolean(productSlug),
+    queryKey: ["plan", productSlugs.join(","), meetingMinutes],
+    queryFn: () =>
+      api<DemoPackage>(
+        `/content/plan?products=${productSlugs.map(encodeURIComponent).join(",")}${meetingMinutes ? `&minutes=${meetingMinutes}` : ""}`,
+      ),
+    enabled: productSlugs.length > 0,
+    staleTime: CONTENT_STALE_MS,
+    // While setup changes the choice, keep showing the last plan instead of flashing a spinner.
+    ...(preview && { placeholderData: keepPreviousData }),
+  });
+
+/** The plan a demo session runs from. Older demos have no productSlugs; they run their one solution. */
+export const useDemoPackage = (demo: Pick<Demo, "productSlug" | "productSlugs" | "meetingMinutes"> | undefined) =>
+  usePlan(demo ? (demo.productSlugs.length ? demo.productSlugs : [demo.productSlug]) : [], demo?.meetingMinutes ?? null);
+
+export const useKb = (productSlugs: readonly string[]) =>
+  useQuery({
+    queryKey: ["kb", productSlugs.join(",")],
+    queryFn: () => api<KbEntry[]>(`/content/kb?product=${productSlugs.map(encodeURIComponent).join(",")}`),
+    enabled: productSlugs.length > 0,
     staleTime: CONTENT_STALE_MS,
   });
 

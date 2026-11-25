@@ -7,19 +7,19 @@ import { personalise } from "@shared/personalise";
 import { ContentIcon } from "../components/ContentIcon";
 import { Modal } from "../components/Modal";
 import { Button, Card, ErrorNote, Kbd, Spinner, cx } from "../components/ui";
-import { productTitle } from "../demo/labels";
+import { planTitle } from "../demo/labels";
 import { QuickSearch, type SearchHit } from "../demo/QuickSearch";
 import { ToolsPanel, type ToolTab } from "../demo/ToolsPanel";
 import { pausedSecondsSoFar } from "../demo/summary";
 import { useStepClock } from "../demo/useStepClock";
 import { api, type Demo, type KbEntry, type ProductPackage, type Step } from "../lib/api";
-import { useDemo, useKb, useProductPackage } from "../lib/queries";
+import { useDemo, useKb, useDemoPackage } from "../lib/queries";
 import { useAutosave, type SaveState } from "../lib/useAutosave";
 
 export function RunPage({ id }: { id: string }) {
   const demo = useDemo(id);
-  const pkg = useProductPackage(demo.data?.productSlug);
-  const kb = useKb(demo.data?.productSlug);
+  const pkg = useDemoPackage(demo.data);
+  const kb = useKb(pkg.data?.products.map((p) => p.slug) ?? []);
   if (demo.isError) return <ErrorNote error={demo.error} />;
   if (pkg.isError) return <ErrorNote error={pkg.error} />;
   if (!demo.data || !pkg.data || !kb.data) return <Spinner label="Loading demo…" />;
@@ -266,7 +266,7 @@ function Runner({ demo, pkg, kb }: { demo: Demo; pkg: ProductPackage; kb: KbEntr
         <div className="flex min-w-0 items-center gap-3">
           <ContentIcon {...pkg.product} size="md" fallback="product" />
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{productTitle(pkg.product)}</p>
+            <p className="truncate text-sm font-semibold">{planTitle(pkg)}</p>
             <p className="truncate text-xs text-muted">{demo.prospectName || "Unnamed prospect"}</p>
           </div>
         </div>

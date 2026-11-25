@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { STEP_ROLES } from "./demo-plan";
 import { iconColor, iconName, imageDataUri, optional } from "./icons";
 import type { ContentType } from "./schema";
 
@@ -35,6 +36,7 @@ export const CONTENT_SCHEMAS = {
     title: req(300),
     durationMinutes: z.number().int().min(0).max(120),
     optional: z.boolean().default(false),
+    role: z.enum(STEP_ROLES).default("core"),
     talkTrack: list(30, 5000).default([]),
     doSteps: z.array(z.object({ action: req(500), nav: opt(1000).default(""), tip: opt(1000).default("") })).max(30).default([]),
     keyPoints: list(30, 500).default([]),

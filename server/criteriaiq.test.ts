@@ -16,6 +16,11 @@ import { createDb, runMigrations, type Db } from "./db";
 import { loadEnv } from "./env";
 
 const KEY = "ciq-key-" + "b".repeat(32);
+/** A 1x1 PNG. */
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg==",
+  "base64",
+);
 
 /** A fake CriteriaIQ. Requests are kept by externalRef, like the real one. */
 async function startFakeCriteriaIq() {
@@ -42,11 +47,14 @@ async function startFakeCriteriaIq() {
       data: {
         accounts,
         solutions: [
-          { id: 11, name: "Auditor" },
-          { id: 12, name: "Something Else" },
+          { id: 11, name: "Auditor", iconName: null, graphicUrl: "/api/files/system/solution-icons/auditor.png" },
+          { id: 12, name: "Something Else", iconName: "ShieldCheck", graphicUrl: null },
         ],
       },
     });
+  });
+  app.get("/api/files/system/solution-icons/auditor.png", (_req, res) => {
+    res.type("image/png").send(PNG);
   });
   app.post("/api/v1/evaluation-requests", (req, res) => {
     const body = req.body as { requesterEmail: string; customerId: number; solutionIds: number[]; externalRef: string };
@@ -256,5 +264,52 @@ describe.skipIf(!url)("CriteriaIQ POC requests", () => {
     const admin = await signIn("admin@example.com", "admin-password-123");
     expect((await admin.post(`/api/demos/${id}/criteriaiq`).send(VALID)).status).toBe(403);
     expect(ciq.posts).toHaveLength(0);
+  });
+  it("copies CriteriaIQ's graphics and icons onto the matching DemoIQ solutions", async () => {
+    const admin = await configure();
+    const view = (await admin.get("/api/admin/criteriaiq/icons")).body.data as {
+      solutions: { id: number; icon: string | null; hasGraphic: boolean }[];
+      products: { slug: string; name: string; match: number | null }[];
+    };
+    expect(view.solutions).toEqual([
+      { id: 11, name: "Auditor", icon: null, hasGraphic: true },
+      { id: 12, name: "Something Else", icon: "shield-check", hasGraphic: false },
+    ]);
+    const auditor = view.products.filter((p) => p.name.includes("Auditor"));
+    expect(auditor.length).toBeGreaterThan(1);
+    expect(auditor.every((p) => p.match === 11)).toBe(true);
+    const other = view.products.find((p) => !p.name.includes("Auditor"))!;
+    expect(other.match).toBeNull();
+
+    const res = await admin.post("/api/admin/criteriaiq/icons").send({
+      pairs: [
+        { productSlug: auditor[0]!.slug, solutionId: 11 },
+        { productSlug: other.slug, solutionId: 12 },
+        { productSlug: "no-such-solution", solutionId: 12 },
+        { productSlug: other.slug, solutionId: 99 },
+      ],
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.data.updated).toEqual([
+      { slug: auditor[0]!.slug, from: "graphic" },
+      { slug: other.slug, from: "icon" },
+    ]);
+    expect(res.body.data.skipped).toHaveLength(2);
+
+    const items = (await admin.get("/api/admin/content/product")).body.data as {
+      slug: string;
+      icon: string | null;
+      iconColor: string | null;
+      image: string | null;
+    }[];
+    expect(items.find((p) => p.slug === auditor[0]!.slug)!.image).toBe(`data:image/png;base64,${PNG.toString("base64")}`);
+    expect(items.find((p) => p.slug === other.slug)).toMatchObject({ icon: "shield-check", iconColor: "#2563eb", image: null });
+    // Each copy is a version the admin can restore.
+    const versions = (await admin.get(`/api/admin/content/product/${other.slug}/versions`)).body.data as { action: string }[];
+    expect(versions.map((v) => v.action)).toContain("icon-from-criteriaiq");
+
+    const se = await signIn("se@example.com", "se-password-1234");
+    expect((await se.get("/api/admin/criteriaiq/icons")).status).toBe(403);
+    expect((await admin.post("/api/admin/criteriaiq/icons").send({ pairs: [] })).status).toBe(400);
   });
 });

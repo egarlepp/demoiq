@@ -118,7 +118,7 @@ async function assertProducts(db: Db | Tx, slugs: string[]): Promise<void> {
   if (missing.length) throw new HttpError(400, "unknown_product", `Unknown products: ${missing.join(", ")}`);
 }
 
-async function recordVersion(tx: Tx, req: Request, type: ContentType, row: Row, action: string, keyName: "slug" | "id"): Promise<number> {
+export async function recordVersion(tx: Tx, req: Request, type: ContentType, row: Row, action: string, keyName: "slug" | "id"): Promise<number> {
   const contentId = String(row[keyName]);
   const [{ latest } = { latest: null }] = await tx
     .select({ latest: max(contentVersions.version) })
@@ -141,7 +141,7 @@ async function recordVersion(tx: Tx, req: Request, type: ContentType, row: Row, 
  * Items imported from the starter content have no history. Before their first change,
  * store the row as it was so the original can always be restored.
  */
-async function ensureBaseline(tx: Tx, type: ContentType, row: Row, keyName: "slug" | "id"): Promise<void> {
+export async function ensureBaseline(tx: Tx, type: ContentType, row: Row, keyName: "slug" | "id"): Promise<void> {
   const contentId = String(row[keyName]);
   const [existing] = await tx
     .select({ id: contentVersions.id })

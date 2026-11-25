@@ -42,9 +42,17 @@ export interface CriteriaIqOption {
   name: string;
 }
 
+/** A CriteriaIQ solution, with how CriteriaIQ draws it (CriteriaIQ 0.12.12+; older ones send neither). */
+export interface CriteriaIqSolution extends CriteriaIqOption {
+  /** Lucide icon name as CriteriaIQ saves it (PascalCase, like "ShieldCheck"), or null. */
+  iconName: string | null;
+  /** Path (or URL) of its uploaded graphic on CriteriaIQ, or null. Wins over iconName. */
+  graphicUrl: string | null;
+}
+
 export interface CriteriaIqOptions {
   accounts: CriteriaIqOption[];
-  solutions: CriteriaIqOption[];
+  solutions: CriteriaIqSolution[];
 }
 
 /** What the presenter fills in on the wrap-up page. */
@@ -144,6 +152,17 @@ function toOptions(list: unknown): CriteriaIqOption[] {
     .map((o) => ({ id: o.id, name: o.name }));
 }
 
+function toSolutions(list: unknown): CriteriaIqSolution[] {
+  if (!Array.isArray(list)) return [];
+  const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+  return list
+    .filter(
+      (o): o is { id: number; name: string; iconName?: unknown; graphicUrl?: unknown } =>
+        typeof o?.id === "number" && typeof o?.name === "string",
+    )
+    .map((o) => ({ id: o.id, name: o.name, iconName: str(o.iconName), graphicUrl: str(o.graphicUrl) }));
+}
+
 /** CriteriaIQ's active solutions, and its accounts matching `account` (2+ characters). */
 export async function getCriteriaIqOptions(cfg: CriteriaIqConfig, account = ""): Promise<CriteriaIqOptions> {
   const q = account.trim();
@@ -154,7 +173,7 @@ export async function getCriteriaIqOptions(cfg: CriteriaIqConfig, account = ""):
   );
   if (status !== 200 || !reply.data || typeof reply.data !== "object") throw describe(status, reply);
   const data = reply.data as { accounts?: unknown; solutions?: unknown };
-  return { accounts: toOptions(data.accounts), solutions: toOptions(data.solutions) };
+  return { accounts: toOptions(data.accounts), solutions: toSolutions(data.solutions) };
 }
 
 export async function createEvaluationRequest(

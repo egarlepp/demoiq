@@ -1,26 +1,55 @@
+import {
+  BarChart3,
+  BookOpen,
+  Boxes,
+  CircleHelp,
+  FileText,
+  KeyRound,
+  ListOrdered,
+  type LucideIcon,
+  MessageSquareWarning,
+  Plug,
+  ScrollText,
+  Swords,
+  Target,
+  UserRound,
+  Users,
+} from "lucide-react";
 import { useLocation, Link } from "wouter";
 import type { ReactNode } from "react";
 import { CONTENT_LABELS } from "@shared/admin-content";
-import { CONTENT_TYPES } from "@shared/schema";
+import { CONTENT_TYPES, type ContentType } from "@shared/schema";
 import { cx } from "../components/ui";
 import { inputClass } from "./fields";
 
 interface NavItem {
   href: string;
   label: string;
+  icon: LucideIcon;
 }
 
+const CONTENT_ICONS: Record<ContentType, LucideIcon> = {
+  product: Boxes,
+  step: ListOrdered,
+  discovery: CircleHelp,
+  objection: MessageSquareWarning,
+  competitor: Swords,
+  kb: BookOpen,
+  persona: UserRound,
+  pain: Target,
+};
+
 const SECTIONS: { title: string; items: NavItem[] }[] = [
-  { title: "Overview", items: [{ href: "/admin", label: "Usage" }] },
-  { title: "Content", items: CONTENT_TYPES.map((t) => ({ href: `/admin/content/${t}`, label: CONTENT_LABELS[t].many })) },
+  { title: "Overview", items: [{ href: "/admin", label: "Usage", icon: BarChart3 }] },
+  { title: "Content", items: CONTENT_TYPES.map((t) => ({ href: `/admin/content/${t}`, label: CONTENT_LABELS[t].many, icon: CONTENT_ICONS[t] })) },
   {
     title: "Settings",
     items: [
-      { href: "/admin/users", label: "Users" },
-      { href: "/admin/sign-in", label: "Sign-in" },
-      { href: "/admin/integrations", label: "Integrations" },
-      { href: "/admin/docs", label: "Documentation sources" },
-      { href: "/admin/audit", label: "Audit log" },
+      { href: "/admin/users", label: "Users", icon: Users },
+      { href: "/admin/sign-in", label: "Sign-in", icon: KeyRound },
+      { href: "/admin/integrations", label: "Integrations", icon: Plug },
+      { href: "/admin/docs", label: "Documentation sources", icon: FileText },
+      { href: "/admin/audit", label: "Audit log", icon: ScrollText },
     ],
   },
 ];
@@ -60,8 +89,12 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                     <Link
                       href={i.href}
                       aria-current={active ? "page" : undefined}
-                      className={cx("block rounded-md px-2 py-1.5 text-sm", active ? "bg-subtle font-medium text-text" : "text-muted hover:bg-subtle/60 hover:text-text")}
+                      className={cx(
+                        "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm",
+                        active ? "bg-subtle font-medium text-text" : "text-muted hover:bg-subtle/60 hover:text-text",
+                      )}
                     >
+                      <i.icon className={cx("size-4 shrink-0", active && "text-primary")} aria-hidden />
                       {i.label}
                     </Link>
                   </li>

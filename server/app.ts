@@ -21,6 +21,8 @@ import { demosRouter } from "./routes/demos";
 import { adminDocsRouter, docsSearchRouter } from "./routes/docs";
 import { adminCriteriaIqRouter } from "./routes/admin-criteriaiq";
 import { adminImpactIqRouter } from "./routes/admin-impactiq";
+import { adminTranscriptsRouter } from "./routes/admin-transcripts";
+import type { TranscriptEndpoints } from "./integrations/transcripts";
 import { adminAiRouter, rescueRouter } from "./routes/rescue";
 import type { AiEndpoints } from "./ai/client";
 import { SetupGate } from "./first-admin";
@@ -38,6 +40,8 @@ export interface AppDeps {
   aiEndpoints?: AiEndpoints;
   /** First-run setup code. index.ts passes the one it printed; tests pass a known one. */
   setup?: SetupGate;
+  /** Outreach and Microsoft sign-in URLs for the Demo Transcripts check, for tests. */
+  transcriptEndpoints?: TranscriptEndpoints;
 }
 
 export function createApp({
@@ -48,6 +52,7 @@ export function createApp({
   docSync = new DocSync(db, env),
   aiEndpoints = {},
   setup = new SetupGate(),
+  transcriptEndpoints,
 }: AppDeps): Express {
   const app = express();
   app.disable("x-powered-by");
@@ -99,6 +104,7 @@ export function createApp({
   app.use("/api/admin/ai", adminAiRouter(db, env, aiEndpoints));
   app.use("/api/admin/impactiq", adminImpactIqRouter(db, env));
   app.use("/api/admin/criteriaiq", adminCriteriaIqRouter(db, env));
+  app.use("/api/admin/transcripts", adminTranscriptsRouter(db, env, transcriptEndpoints));
   app.use("/api/admin", adminRouter(db, env.ENCRYPTION_KEY));
   app.use("/api", () => {
     throw new HttpError(404, "not_found", "No such API route");

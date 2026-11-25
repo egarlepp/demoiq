@@ -20,7 +20,7 @@ const domain = z
   .toLowerCase()
   .regex(/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/, "must be a domain like example.com");
 
-/** What an admin saves on the Sign-in settings page. A blank client secret keeps the saved one. */
+/** What an admin saves in the Okta or Entra ID card on Admin → Integrations. A blank client secret keeps the saved one. */
 export const ssoConfigBody = z.object({
   enabled: z.boolean(),
   issuerUrl: z.string().trim().max(500).default(""),

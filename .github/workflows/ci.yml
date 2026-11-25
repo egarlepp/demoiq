@@ -31,5 +31,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - name: Version bumped, with release notes
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags --depth=1 origin "+refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF"
+          npm run check:version -- "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}
       - run: npm test
       - run: npm run build

@@ -1,0 +1,87 @@
+/**
+ * DemoIQ's release notes, newest first. The version chip beside the DemoIQ name opens them as What's new.
+ *
+ * Every PR bumps the version in package.json and adds an entry here whose version matches it
+ * (shared/changelog.test.ts and `npm run check:version` enforce both). Same categories as ImpactIQ
+ * and CriteriaIQ.
+ */
+export const CHANGELOG_CATEGORIES = ["security", "feature", "improvement", "fix"] as const;
+export type ChangelogCategory = (typeof CHANGELOG_CATEGORIES)[number];
+
+export const CHANGELOG_CATEGORY_LABELS: Record<ChangelogCategory, string> = {
+  security: "Security & Compliance",
+  feature: "New Features",
+  improvement: "Improvements",
+  fix: "Fixes",
+};
+
+export interface ChangelogItem {
+  category: ChangelogCategory;
+  text: string;
+}
+
+export interface ChangelogEntry {
+  version: string;
+  /** yyyy-MM-dd */
+  date: string;
+  /** 1–4 short bullets. */
+  highlights: ChangelogItem[];
+}
+
+export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "0.27.0",
+    date: "2026-11-25",
+    highlights: [
+      { category: "feature", text: "Click the version beside the DemoIQ name to see what's new in each release." },
+      { category: "improvement", text: "Every change now ships with a new version number and release notes." },
+      { category: "improvement", text: "The POC card and CriteriaIQ settings now say project request, as CriteriaIQ does, instead of evaluation request." },
+    ],
+  },
+  {
+    version: "0.26.0",
+    date: "2026-11-25",
+    highlights: [
+      {
+        category: "feature",
+        text: "Import solutions and their components from CriteriaIQ (Admin › Integrations › CriteriaIQ). New ones arrive as drafts with the solution's icon.",
+      },
+      { category: "feature", text: "Copy solution icons from CriteriaIQ, so both apps show the same pictures." },
+      {
+        category: "feature",
+        text: "Combine several components in one demo, and fit the plan to a 30, 60, 90 or 120 minute meeting.",
+      },
+      {
+        category: "improvement",
+        text: "Sign-in settings moved into Integrations, beside a new Demo Transcripts card for Gong, Kaia and Microsoft Teams.",
+      },
+    ],
+  },
+  {
+    version: "0.25.0",
+    date: "2026-11-24",
+    highlights: [
+      { category: "feature", text: "Request a POC from a demo, and pause, audit and record the outcome of a demo." },
+      { category: "feature", text: "Demo types come from ImpactIQ, and a demo can have several expected outcomes." },
+      { category: "improvement", text: "Solution, Solution type and Component now use the same words as CriteriaIQ." },
+      { category: "improvement", text: "The version now shows beside the DemoIQ name." },
+    ],
+  },
+];
+
+/** A release's bullets grouped by category, in display order, without empty groups. */
+export function groupChangelogItems(items: readonly ChangelogItem[]): { category: ChangelogCategory; items: ChangelogItem[] }[] {
+  return CHANGELOG_CATEGORIES.map((category) => ({ category, items: items.filter((i) => i.category === category) })).filter(
+    (g) => g.items.length > 0,
+  );
+}
+
+/** Compares two x.y.z versions: negative when a < b, 0 when equal, positive when a > b. Null when either isn't x.y.z. */
+export function compareVersions(a: string, b: string): number | null {
+  const parse = (v: string) => (/^\d+\.\d+\.\d+$/.test(v) ? v.split(".").map(Number) : null);
+  const x = parse(a);
+  const y = parse(b);
+  if (!x || !y) return null;
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i]! - y[i]!;
+  return 0;
+}

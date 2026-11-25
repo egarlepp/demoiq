@@ -84,6 +84,11 @@ function CopyIconsDialog({ onClose }: { onClose: () => void }) {
           <Spinner />
         ) : data.isError ? (
           <ErrorNote error={data.error} />
+        ) : data.data.solutions.length === 0 ? (
+          <p className="flex items-start gap-1.5 text-sm text-danger" role="alert">
+            <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+            CriteriaIQ sent no solutions. Check that CriteriaIQ has active solutions, and that its Demo Mode matches: API keys only see demo solutions while Demo Mode is on, and only real ones while it's off.
+          </p>
         ) : copy.data ? (
           <div className="space-y-2 text-sm" role="status">
             <p className="flex items-center gap-1.5 text-success">

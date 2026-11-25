@@ -30,6 +30,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.27.1",
+    date: "2026-11-25",
+    highlights: [
+      {
+        category: "security",
+        text: "Updated a build-time tool (esbuild, used by the database tools) to a version without a known development-server flaw.",
+      },
+    ],
+  },
+  {
     version: "0.27.0",
     date: "2026-11-25",
     highlights: [

@@ -4,16 +4,12 @@ import { Link, useLocation } from "wouter";
 import type { Me } from "../lib/api";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { cx } from "./ui";
+import { VersionChip } from "./WhatsNew";
 
 export function Logo() {
   return (
-    <span className="flex items-baseline gap-1.5">
-      <span className="text-lg font-semibold tracking-tight">
-        Demo<span className="text-primary">IQ</span>
-      </span>
-      <span className="font-mono text-[10px] leading-none text-muted" aria-label={`version ${__APP_VERSION__}`}>
-        v{__APP_VERSION__}
-      </span>
+    <span className="text-lg font-semibold tracking-tight">
+      Demo<span className="text-primary">IQ</span>
     </span>
   );
 }
@@ -31,9 +27,12 @@ export function AppShell({ me, onSignOut, children }: { me: Me; onSignOut: () =>
       <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6">
-            <Link href="/" className="rounded focus-visible:outline-2 focus-visible:outline-primary">
-              <Logo />
-            </Link>
+            <span className="flex items-baseline gap-1">
+              <Link href="/" className="rounded focus-visible:outline-2 focus-visible:outline-primary">
+                <Logo />
+              </Link>
+              <VersionChip />
+            </span>
             <nav className="flex gap-1" aria-label="Main">
               {[...NAV, ...(me.role === "admin" ? [ADMIN_NAV] : [])].map((n) => {
                 const active = n.href === "/" ? location === "/" || location.startsWith("/demo") : location.startsWith(n.href);

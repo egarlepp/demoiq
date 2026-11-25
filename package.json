@@ -1,6 +1,6 @@
 {
   "name": "demoiq",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "description": "DemoIQ: guided product demos, discovery and objection handling for SEs and sales reps.",
   "type": "module",
   "private": true,
@@ -13,6 +13,7 @@
     "build": "vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outfile=dist/server/index.js",
     "start": "NODE_ENV=production node dist/server/index.js",
     "check": "tsc --noEmit",
+    "check:version": "tsx scripts/check-version-bump.ts",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx server/scripts/migrate.ts",

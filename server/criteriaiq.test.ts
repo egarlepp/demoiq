@@ -47,8 +47,19 @@ async function startFakeCriteriaIq() {
       data: {
         accounts,
         solutions: [
-          { id: 11, name: "Auditor", iconName: null, graphicUrl: "/api/files/system/solution-icons/auditor.png" },
-          { id: 12, name: "Something Else", iconName: "ShieldCheck", graphicUrl: null },
+          {
+            id: 11,
+            name: "Netwrix Auditor",
+            iconName: null,
+            graphicUrl: "/api/files/system/solution-icons/auditor.png",
+            solutionType: "Solution",
+            description: "Change auditing",
+            components: [
+              { id: 1, name: "Entra ID", description: "Entra ID changes" },
+              { id: 2, name: "SharePoint", description: "SharePoint permissions" },
+            ],
+          },
+          { id: 12, name: "Something Else", iconName: "ShieldCheck", graphicUrl: null, description: "Other things" },
         ],
       },
     });
@@ -199,7 +210,7 @@ describe.skipIf(!url)("CriteriaIQ POC requests", () => {
     expect(short.body.data).toMatchObject({
       configured: true,
       accounts: [],
-      solutions: [{ id: 11, name: "Auditor" }, { id: 12 }],
+      solutions: [{ id: 11, name: "Netwrix Auditor" }, { id: 12 }],
     });
     const res = await se.get(`/api/demos/${id}/criteriaiq/options?account=acme`);
     expect(res.body.data.accounts).toEqual([{ id: 5, name: "Acme Corp" }]);
@@ -272,7 +283,7 @@ describe.skipIf(!url)("CriteriaIQ POC requests", () => {
       products: { slug: string; name: string; match: number | null }[];
     };
     expect(view.solutions).toEqual([
-      { id: 11, name: "Auditor", icon: null, hasGraphic: true },
+      { id: 11, name: "Netwrix Auditor", icon: null, hasGraphic: true },
       { id: 12, name: "Something Else", icon: "shield-check", hasGraphic: false },
     ]);
     const auditor = view.products.filter((p) => p.name.includes("Auditor"));
@@ -311,5 +322,88 @@ describe.skipIf(!url)("CriteriaIQ POC requests", () => {
     const se = await signIn("se@example.com", "se-password-1234");
     expect((await se.get("/api/admin/criteriaiq/icons")).status).toBe(403);
     expect((await admin.post("/api/admin/criteriaiq/icons").send({ pairs: [] })).status).toBe(400);
+  });
+
+  it("imports CriteriaIQ's solutions and components, and links them so a second import updates", async () => {
+    const admin = await configure();
+    type View = {
+      items: { ref: string; kind: string; family: string; moduleLabel: string | null; match: string | null }[];
+    };
+    const view = (await admin.get("/api/admin/criteriaiq/import")).body.data as View;
+    expect(view.items.map((i) => [i.ref, i.kind, i.moduleLabel, i.match])).toEqual([
+      ["component:11:1", "component", "Entra ID", "entraid"],
+      ["component:11:2", "component", "SharePoint", null],
+      ["solution:12", "solution", null, null],
+    ]);
+
+    const res = await admin.post("/api/admin/criteriaiq/import").send({
+      items: [
+        { ref: "component:11:1", target: "entraid" },
+        { ref: "component:11:2", target: "new" },
+        { ref: "solution:12", target: "new" },
+        { ref: "component:11:9", target: "new" },
+      ],
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.data.updated).toEqual([{ ref: "component:11:1", slug: "entraid" }]);
+    expect(res.body.data.created).toEqual([
+      { ref: "component:11:2", slug: "netwrix-auditor-sharepoint" },
+      { ref: "solution:12", slug: "something-else" },
+    ]);
+    expect(res.body.data.skipped).toEqual([{ ref: "component:11:9", reason: "CriteriaIQ no longer lists it." }]);
+
+    const items = (await admin.get("/api/admin/content/product")).body.data as Record<string, unknown>[];
+    const png = `data:image/png;base64,${PNG.toString("base64")}`;
+    expect(items.find((p) => p.slug === "netwrix-auditor-sharepoint")).toMatchObject({
+      name: "Netwrix Auditor — SharePoint",
+      family: "Netwrix Auditor",
+      moduleLabel: "SharePoint",
+      tagline: "SharePoint permissions",
+      image: png,
+      status: "draft",
+      criteriaiqRef: "component:11:2",
+    });
+    expect(items.find((p) => p.slug === "something-else")).toMatchObject({
+      moduleLabel: null,
+      icon: "shield-check",
+      iconColor: "#2563eb",
+      image: null,
+      status: "draft",
+    });
+    // An existing solution keeps its name and tagline, and takes its solution's picture.
+    expect(items.find((p) => p.slug === "entraid")).toMatchObject({
+      name: "Netwrix Auditor — Entra ID",
+      image: png,
+      criteriaiqRef: "component:11:1",
+    });
+
+    // Importing again updates the linked solutions instead of adding more.
+    const again = await admin.post("/api/admin/criteriaiq/import").send({
+      items: [{ ref: "component:11:2", target: "new" }],
+    });
+    expect(again.body.data.created).toEqual([]);
+    expect(again.body.data.updated).toEqual([{ ref: "component:11:2", slug: "netwrix-auditor-sharepoint" }]);
+    expect(((await admin.get("/api/admin/criteriaiq/import")).body.data as View).items.map((i) => i.match)).toEqual([
+      "entraid",
+      "netwrix-auditor-sharepoint",
+      "something-else",
+    ]);
+    // A DemoIQ solution already linked to another item isn't relinked.
+    const clash = await admin.post("/api/admin/criteriaiq/import").send({ items: [{ ref: "solution:12", target: "entraid" }] });
+    expect(clash.body.data.skipped[0].reason).toMatch(/already linked/);
+
+    const versions = (await admin.get("/api/admin/content/product/entraid/versions")).body.data as { action: string }[];
+    expect(versions.map((v) => v.action)).toContain("import-from-criteriaiq");
+
+    const bad = await admin.post("/api/admin/criteriaiq/import").send({
+      items: [
+        { ref: "component:11:1", target: "auditor" },
+        { ref: "component:11:2", target: "auditor" },
+      ],
+    });
+    expect(bad.status).toBe(400);
+    expect((await admin.post("/api/admin/criteriaiq/import").send({ items: [{ ref: "nope", target: "new" }] })).status).toBe(400);
+    const se = await signIn("se@example.com", "se-password-1234");
+    expect((await se.get("/api/admin/criteriaiq/import")).status).toBe(403);
   });
 });

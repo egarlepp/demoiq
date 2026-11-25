@@ -1,6 +1,6 @@
 {
   "name": "demoiq",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "description": "DemoIQ: guided product demos, discovery and objection handling for SEs and sales reps.",
   "type": "module",
   "private": true,

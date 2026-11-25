@@ -169,7 +169,7 @@ export function CriteriaIqPocCard({
             <FlaskConical className="size-4 text-primary" aria-hidden /> Request a POC in CriteriaIQ
           </h2>
           <p className="text-sm text-muted">
-            The next step is a POC or trial. This files an evaluation request under your name and tells the account
+            The next step is a POC or trial. This files a project request under your name and tells the account
             team.
           </p>
         </div>

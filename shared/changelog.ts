@@ -35,6 +35,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     highlights: [
       { category: "feature", text: "Click the version beside the DemoIQ name to see what's new in each release." },
       { category: "improvement", text: "Every change now ships with a new version number and release notes." },
+      { category: "improvement", text: "The POC card and CriteriaIQ settings now say project request, as CriteriaIQ does, instead of evaluation request." },
     ],
   },
   {

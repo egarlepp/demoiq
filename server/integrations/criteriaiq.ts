@@ -1,5 +1,5 @@
 /**
- * Turns a "POC or trial" next step into a CriteriaIQ evaluation request. CriteriaIQ's API
+ * Turns a "POC or trial" next step into a CriteriaIQ project request (stored there as an evaluation request). CriteriaIQ's API
  * (/api/v1/evaluation-requests, a key with the evaluation-requests:write scope) files the request
  * for the presenter, matched by email, and tells the account's rep and engineer. CriteriaIQ's
  * own team turns the request into a project.
@@ -119,7 +119,7 @@ function describe(status: number, reply: Reply, email?: string): CriteriaIqError
       true,
     );
   }
-  if (status === 404) return new CriteriaIqError("This CriteriaIQ doesn't have the evaluation request API yet.", true);
+  if (status === 404) return new CriteriaIqError("This CriteriaIQ doesn't have the project request API yet.", true);
   if (status === 429) return new CriteriaIqError("CriteriaIQ's rate limit was reached. Try again in a minute.");
   return new CriteriaIqError(`CriteriaIQ returned ${status}.`);
 }

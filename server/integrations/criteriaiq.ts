@@ -48,6 +48,15 @@ export interface CriteriaIqSolution extends CriteriaIqOption {
   iconName: string | null;
   /** Path (or URL) of its uploaded graphic on CriteriaIQ, or null. Wins over iconName. */
   graphicUrl: string | null;
+  /** The solution's type and description, or null (CriteriaIQ sends them from the version that lists components). */
+  solutionType: string | null;
+  description: string | null;
+  /** Its active components, by name. Empty from a CriteriaIQ that doesn't list them yet. */
+  components: CriteriaIqComponent[];
+}
+
+export interface CriteriaIqComponent extends CriteriaIqOption {
+  description: string | null;
 }
 
 export interface CriteriaIqOptions {
@@ -106,7 +115,7 @@ function describe(status: number, reply: Reply, email?: string): CriteriaIqError
     return new CriteriaIqError("CriteriaIQ refused the API key. Check it under Admin → Integrations.", true);
   if (status === 403) {
     return new CriteriaIqError(
-      "The CriteriaIQ key needs the evaluation-requests:write scope. Create one in CriteriaIQ under Integrations → n8n with the DemoIQ preset.",
+      "The CriteriaIQ key needs the evaluation-requests:write scope. Create one in CriteriaIQ under Admin › Integrations › API Keys with the DemoIQ preset.",
       true,
     );
   }
@@ -152,15 +161,26 @@ function toOptions(list: unknown): CriteriaIqOption[] {
     .map((o) => ({ id: o.id, name: o.name }));
 }
 
+const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+const isOption = (o: unknown): o is { id: number; name: string } & Record<string, unknown> =>
+  typeof (o as { id?: unknown } | null)?.id === "number" && typeof (o as { name?: unknown }).name === "string";
+
+function toComponents(list: unknown): CriteriaIqComponent[] {
+  if (!Array.isArray(list)) return [];
+  return list.filter(isOption).map((c) => ({ id: c.id, name: c.name.trim(), description: str(c.description) }));
+}
+
 function toSolutions(list: unknown): CriteriaIqSolution[] {
   if (!Array.isArray(list)) return [];
-  const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
-  return list
-    .filter(
-      (o): o is { id: number; name: string; iconName?: unknown; graphicUrl?: unknown } =>
-        typeof o?.id === "number" && typeof o?.name === "string",
-    )
-    .map((o) => ({ id: o.id, name: o.name, iconName: str(o.iconName), graphicUrl: str(o.graphicUrl) }));
+  return list.filter(isOption).map((o) => ({
+    id: o.id,
+    name: o.name,
+    iconName: str(o.iconName),
+    graphicUrl: str(o.graphicUrl),
+    solutionType: str(o.solutionType),
+    description: str(o.description),
+    components: toComponents(o.components),
+  }));
 }
 
 /** CriteriaIQ's active solutions, and its accounts matching `account` (2+ characters). */

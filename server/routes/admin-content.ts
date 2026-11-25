@@ -87,8 +87,8 @@ const REGISTRY: Record<ContentType, Entry> = {
 const IMMUTABLE = ["slug", "productSlug"] as const;
 /** Row fields that are not content and are never restored from a snapshot. */
 const SYSTEM_FIELDS = new Set(["id", "slug", "productSlug", "position", "sortOrder", "createdAt", "updatedAt", "updatedBy", "ownerId"]);
-/** Restoring brings back content only; publish state and review stamp stay as they are now. */
-const NOT_RESTORED = new Set([...SYSTEM_FIELDS, "status", "reviewedAt"]);
+/** Restoring brings back content only; publish state, review stamp and the CriteriaIQ link stay as they are now. */
+const NOT_RESTORED = new Set([...SYSTEM_FIELDS, "status", "reviewedAt", "criteriaiqRef"]);
 
 const typeParam = z.enum(CONTENT_TYPES);
 const keyParam = z.string().trim().min(1).max(100);

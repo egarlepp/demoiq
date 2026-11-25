@@ -29,6 +29,7 @@ import { Button, Card, ErrorNote, Spinner, cx } from "../components/ui";
 import { api } from "../lib/api";
 import { useSettings, type SettingView } from "./adminApi";
 import { CriteriaIqIcons } from "./CriteriaIqIcons";
+import { CriteriaIqImport } from "./CriteriaIqImport";
 import { inputClass } from "./fields";
 import { SsoProviderForm } from "./SsoProviderForm";
 import { formatDate } from "./format";
@@ -547,11 +548,12 @@ export function SettingsPage() {
       <IntegrationCard
         icon={ClipboardCheck}
         name="CriteriaIQ"
-        description='When a demo ends with "POC or trial", the presenter can file a CriteriaIQ evaluation request from the wrap-up page (matched by email). CriteriaIQ tells the account team, and its team turns the request into a project. The key comes from CriteriaIQ: Integrations → n8n, DemoIQ preset (scope evaluation-requests:write).'
+        description='When a demo ends with "POC or trial", the presenter can file a CriteriaIQ evaluation request from the wrap-up page (matched by email). CriteriaIQ tells the account team, and its team turns the request into a project. The key comes from CriteriaIQ: Admin › Integrations › API Keys, “Evaluation requests only (DemoIQ)” preset (scope evaluation-requests:write).'
         status={ciqStatus}
       >
         {rowsFor(all, "criteriaiq.")}
         <CriteriaIqTest />
+        <CriteriaIqImport ready={isSet(all, "criteriaiq.baseUrl") && isSet(all, "criteriaiq.apiKey")} />
         <CriteriaIqIcons ready={isSet(all, "criteriaiq.baseUrl") && isSet(all, "criteriaiq.apiKey")} />
       </IntegrationCard>
 

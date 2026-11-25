@@ -168,8 +168,13 @@ export const products = pgTable("products", {
   iconColor: text("icon_color"),
   image: text("image"),
   sortOrder: integer("sort_order").notNull().default(0),
+  /**
+   * The CriteriaIQ item this was imported from or linked to: "solution:<id>" or
+   * "component:<solution id>:<component id>". Null for solutions made only in DemoIQ.
+   */
+  criteriaiqRef: text("criteriaiq_ref"),
   ...contentMeta,
-});
+}, (t) => [uniqueIndex("products_criteriaiq_ref_uq").on(t.criteriaiqRef)]);
 
 export interface DoStep {
   action: string;

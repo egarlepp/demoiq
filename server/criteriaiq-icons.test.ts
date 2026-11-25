@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fetchSolutionGraphic, lucideKebab, matchSolution } from "./integrations/criteriaiq-icons";
 
-const sol = (id: number, name: string) => ({ id, name, iconName: null, graphicUrl: null });
+const sol = (id: number, name: string) => ({ id, name, iconName: null, graphicUrl: null, solutionType: null, description: null, components: [] });
 
 describe("lucideKebab", () => {
   it("turns CriteriaIQ's PascalCase names into lucide's kebab-case", () => {

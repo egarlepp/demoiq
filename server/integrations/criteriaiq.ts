@@ -115,7 +115,7 @@ function describe(status: number, reply: Reply, email?: string): CriteriaIqError
     return new CriteriaIqError("CriteriaIQ refused the API key. Check it under Admin → Integrations.", true);
   if (status === 403) {
     return new CriteriaIqError(
-      "The CriteriaIQ key needs the evaluation-requests:write scope. Create one in CriteriaIQ under Admin › Integrations › API Keys with the DemoIQ preset.",
+      "This CriteriaIQ key can't be used by DemoIQ. In CriteriaIQ, go to Admin › Integrations › API Keys and create a key with the “Project requests only (DemoIQ)” preset (it may say Evaluation or POC, after CriteriaIQ's Terminology setting). Read and write keys don't include it.",
       true,
     );
   }

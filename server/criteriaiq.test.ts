@@ -197,7 +197,7 @@ describe.skipIf(!url)("CriteriaIQ POC requests", () => {
     expect((await admin.post("/api/admin/criteriaiq/test")).body.data).toEqual({ ok: true, solutions: 2 });
     expect(ciq.posts).toHaveLength(0);
     ciq.setMode("no_scope");
-    expect((await admin.post("/api/admin/criteriaiq/test")).body.data.message).toContain("evaluation-requests:write");
+    expect((await admin.post("/api/admin/criteriaiq/test")).body.data.message).toContain("Project requests only (DemoIQ)");
     const se = await signIn("se@example.com", "se-password-1234");
     expect((await se.post("/api/admin/criteriaiq/test")).status).toBe(403);
   });

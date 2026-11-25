@@ -129,7 +129,7 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
             )}
           </div>
         ) : items.length === 0 ? (
-          <p className="text-sm text-muted">CriteriaIQ has no active solutions to import.</p>
+          <p className="text-sm text-muted">CriteriaIQ sent no solutions. Check that CriteriaIQ has active solutions, and that its Demo Mode matches: API keys only see demo solutions while Demo Mode is on, and only real ones while it's off.</p>
         ) : (
           <div className="max-h-[55vh] space-y-3 overflow-y-auto">
             {groups.map((group) => {

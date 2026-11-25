@@ -30,6 +30,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.27.2",
+    date: "2026-11-25",
+    highlights: [
+      {
+        category: "fix",
+        text: "Copy icons and Import solutions now say when CriteriaIQ sends no solutions, instead of showing empty lists.",
+      },
+      {
+        category: "fix",
+        text: "When the CriteriaIQ key is the wrong kind, the message names the preset to pick and says Read and write keys don't work.",
+      },
+    ],
+  },
+  {
     version: "0.27.1",
     date: "2026-11-25",
     highlights: [

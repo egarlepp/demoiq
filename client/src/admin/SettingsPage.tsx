@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
+  AudioLines,
   BookOpen,
   CheckCircle2,
   ChevronDown,
@@ -18,11 +19,17 @@ import {
 import { useId, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import type { DocSourceView } from "@shared/doc-sources";
+import {
+  TRANSCRIPT_PROVIDERS,
+  TRANSCRIPT_PROVIDER_LABELS,
+  type TranscriptProvider,
+} from "@shared/settings-registry";
 import type { SsoConfigView } from "@shared/sso";
 import { Button, Card, ErrorNote, Spinner, cx } from "../components/ui";
 import { api } from "../lib/api";
 import { useSettings, type SettingView } from "./adminApi";
 import { inputClass } from "./fields";
+import { SsoProviderForm } from "./SsoProviderForm";
 import { formatDate } from "./format";
 
 const PLACEHOLDERS: Record<string, string> = {
@@ -30,6 +37,9 @@ const PLACEHOLDERS: Record<string, string> = {
   "impactiq.apiKey": "iqk_…",
   "impactiq.activityType": "Demo",
   "criteriaiq.baseUrl": "https://criteriaiq.example.com",
+  "transcripts.gong.baseUrl": "https://us-12345.api.gong.io (blank: https://api.gong.io)",
+  "transcripts.teams.tenantId": "GUID or acme.com",
+  "transcripts.teams.clientId": "00000000-0000-0000-0000-000000000000",
 };
 
 const SELECT_OPTIONS: Record<string, { value: string; label: string }[]> = {
@@ -124,6 +134,103 @@ function CriteriaIqTest() {
           </span>
         ))}
       {test.isError && <ErrorNote error={test.error} />}
+    </div>
+  );
+}
+
+interface TranscriptsTestResult {
+  ok: boolean;
+  message?: string;
+}
+
+function TranscriptsTest() {
+  const qc = useQueryClient();
+  const test = useMutation({
+    mutationFn: () => api<TranscriptsTestResult>("/admin/transcripts/test", { method: "POST" }),
+    // A Kaia check saves the refresh token Outreach sent back.
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "settings"] }),
+  });
+  return (
+    <div className="flex flex-wrap items-center gap-3 py-3">
+      <Button type="button" size="sm" onClick={() => test.mutate()} disabled={test.isPending}>
+        {test.isPending ? "Testing…" : "Test connection"}
+      </Button>
+      {test.data &&
+        (test.data.ok ? (
+          <span className="flex items-center gap-1.5 text-sm text-success" role="status">
+            <CheckCircle2 className="size-4" aria-hidden /> {test.data.message}
+          </span>
+        ) : (
+          <span className="flex items-start gap-1.5 text-sm text-danger" role="alert">
+            <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden /> {test.data.message}
+          </span>
+        ))}
+      {test.isError && <ErrorNote error={test.error} />}
+    </div>
+  );
+}
+
+const TRANSCRIPT_SETUP: Record<TranscriptProvider, string> = {
+  gong: "In Gong, go to Company settings → Ecosystem → API and create an access key. Gong shows the API URL for your account next to it; leave the URL blank to use https://api.gong.io.",
+  kaia: "Kaia records calls in Outreach. Create an Outreach OAuth app with the call read scopes, authorize it once as an Outreach admin, and paste the app id, app secret and refresh token here. DemoIQ keeps the refresh token current each time it connects.",
+  teams:
+    "In Microsoft Entra ID, register an app (a separate one from sign-in is fine), create a client secret, and add the Microsoft Graph application permission OnlineMeetingTranscript.Read.All with admin consent. Teams keeps transcripts only for meetings where transcription was turned on.",
+};
+
+const isTranscriptProvider = (v: unknown): v is TranscriptProvider =>
+  (TRANSCRIPT_PROVIDERS as readonly unknown[]).includes(v);
+
+/** Choose one provider; saving happens on the click, and that provider's fields appear below. */
+function TranscriptProviderPicker({ current }: { current: TranscriptProvider | null }) {
+  const qc = useQueryClient();
+  const save = useMutation({
+    mutationFn: (value: TranscriptProvider | null) =>
+      api<SettingView>("/admin/settings/transcripts.provider", { method: "PUT", body: { value } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin", "settings"] }),
+  });
+  const choices: { value: TranscriptProvider | null; label: string }[] = [
+    ...TRANSCRIPT_PROVIDERS.map((p) => ({ value: p, label: TRANSCRIPT_PROVIDER_LABELS[p] })),
+    { value: null, label: "None" },
+  ];
+  return (
+    <div className="py-3">
+      <p id="transcripts-provider-label" className="text-sm font-medium">
+        Provider
+      </p>
+      <p className="mt-0.5 text-xs text-muted">DemoIQ reads transcripts from one provider at a time.</p>
+      <div role="radiogroup" aria-labelledby="transcripts-provider-label" className="mt-2 flex flex-wrap gap-2">
+        {choices.map((c) => {
+          const selected = c.value === current;
+          return (
+            <button
+              key={c.label}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              disabled={save.isPending}
+              onClick={() => !selected && save.mutate(c.value)}
+              className={cx(
+                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors",
+                selected
+                  ? "border-primary bg-primary text-primary-text"
+                  : "border-border hover:bg-subtle disabled:opacity-60",
+              )}
+            >
+              {selected ? (
+                <CheckCircle2 className="size-4" aria-hidden />
+              ) : (
+                <CircleDashed className="size-4" aria-hidden />
+              )}
+              {c.label}
+            </button>
+          );
+        })}
+      </div>
+      {save.isError && (
+        <div className="mt-2">
+          <ErrorNote error={save.error} />
+        </div>
+      )}
     </div>
   );
 }
@@ -352,6 +459,21 @@ export function SettingsPage() {
     isSet(all, "criteriaiq.baseUrl") || isSet(all, "criteriaiq.apiKey"),
   );
 
+  const transcriptProvider = (() => {
+    const v = set(all, "transcripts.provider")?.value;
+    return isTranscriptProvider(v) ? v : null;
+  })();
+  const transcriptRequired: Record<TranscriptProvider, string[]> = {
+    gong: ["transcripts.gong.accessKey", "transcripts.gong.accessKeySecret"],
+    kaia: ["transcripts.kaia.clientId", "transcripts.kaia.clientSecret", "transcripts.kaia.refreshToken"],
+    teams: ["transcripts.teams.tenantId", "transcripts.teams.clientId", "transcripts.teams.clientSecret"],
+  };
+  const transcriptStatus: Status = !transcriptProvider
+    ? { tone: "off", label: "Not connected" }
+    : transcriptRequired[transcriptProvider].every((k) => isSet(all, k))
+      ? { tone: "ok", label: TRANSCRIPT_PROVIDER_LABELS[transcriptProvider] }
+      : { tone: "warn", label: "Incomplete" };
+
   const ssoStatus = (provider: SsoConfigView | undefined): Status =>
     sso.data?.disabledByEnv
       ? { tone: "off", label: "Turned off on the server" }
@@ -374,10 +496,17 @@ export function SettingsPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Integrations</h1>
         <p className="text-sm text-muted">
-          Connect DemoIQ to sign-in, ImpactIQ, CriteriaIQ, an AI provider and your product documentation. Keys are
-          stored encrypted and are never shown again after saving.
+          Connect DemoIQ to single sign-on, ImpactIQ, CriteriaIQ, call transcripts, an AI provider and your product
+          documentation. Keys are stored encrypted and are never shown again after saving.
         </p>
       </div>
+
+      {sso.data?.disabledByEnv && (
+        <p className="rounded-lg border border-warn/40 bg-warn/10 p-3 text-sm text-warn" role="status">
+          Single sign-on is switched off on the server (SSO_DISABLE=true). Okta and Entra ID settings can be saved but
+          nobody can use them until that is removed.
+        </p>
+      )}
 
       {(["okta", "azure"] as const).map((p) => {
         const provider = sso.data?.providers.find((v) => v.provider === p);
@@ -386,10 +515,21 @@ export function SettingsPage() {
             key={p}
             icon={KeyRound}
             name={p === "okta" ? "Okta single sign-on" : "Microsoft Entra ID single sign-on"}
-            description={`Lets people sign in with ${p === "okta" ? "Okta" : "their Microsoft work account"}. Set up on the Sign-in page.`}
+            description={`Lets people sign in with ${p === "okta" ? "Okta" : "their Microsoft work account"}. Email and password sign-in stays available, so an admin can always get in.`}
             status={ssoStatus(provider)}
-            href="/admin/sign-in"
-          />
+          >
+            {sso.isError ? (
+              <div className="py-4">
+                <ErrorNote error={sso.error} />
+              </div>
+            ) : provider ? (
+              <SsoProviderForm view={provider} />
+            ) : (
+              <div className="py-4">
+                <Spinner />
+              </div>
+            )}
+          </IntegrationCard>
         );
       })}
 
@@ -411,6 +551,22 @@ export function SettingsPage() {
       >
         {rowsFor(all, "criteriaiq.")}
         <CriteriaIqTest />
+      </IntegrationCard>
+
+      <IntegrationCard
+        icon={AudioLines}
+        name="Demo Transcripts"
+        description="Where DemoIQ reads what was said on a demo call: Gong, Kaia (Outreach) or Microsoft Teams. Pick one, then enter its credentials."
+        status={transcriptStatus}
+      >
+        <TranscriptProviderPicker current={transcriptProvider} />
+        {transcriptProvider && (
+          <>
+            <p className="py-3 text-sm text-muted">{TRANSCRIPT_SETUP[transcriptProvider]}</p>
+            {rowsFor(all, `transcripts.${transcriptProvider}.`)}
+            <TranscriptsTest />
+          </>
+        )}
       </IntegrationCard>
 
       <IntegrationCard

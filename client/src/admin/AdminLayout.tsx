@@ -4,7 +4,6 @@ import {
   Boxes,
   CircleHelp,
   FileText,
-  KeyRound,
   ListOrdered,
   type LucideIcon,
   MessageSquareWarning,
@@ -46,7 +45,6 @@ const SECTIONS: { title: string; items: NavItem[] }[] = [
     title: "Settings",
     items: [
       { href: "/admin/users", label: "Users", icon: Users },
-      { href: "/admin/sign-in", label: "Sign-in", icon: KeyRound },
       { href: "/admin/integrations", label: "Integrations", icon: Plug },
       { href: "/admin/docs", label: "Documentation sources", icon: FileText },
       { href: "/admin/audit", label: "Audit log", icon: ScrollText },

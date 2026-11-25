@@ -28,13 +28,13 @@ Steps 1 to 3 of 4 are done, and step 4 (integrations) is under way: 4a (Rescue M
 - **Usage:** demos started, completion rate and average length; the most-skipped steps, steps that run past their planned time, Rescue Me questions with no answer (with a shortcut to write one), agreed next steps and demos per presenter.
 - **Users, integrations and audit log:** add users, change roles, disable accounts and reset passwords; save the AI, ImpactIQ and CriteriaIQ settings (keys stored encrypted); browse the audit log.
 
-**Single sign-on (step 3b)**, under Admin → Sign-in. It follows the same rules as CriteriaIQ:
+**Single sign-on (step 3b)**, under Admin → Integrations (the Okta and Entra ID cards). It follows the same rules as CriteriaIQ:
 - Okta and Microsoft Entra ID over OpenID Connect (authorization code flow with PKCE, state and nonce, each used once). Entra is pinned to one tenant.
 - Accounts are matched by the provider's user id (Okta `sub`, Entra `oid`), never by email. The email must be verified; Entra guest accounts are refused.
 - Someone who already has a DemoIQ account confirms their DemoIQ password once to link it. Admins can unlink an identity on the Users page.
 - Optional account creation on first sign-in, limited to listed email domains, with a group-to-role mapping (highest role wins) that can be re-applied at every sign-in. The last active admin is never demoted.
 - Email and password sign-in stays on, so an admin can always get in. `SSO_DISABLE=true` turns single sign-on off from the server.
-- The redirect URI shown on the Sign-in page is built from the address you opened DemoIQ on (as the proxy reports it). If users sign in at a different address, set `PUBLIC_APP_URL`.
+- The redirect URI shown in the Okta or Entra ID card is built from the address you opened DemoIQ on (as the proxy reports it). If users sign in at a different address, set `PUBLIC_APP_URL`.
 
 **Documentation sources (step 3c)**, under Admin → Documentation sources. DemoIQ copies product documentation into Postgres and keeps it current, so Rescue Me can answer from it in step 4:
 - **GitHub repositories**, like `netwrix/docs`: list the folders to copy (`docs/auditor/10.9`, `docs/kb/auditor`) and, optionally, a branch and an access token (stored encrypted; needed for private repositories and to raise GitHub's 60-requests-an-hour anonymous limit). Markdown and MDX files are read; unchanged files are recognised by their git hash and not downloaded again. Folders are listed one at a time, so very large repositories work as long as each listed folder has under about 100,000 files.
@@ -73,6 +73,11 @@ Steps 1 to 3 of 4 are done, and step 4 (integrations) is under way: 4a (Rescue M
 - DemoIQ files a CriteriaIQ **evaluation request** under the presenter's name, matched by email (`POST /api/v1/evaluation-requests`). CriteriaIQ tells the account's rep and engineer, and its team turns the request into a project. The page then links to the request.
 - The key comes from CriteriaIQ under Integrations → n8n, with the DemoIQ preset (scope `evaluation-requests:write`). "Test connection" checks the URL and key without creating anything.
 - Only the presenter can file it, once per demo. The demo id is sent as CriteriaIQ's `externalRef`, so a retry never files it twice. If CriteriaIQ refuses (an unknown requester, an inactive account), the form shows why and nothing changes.
+
+**Demo Transcripts.** Under Admin → Integrations, an admin picks one call-transcript provider and enters its credentials. "Test connection" checks them without reading any call. DemoIQ doesn't read transcripts yet; this sets up the connection for that.
+- **Gong**: an API access key and secret (Gong → Company settings → Ecosystem → API), and the API URL Gong shows for the account (blank means `https://api.gong.io`).
+- **Kaia (Outreach)**: an Outreach OAuth app id and secret and a refresh token. Outreach issues a new refresh token on every use, so DemoIQ saves the new one each time.
+- **Microsoft Teams**: an Entra ID app (tenant id, client id, secret) with the Microsoft Graph application permission `OnlineMeetingTranscript.Read.All` and admin consent. The test says if the permission is missing.
 
 Still to come: the DemoIQ REST API and read-only MCP.
 

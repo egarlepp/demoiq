@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "source": "DemoIQ starter roles",
+  "personas": [
+    {
+      "slug": "ciso",
+      "label": "CISO",
+      "group": "Security"
+    },
+    {
+      "slug": "it-director",
+      "label": "IT Director",
+      "group": "IT"
+    },
+    {
+      "slug": "it-mgr",
+      "label": "IT Manager",
+      "group": "IT"
+    },
+    {
+      "slug": "sysadmin",
+      "label": "Sysadmin / IT Engineer",
+      "group": "IT"
+    },
+    {
+      "slug": "security-analyst",
+      "label": "Security Analyst",
+      "group": "Security"
+    },
+    {
+      "slug": "soc",
+      "label": "SOC Lead / Team",
+      "group": "Security"
+    },
+    {
+      "slug": "compliance",
+      "label": "Compliance Officer",
+      "group": "Compliance & risk"
+    },
+    {
+      "slug": "dpo",
+      "label": "Data Protection Officer (DPO)",
+      "group": "Compliance & risk"
+    },
+    {
+      "slug": "risk",
+      "label": "Risk Manager",
+      "group": "Compliance & risk"
+    },
+    {
+      "slug": "finance",
+      "label": "Finance Director / CFO",
+      "group": "Business"
+    },
+    {
+      "slug": "legal",
+      "label": "Legal / General Counsel",
+      "group": "Compliance & risk"
+    },
+    {
+      "slug": "cto",
+      "label": "CTO / VP Engineering",
+      "group": "IT"
+    },
+    {
+      "slug": "ops",
+      "label": "Head of IT Ops",
+      "group": "IT"
+    },
+    {
+      "slug": "msp",
+      "label": "MSP Owner / vCISO",
+      "group": "Partners & sales"
+    },
+    {
+      "slug": "procurement",
+      "label": "Procurement / IT Buyer",
+      "group": "Business"
+    },
+    {
+      "slug": "hr",
+      "label": "HR Director",
+      "group": "Business"
+    },
+    {
+      "slug": "coo",
+      "label": "COO / Operations",
+      "group": "Business"
+    },
+    {
+      "slug": "sdr",
+      "label": "SDR-led (discovery call)",
+      "group": "Partners & sales"
+    }
+  ],
+  "pains": [],
+  "products": [],
+  "kb": []
+}

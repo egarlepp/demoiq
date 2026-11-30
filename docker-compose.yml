@@ -1,0 +1,68 @@
+# DemoIQ with its own Postgres. Nothing to configure:
+#   docker compose up -d --build
+# On Dokploy: a Compose service on this file, plus a domain on the "app" service, port 5000 (see README).
+#
+# First start: DemoIQ creates the database and its tables, generates SESSION_SECRET and ENCRYPTION_KEY into the
+# app_data volume, and prints a setup code to its log. Open DemoIQ and create the first admin with that code.
+#
+# Every setting is optional; see .env.example. To use an existing Postgres instead, set DATABASE_URL and remove the
+# postgres service.
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: demoiq
+      # Postgres is on a private network only DemoIQ can reach, so a fixed default password is acceptable. Set your own
+      # before the first start if you prefer: Postgres keeps the password it was created with.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demoiq}
+      POSTGRES_DB: demoiq
+    volumes:
+      # Postgres 18 keeps data in a versioned folder under /var/lib/postgresql.
+      - postgres_data:/var/lib/postgresql
+    networks:
+      - db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demoiq -d demoiq"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    image: demoiq:latest
+    init: true
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://demoiq:${POSTGRES_PASSWORD:-demoiq}@postgres:5432/demoiq}
+      # Empty means "use the default": generated secrets, the request's own address, one proxy in front.
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      SETUP_TOKEN: ${SETUP_TOKEN:-}
+      SSO_DISABLE: ${SSO_DISABLE:-}
+      SEED_ON_FIRST_START: ${SEED_ON_FIRST_START:-}
+      ACCEPT_NEW_ENCRYPTION_KEY: ${ACCEPT_NEW_ENCRYPTION_KEY:-}
+    volumes:
+      - app_data:/data
+    networks:
+      - db
+      - default
+    # No published port: Dokploy (Traefik) routes the domain to port 5000. To open DemoIQ on this machine instead,
+    # add docker-compose.local.yml: docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+    expose:
+      - "5000"
+
+networks:
+  # Internal: Postgres can't be reached from outside this stack, and can't reach out either.
+  db:
+    internal: true
+
+volumes:
+  postgres_data:
+  app_data:

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { trimTrailingSlashes } from "./strings";
 import type { DocSourceKind, DocSyncStatus } from "./schema";
 
 const slug = z
@@ -25,12 +26,7 @@ export const docSourceBody = z.discriminatedUnion("kind", [
     location: z
       .string()
       .trim()
-      .transform((v) =>
-        v
-          .replace(/^https?:\/\/github\.com\//i, "")
-          .replace(/\.git$/i, "")
-          .replace(/\/+$/, ""),
-      )
+      .transform((v) => trimTrailingSlashes(v.replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/i, "")))
       .pipe(z.string().regex(/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/, "use owner/repo, like acme/docs")),
     branch: z.string().trim().max(200).default(""),
     /** Folders to copy, like docs/insight/2.0. Empty copies every markdown file in the repository. */

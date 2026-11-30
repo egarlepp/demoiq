@@ -7,6 +7,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { Db } from "../db";
 import type { Env } from "../env";
 import { readSetting } from "../lib/settings";
+import { trimTrailingSlashes } from "@shared/strings";
 
 export type AiProvider = "anthropic" | "openai" | "azure-openai";
 
@@ -116,8 +117,8 @@ interface ChatCompletion {
 async function callOpenAiCompatible(cfg: AiConfig, req: AiRequest, ep: AiEndpoints): Promise<AiReply> {
   const azure = cfg.provider === "azure-openai";
   const url = azure
-    ? `${cfg.baseUrl!.replace(/\/+$/, "")}/openai/deployments/${encodeURIComponent(cfg.model)}/chat/completions?api-version=2024-10-21`
-    : `${(ep.openai ?? "https://api.openai.com").replace(/\/+$/, "")}/v1/chat/completions`;
+    ? `${trimTrailingSlashes(cfg.baseUrl!)}/openai/deployments/${encodeURIComponent(cfg.model)}/chat/completions?api-version=2024-10-21`
+    : `${trimTrailingSlashes(ep.openai ?? "https://api.openai.com")}/v1/chat/completions`;
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(azure ? { "api-key": cfg.apiKey } : { Authorization: `Bearer ${cfg.apiKey}` }),

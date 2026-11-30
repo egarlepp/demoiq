@@ -42,6 +42,7 @@ import { writeAudit } from "../lib/audit";
 import { decryptSecret, normalizeEmail, verifyPassword } from "../lib/crypto";
 import { HttpError, ok, parseBody } from "../lib/http";
 import { publicBaseUrl } from "../lib/public-url";
+import { trimTrailingSlashes } from "@shared/strings";
 
 const AZURE_AUTHORITY = "https://login.microsoftonline.com";
 const FLOW_TTL_MS = 10 * 60 * 1000;
@@ -61,7 +62,7 @@ function errorSummary(err: unknown): string {
 
 /** "acme.okta.com" or "https://acme.okta.com/" -> "https://acme.okta.com". */
 export function normalizeOktaIssuer(raw: string): string {
-  const trimmed = raw.trim().replace(/\/+$/, "");
+  const trimmed = trimTrailingSlashes(raw.trim());
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
 

@@ -2,6 +2,17 @@ import { createHash } from "node:crypto";
 import { parse, type HTMLElement, type Node } from "node-html-parser";
 
 /** A heading-delimited part of a document: what search returns and AI answers cite. */
+
+const BASIC_ENTITIES: Record<string, string> = { nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" };
+
+/**
+ * Decodes the common HTML entities in one pass, so "&amp;lt;" stays the literal text "&lt;" instead of being decoded
+ * twice into "<" (CodeQL js/double-escaping).
+ */
+export function decodeBasicEntities(text: string): string {
+  return text.replace(/&(nbsp|amp|lt|gt|quot|#39);/g, (_m, name: string) => BASIC_ENTITIES[name] ?? _m);
+}
+
 export interface Section {
   heading: string;
   text: string;
@@ -194,13 +205,7 @@ export function extractHtml(
   };
   const walk = (node: Node) => {
     if (node.nodeType === 3) {
-      current += ` ${node.rawText
-        .replace(/&nbsp;/g, " ")
-        .replace(/&amp;/g, "&")
-        .replace(/&lt;/g, "<")
-        .replace(/&gt;/g, ">")
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'")}`;
+      current += ` ${decodeBasicEntities(node.rawText)}`;
       return;
     }
     if (node.nodeType !== 1) return;

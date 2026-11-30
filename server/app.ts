@@ -1,9 +1,11 @@
 import express, { type Express } from "express";
+import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import path from "node:path";
 import type pg from "pg";
 import { sql } from "drizzle-orm";
 import "./auth/types";
+import { requireSameOrigin } from "./auth/csrf";
 import { loadUser } from "./auth/middleware";
 import { authRouter } from "./auth/routes";
 import { createSessionMiddleware } from "./auth/session";
@@ -87,6 +89,7 @@ export function createApp({
       secureCookies: env.PUBLIC_APP_URL ? env.PUBLIC_APP_URL.startsWith("https://") : "auto",
     }),
   );
+  app.use("/api", requireSameOrigin(env.PUBLIC_APP_URL));
   app.use("/api", loadUser(db));
   const sso = new SsoService(db, env);
   app.use("/api/setup", setupRouter(db, setup));
@@ -110,7 +113,9 @@ export function createApp({
 
   if (staticDir) {
     app.use(express.static(staticDir, { index: false, maxAge: "1h" }));
-    app.get(/^(?!\/api\/).*/, (_req, res) => res.sendFile(path.join(staticDir, "index.html")));
+    // The client-side routes all serve index.html from disk; limit how often one address can ask for it.
+    const pageLimiter = rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: "draft-8", legacyHeaders: false });
+    app.get(/^(?!\/api\/).*/, pageLimiter, (_req, res) => res.sendFile(path.join(staticDir, "index.html")));
   }
 
   app.use(errorHandler);

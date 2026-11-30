@@ -30,6 +30,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.28.2",
+    date: "2026-11-30",
+    highlights: [
+      { category: "security", text: "Changes sent from another website are refused, on top of the existing same-site sign-in cookie." },
+      { category: "security", text: "Page loads are rate limited, and URL clean-up can no longer be slowed down by unusual input." },
+      { category: "fix", text: "Escaped HTML in synced documentation text is no longer decoded twice." },
+    ],
+  },
+  {
     version: "0.28.1",
     date: "2026-11-30",
     highlights: [{ category: "security", text: "The CI workflow's GitHub token is limited to reading the repository." }],

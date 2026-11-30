@@ -29,7 +29,7 @@ export const users = pgTable(
   "users",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    /** Trimmed and lower-cased. This is the cross-app join key shared with ImpactIQ and CriteriaIQ. */
+    /** Trimmed and lower-cased. This is the cross-app join key shared with CriteriaIQ. */
     email: text("email").notNull(),
     displayName: text("display_name").notNull(),
     role: text("role").$type<Role>().notNull().default("rep"),
@@ -70,7 +70,7 @@ export const auditLog = pgTable(
 
 /**
  * Key/value app settings. Non-secret values live in `value`; secrets (AI keys,
- * ImpactIQ/CriteriaIQ tokens, GitHub tokens) live AES-256-GCM encrypted in
+ * CriteriaIQ tokens, GitHub tokens) live AES-256-GCM encrypted in
  * `secret` and are never returned by the API in clear text.
  */
 export const settings = pgTable("settings", {
@@ -170,7 +170,7 @@ export const products = pgTable("products", {
   sortOrder: integer("sort_order").notNull().default(0),
   /**
    * The CriteriaIQ item this was imported from or linked to: "solution:<id>" or
-   * "component:<solution id>:<component id>". Null for solutions made only in DemoIQ.
+   * "component:<product id>:<component id>". Null for products made only in DemoIQ.
    */
   criteriaiqRef: text("criteriaiq_ref"),
   ...contentMeta,
@@ -193,7 +193,7 @@ export const demoSteps = pgTable(
     title: text("title").notNull(),
     durationMinutes: integer("duration_minutes").notNull(),
     optional: boolean("optional").notNull().default(false),
-    /** "opening" and "closing" steps are used once in a demo that combines solutions (shared/demo-plan.ts). */
+    /** "opening" and "closing" steps are used once in a demo that combines products (shared/demo-plan.ts). */
     role: text("role").$type<StepRole>().notNull().default("core"),
     talkTrack: jsonb("talk_track").$type<string[]>().notNull().default([]),
     doSteps: jsonb("do_steps").$type<DoStep[]>().notNull().default([]),
@@ -430,13 +430,9 @@ export interface RescueQuery {
   at: string;
 }
 
-/** pending: being sent; logged: ImpactIQ has a draft activity for it; failed: see impactiq_error. */
-export type ImpactIqStatus = "pending" | "logged" | "failed";
-
 /**
  * One demo, from setup to wrap-up. Saved as it runs so a refresh or a dropped
- * connection loses nothing, and later steps read it to log the demo in ImpactIQ
- * and to show admins which steps get skipped and which questions go unanswered.
+ * connection loses nothing, and the Usage page reads it to show admins which steps get skipped and which questions go unanswered.
  */
 export const demoSessions = pgTable(
   "demo_sessions",
@@ -448,7 +444,7 @@ export const demoSessions = pgTable(
     productSlug: text("product_slug")
       .notNull()
       .references(() => products.slug, { onDelete: "restrict", onUpdate: "cascade" }),
-    /** Every solution (component) the demo covers, in the order chosen; productSlug is the first. */
+    /** Every product (component) the demo covers, in the order chosen; productSlug is the first. */
     productSlugs: text("product_slugs").array().notNull().default(sql`'{}'::text[]`),
     /** How long the meeting is (MEETING_LENGTHS); the plan is fitted to it. Null fits nothing. */
     meetingMinutes: integer("meeting_minutes"),
@@ -473,8 +469,6 @@ export const demoSessions = pgTable(
     expectedOutcomes: text("expected_outcomes").array().notNull().default(sql`'{}'::text[]`),
     /** The presenter's own words when expectedOutcomes includes "Other". */
     expectedOutcomeOther: text("expected_outcome_other").notNull().default(""),
-    /** The type of demo, one of the presenter's ImpactIQ Demo Subtypes; sent with the activity. */
-    demoType: text("demo_type"),
     startedAt: timestamp("started_at", { withTimezone: true }),
     endedAt: timestamp("ended_at", { withTimezone: true }),
     /** Set while the demo is paused; the clock doesn't run. */
@@ -482,13 +476,6 @@ export const demoSessions = pgTable(
     /** Total time spent paused, in seconds, not counting a pause still open. */
     pausedSeconds: integer("paused_seconds").notNull().default(0),
     pauseCount: integer("pause_count").notNull().default(0),
-    /** Logging the finished demo to ImpactIQ: null until tried (or when ImpactIQ isn't set up). */
-    impactiqStatus: text("impactiq_status").$type<ImpactIqStatus>(),
-    impactiqActivityId: text("impactiq_activity_id"),
-    /** Opens the activity in ImpactIQ, as ImpactIQ reported it. */
-    impactiqUrl: text("impactiq_url"),
-    impactiqError: text("impactiq_error"),
-    impactiqLoggedAt: timestamp("impactiq_logged_at", { withTimezone: true }),
     /** The CriteriaIQ evaluation request filed for a "POC or trial" next step, if any. */
     criteriaiqRequestId: integer("criteriaiq_request_id"),
     criteriaiqUrl: text("criteriaiq_url"),
@@ -496,7 +483,6 @@ export const demoSessions = pgTable(
     ...timestamps,
   },
   (t) => [
-    check("demo_sessions_impactiq_ck", sql`${t.impactiqStatus} is null or ${t.impactiqStatus} in ('pending', 'logged', 'failed')`),
     index("demo_sessions_user_idx").on(t.userId, t.createdAt),
     check("demo_sessions_meeting_ck", sql`${t.meetingMinutes} is null or ${t.meetingMinutes} in (30, 60, 90, 120)`),
     check("demo_sessions_status_ck", sql`${t.status} in ('in_progress', 'completed', 'abandoned')`),

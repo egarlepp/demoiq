@@ -39,9 +39,9 @@ const longText = z.string().max(10_000);
 
 export const createDemoBody = z
   .object({
-    /** The first solution. Optional when productSlugs is sent. */
+    /** The first product. Optional when productSlugs is sent. */
     productSlug: slug.optional(),
-    /** Every solution (component) the demo covers, in order. Defaults to [productSlug]. */
+    /** Every product (component) the demo covers, in order. Defaults to [productSlug]. */
     productSlugs: z.array(slug).min(1).max(MAX_DEMO_PRODUCTS).optional(),
     /** How long the meeting is; the plan is fitted to it. */
     meetingMinutes: z
@@ -55,13 +55,11 @@ export const createDemoBody = z
     personaSlugs: z.array(slug).max(30).default([]),
     expectedOutcomes: expectedOutcomes.default([]),
     expectedOutcomeOther: shortText.default(""),
-    /** An ImpactIQ Demo Subtype name. Free text: ImpactIQ ignores a name it doesn't know. */
-    demoType: shortText.nullable().default(null).transform((v) => v || null),
   })
   .transform(({ productSlug, productSlugs, ...rest }, ctx) => {
     const list = [...new Set(productSlugs ?? (productSlug ? [productSlug] : []))];
     if (!list.length) {
-      ctx.addIssue({ code: "custom", path: ["productSlugs"], message: "Choose at least one solution" });
+      ctx.addIssue({ code: "custom", path: ["productSlugs"], message: "Choose at least one product" });
       return z.NEVER;
     }
     return { ...rest, productSlug: list[0]!, productSlugs: list };
@@ -78,7 +76,6 @@ export const updateDemoBody = z
     personaSlugs: z.array(slug).max(30),
     expectedOutcomes,
     expectedOutcomeOther: shortText,
-    demoType: shortText.nullable().transform((v) => v || null),
     discoveryAnswers: z.record(uuid, z.string().max(500)),
     started: z.literal(true),
     currentStepIndex: z.number().int().min(0).max(500),

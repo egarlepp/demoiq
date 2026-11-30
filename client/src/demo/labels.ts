@@ -4,7 +4,7 @@ export function productTitle(p: Pick<CatalogProduct, "family" | "moduleLabel" | 
   return p.moduleLabel ? `${p.family} · ${p.moduleLabel}` : p.name;
 }
 
-/** "Netwrix Auditor · Entra ID + Netwrix 1Secure" for a demo that covers several solutions. */
+/** "Acme Insight · Entra ID + Acme Cloud" for a demo that covers several products. */
 export function planTitle(pkg: { product: Parameters<typeof productTitle>[0]; products?: Parameters<typeof productTitle>[0][] }): string {
   return (pkg.products?.length ? pkg.products : [pkg.product]).map(productTitle).join(" + ");
 }

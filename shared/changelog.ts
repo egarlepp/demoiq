@@ -30,6 +30,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.28.0",
+    date: "2026-11-30",
+    highlights: [
+      { category: "improvement", text: "Solutions are called Products again, grouped by product family, everywhere in the app." },
+      { category: "improvement", text: "A new install starts with only the starter roles; add your own products and demo content under Admin → Content." },
+      { category: "improvement", text: "The ImpactIQ integration is removed: finished demos are no longer sent to ImpactIQ, and setup no longer asks for a demo type." },
+      { category: "feature", text: "DemoIQ is open source under the MIT License." },
+    ],
+  },
+  {
     version: "0.27.2",
     date: "2026-11-25",
     highlights: [

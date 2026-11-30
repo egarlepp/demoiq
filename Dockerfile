@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Node 24 LTS, matching ImpactIQ and CriteriaIQ.
+# Node 24 LTS.
 
 FROM node:24-bookworm-slim AS builder
 WORKDIR /app

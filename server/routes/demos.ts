@@ -25,7 +25,6 @@ import {
   requestPocInCriteriaIq,
   type CriteriaIqConfig,
 } from "../integrations/criteriaiq";
-import { demoTypesFor, loadImpactIqConfig, logDemoToImpactIq } from "../integrations/impactiq";
 import { auditFromRequest } from "../lib/audit";
 import { contentStatusesFor, demoPlanInput, loadDemoPackage } from "../lib/demo-package";
 import { HttpError, ok, parseBody } from "../lib/http";
@@ -64,14 +63,14 @@ export function demosRouter(db: Db, env: Env): Router {
     }
   }
 
-  /** Ids sent by the client must belong to one of this demo's solutions. */
+  /** Ids sent by the client must belong to one of this demo's products. */
   async function assertProductIds(productSlugs: string[], stepIds: string[], questionIds: string[]): Promise<void> {
     if (stepIds.length) {
       const found = await db
         .select({ id: demoSteps.id })
         .from(demoSteps)
         .where(and(inArray(demoSteps.productSlug, productSlugs), inArray(demoSteps.id, stepIds)));
-      if (found.length !== new Set(stepIds).size) throw new HttpError(400, "unknown_step", "A step does not belong to this solution");
+      if (found.length !== new Set(stepIds).size) throw new HttpError(400, "unknown_step", "A step does not belong to this product");
     }
     if (questionIds.length) {
       const found = await db
@@ -79,7 +78,7 @@ export function demosRouter(db: Db, env: Env): Router {
         .from(discoveryQuestions)
         .where(and(inArray(discoveryQuestions.productSlug, productSlugs), inArray(discoveryQuestions.id, questionIds)));
       if (found.length !== new Set(questionIds).size) {
-        throw new HttpError(400, "unknown_question", "A discovery question does not belong to this solution");
+        throw new HttpError(400, "unknown_question", "A discovery question does not belong to this product");
       }
     }
   }
@@ -109,17 +108,6 @@ export function demosRouter(db: Db, env: Env): Router {
   /** Seconds of a pause still open, folded in when the demo resumes or ends. */
   const openPauseSeconds = (demo: DemoSession, now: Date): number =>
     demo.pausedAt ? Math.max(0, Math.round((now.getTime() - demo.pausedAt.getTime()) / 1000)) : 0;
-
-  /**
-   * The demo types setup offers: the signed-in presenter's Demo Subtypes in ImpactIQ.
-   * `source` is null when ImpactIQ isn't set up, and setup hides the question.
-   */
-  router.get("/demo-types", async (req, res) => {
-    const cfg = await loadImpactIqConfig(db, env);
-    if (!cfg) return ok(res, { source: null, types: [], note: null });
-    const { types, note } = await demoTypesFor(cfg, req.user!.email);
-    ok(res, { source: "impactiq", types, note });
-  });
 
   router.get("/", async (req, res) => {
     const limit = z.coerce.number().int().min(1).max(100).default(20).parse(req.query.limit);
@@ -156,7 +144,7 @@ export function demosRouter(db: Db, env: Env): Router {
       .from(products)
       .where(and(inArray(products.slug, body.productSlugs), eq(products.status, "published")));
     const missing = body.productSlugs.filter((s) => !found.some((f) => f.slug === s));
-    if (missing.length) throw new HttpError(400, "unknown_product", `Unknown solution: ${missing.join(", ")}`);
+    if (missing.length) throw new HttpError(400, "unknown_product", `Unknown product: ${missing.join(", ")}`);
     await assertKnown(body.painSlug, body.personaSlugs);
     const [created] = await db
       .insert(demoSessions)
@@ -287,7 +275,6 @@ export function demosRouter(db: Db, env: Env): Router {
     assertOwnerAndOpen(req, demo);
     const body = parseBody(completeDemoBody, req.body);
     const now = new Date();
-    const impactiq = await loadImpactIqConfig(db, env);
     const [updated] = await db
       .update(demoSessions)
       .set({
@@ -298,32 +285,12 @@ export function demosRouter(db: Db, env: Env): Router {
         pausedAt: null,
         pausedSeconds: demo.pausedSeconds + openPauseSeconds(demo, now),
         updatedAt: now,
-        impactiqStatus: impactiq ? "pending" : null,
       })
       .where(and(eq(demoSessions.id, demo.id), eq(demoSessions.status, "in_progress")))
       .returning();
     if (!updated) throw new HttpError(409, "demo_closed", "This demo has already ended");
     await recordEvent(demo.id, "completed", demo.pausedAt ? { detail: { pausedSeconds: openPauseSeconds(demo, now) } } : {});
     await auditFromRequest(db, req, { action: "demo.complete", targetType: "demo", targetId: demo.id, detail: { product: demo.productSlug } });
-    ok(res, updated);
-    // Logged after the response so finishing a demo never waits on ImpactIQ; the page polls the status.
-    if (impactiq) void logDemoToImpactIq(db, env, demo.id);
-  });
-
-  /** Sends a finished demo to ImpactIQ again, after a failure. Safe to repeat: ImpactIQ dedupes on the demo id. */
-  router.post("/:id/impactiq", async (req, res) => {
-    const demo = await loadDemo(req);
-    if (demo.status !== "completed") throw new HttpError(409, "demo_not_completed", "Only a finished demo can be logged to ImpactIQ");
-    if (demo.impactiqStatus === "pending") throw new HttpError(409, "impactiq_pending", "This demo is being logged to ImpactIQ right now");
-    if (!(await loadImpactIqConfig(db, env)))
-      throw new HttpError(400, "impactiq_not_configured", "ImpactIQ isn't set up. An admin adds it under Admin → Integrations.");
-    const updated = await logDemoToImpactIq(db, env, demo.id);
-    await auditFromRequest(db, req, {
-      action: "demo.impactiq_log",
-      targetType: "demo",
-      targetId: demo.id,
-      detail: { status: updated?.impactiqStatus ?? null },
-    });
     ok(res, updated);
   });
 

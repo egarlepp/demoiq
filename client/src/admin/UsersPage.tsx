@@ -27,7 +27,7 @@ function NewUserModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Add a user" onClose={onClose}>
       <form onSubmit={submit} className="space-y-4 p-4">
-        <Field label="Email" htmlFor="nu-email" hint="Use their work email. It links their demos to ImpactIQ and CriteriaIQ.">
+        <Field label="Email" htmlFor="nu-email" hint="Use their work email. It links their demos to CriteriaIQ.">
           <input id="nu-email" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputClass} />
         </Field>
         <Field label="Name" htmlFor="nu-name">

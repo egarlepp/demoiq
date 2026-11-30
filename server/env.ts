@@ -47,7 +47,7 @@ export const envSchema = z.object({
   SETUP_TOKEN: optionalNonEmpty.pipe(z.string().min(12, "must be at least 12 characters").optional()),
   /** Emergency switch: turns single sign-on off whatever the admin settings say. */
   SSO_DISABLE: flag("false"),
-  /** Load seed/content.json when the products table is empty at startup. */
+  /** Load seed/content.json (the starter roles) on a fresh install with no products or roles. */
   SEED_ON_FIRST_START: flag("true"),
   /**
    * After the encryption key was lost: start anyway with the new key, clearing the stored API keys and client secrets

@@ -11,7 +11,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createFirstAdmin } from "./first-admin";
 import { createApp } from "./app";
 import { importSeed } from "./content/import";
-import { readSeedFile } from "./content/seed-file";
+import { readTestContent } from "./test-fixtures/content";
 import { createDb, runMigrations, type Db } from "./db";
 import { loadEnv } from "./env";
 
@@ -49,7 +49,7 @@ async function startFakeCriteriaIq() {
         solutions: [
           {
             id: 11,
-            name: "Netwrix Auditor",
+            name: "Acme Insight",
             iconName: null,
             graphicUrl: "/api/files/system/solution-icons/auditor.png",
             solutionType: "Solution",
@@ -128,7 +128,7 @@ describe.skipIf(!url)("CriteriaIQ POC requests", () => {
     await db.execute(sql`create schema public`);
     await runMigrations(db);
     await createFirstAdmin(db, { email: "admin@example.com", password: "admin-password-123" });
-    await importSeed(db, await readSeedFile(), null);
+    await importSeed(db, await readTestContent(), null);
     ciq = await startFakeCriteriaIq();
     app = createApp({ db, pool: created.pool, env });
     const admin = await signIn("admin@example.com", "admin-password-123");
@@ -210,7 +210,7 @@ describe.skipIf(!url)("CriteriaIQ POC requests", () => {
     expect(short.body.data).toMatchObject({
       configured: true,
       accounts: [],
-      solutions: [{ id: 11, name: "Netwrix Auditor" }, { id: 12 }],
+      solutions: [{ id: 11, name: "Acme Insight" }, { id: 12 }],
     });
     const res = await se.get(`/api/demos/${id}/criteriaiq/options?account=acme`);
     expect(res.body.data.accounts).toEqual([{ id: 5, name: "Acme Corp" }]);
@@ -283,13 +283,13 @@ describe.skipIf(!url)("CriteriaIQ POC requests", () => {
       products: { slug: string; name: string; match: number | null }[];
     };
     expect(view.solutions).toEqual([
-      { id: 11, name: "Netwrix Auditor", icon: null, hasGraphic: true },
+      { id: 11, name: "Acme Insight", icon: null, hasGraphic: true },
       { id: 12, name: "Something Else", icon: "shield-check", hasGraphic: false },
     ]);
-    const auditor = view.products.filter((p) => p.name.includes("Auditor"));
+    const auditor = view.products.filter((p) => p.name.includes("Insight"));
     expect(auditor.length).toBeGreaterThan(1);
     expect(auditor.every((p) => p.match === 11)).toBe(true);
-    const other = view.products.find((p) => !p.name.includes("Auditor"))!;
+    const other = view.products.find((p) => !p.name.includes("Insight"))!;
     expect(other.match).toBeNull();
 
     const res = await admin.post("/api/admin/criteriaiq/icons").send({
@@ -347,16 +347,16 @@ describe.skipIf(!url)("CriteriaIQ POC requests", () => {
     expect(res.status).toBe(200);
     expect(res.body.data.updated).toEqual([{ ref: "component:11:1", slug: "entraid" }]);
     expect(res.body.data.created).toEqual([
-      { ref: "component:11:2", slug: "netwrix-auditor-sharepoint" },
+      { ref: "component:11:2", slug: "acme-insight-sharepoint" },
       { ref: "solution:12", slug: "something-else" },
     ]);
     expect(res.body.data.skipped).toEqual([{ ref: "component:11:9", reason: "CriteriaIQ no longer lists it." }]);
 
     const items = (await admin.get("/api/admin/content/product")).body.data as Record<string, unknown>[];
     const png = `data:image/png;base64,${PNG.toString("base64")}`;
-    expect(items.find((p) => p.slug === "netwrix-auditor-sharepoint")).toMatchObject({
-      name: "Netwrix Auditor — SharePoint",
-      family: "Netwrix Auditor",
+    expect(items.find((p) => p.slug === "acme-insight-sharepoint")).toMatchObject({
+      name: "Acme Insight — SharePoint",
+      family: "Acme Insight",
       moduleLabel: "SharePoint",
       tagline: "SharePoint permissions",
       image: png,
@@ -372,7 +372,7 @@ describe.skipIf(!url)("CriteriaIQ POC requests", () => {
     });
     // An existing solution keeps its name and tagline, and takes its solution's picture.
     expect(items.find((p) => p.slug === "entraid")).toMatchObject({
-      name: "Netwrix Auditor — Entra ID",
+      name: "Acme Insight — Entra ID",
       image: png,
       criteriaiqRef: "component:11:1",
     });
@@ -382,10 +382,10 @@ describe.skipIf(!url)("CriteriaIQ POC requests", () => {
       items: [{ ref: "component:11:2", target: "new" }],
     });
     expect(again.body.data.created).toEqual([]);
-    expect(again.body.data.updated).toEqual([{ ref: "component:11:2", slug: "netwrix-auditor-sharepoint" }]);
+    expect(again.body.data.updated).toEqual([{ ref: "component:11:2", slug: "acme-insight-sharepoint" }]);
     expect(((await admin.get("/api/admin/criteriaiq/import")).body.data as View).items.map((i) => i.match)).toEqual([
       "entraid",
-      "netwrix-auditor-sharepoint",
+      "acme-insight-sharepoint",
       "something-else",
     ]);
     // A DemoIQ solution already linked to another item isn't relinked.

@@ -5,7 +5,6 @@ import { ROLES } from "@shared/roles";
 import { auditLog, users } from "@shared/schema";
 import { isSettingKey } from "@shared/settings-registry";
 import { requireRole } from "../auth/middleware";
-import { clearDemoTypesCache } from "../integrations/impactiq";
 import type { Db } from "../db";
 import { auditFromRequest } from "../lib/audit";
 import { hashPassword, normalizeEmail } from "../lib/crypto";
@@ -113,8 +112,6 @@ export function adminRouter(db: Db, encryptionKey: Buffer): Router {
     if (!isSettingKey(key)) throw new HttpError(404, "unknown_setting", `Unknown setting "${key}"`);
     const body = parseBody(z.object({ value: z.unknown() }), req.body);
     await saveSetting(db, key, body.value ?? null, { encryptionKey, actorId: req.user!.id });
-    // New ImpactIQ settings can change the demo types every presenter sees.
-    if (key.startsWith("impactiq.")) clearDemoTypesCache();
     await auditFromRequest(db, req, { action: body.value === null ? "setting.clear" : "setting.update", targetType: "setting", targetId: key });
     ok(res, (await listSettings(db)).find((s) => s.key === key));
   });

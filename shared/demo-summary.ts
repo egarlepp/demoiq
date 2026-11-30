@@ -8,7 +8,6 @@ export interface SummaryInput {
   pausedSeconds?: number;
   pauseCount?: number;
   expectedOutcome?: string | null;
-  demoType?: string | null;
   /** The meeting length the plan was fitted to. */
   meetingMinutes?: number | null;
   personaLabels: string[];
@@ -35,7 +34,6 @@ export function buildDemoSummary(i: SummaryInput): string {
   const list = (items: string[]) => (items.length ? items.join(", ") : "None");
   const lines = [
     `DemoIQ: ${i.productName}`,
-    ...(i.demoType ? [`Demo type: ${i.demoType}`] : []),
     `Prospect: ${i.prospectName.trim() || "Not specified"}`,
     ...(i.meetingMinutes ? [`Meeting length: ${i.meetingMinutes} min`] : []),
     `Date: ${i.date.toISOString().slice(0, 10)}`,

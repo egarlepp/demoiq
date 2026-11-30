@@ -1,13 +1,13 @@
 /**
- * Builds one demo plan from the steps of one or more solutions (components), fitted to the meeting length.
+ * Builds one demo plan from the steps of one or more products (components), fitted to the meeting length.
  *
  * - Each step has a role. A plan opens with one "opening" step and ends with one "closing" step, both taken
- *   from the first solution that has one, so a three-component demo doesn't introduce itself three times.
- *   The other solutions' opening and closing steps are left out.
+ *   from the first product that has one, so a three-component demo doesn't introduce itself three times.
+ *   The other products' opening and closing steps are left out.
  * - With a meeting length, part of the meeting is kept for discovery and questions (MEETING_RESERVE_MINUTES),
  *   and main steps are added until the rest is used up. Required steps come before optional ones, and the
- *   solutions take turns, so every chosen solution gets its first steps in before any gets its last.
- * - Kept steps stay in story order: opening, then each solution's main steps in its own order (solutions in
+ *   products take turns, so every chosen product gets its first steps in before any gets its last.
+ * - Kept steps stay in story order: opening, then each product's main steps in its own order (products in
  *   the order chosen), then closing.
  */
 
@@ -26,7 +26,7 @@ export type MeetingLength = (typeof MEETING_LENGTHS)[number];
 /** Minutes of the meeting kept for discovery, questions and small talk rather than demo steps. */
 export const MEETING_RESERVE_MINUTES: Record<MeetingLength, number> = { 30: 5, 60: 10, 90: 15, 120: 20 };
 
-/** The most solutions one demo can combine. */
+/** The most products one demo can combine. */
 export const MAX_DEMO_PRODUCTS = 6;
 
 export interface PlanStepInput {
@@ -43,7 +43,7 @@ export type CutReason = "time" | "duplicate";
 
 export interface DemoPlan<S extends PlanStepInput> {
   steps: S[];
-  /** Steps left out, in story order: "duplicate" for another solution's opening or closing, "time" to fit the meeting. */
+  /** Steps left out, in story order: "duplicate" for another product's opening or closing, "time" to fit the meeting. */
   cut: { step: S; reason: CutReason }[];
   /** The meeting length, or null when none was given (then nothing is cut for time). */
   meetingMinutes: MeetingLength | null;
@@ -89,7 +89,7 @@ export function buildDemoPlan<S extends PlanStepInput>(
     for (const steps of core) for (const s of steps) kept.add(s.id);
   } else {
     let used = (opening?.durationMinutes ?? 0) + (closing?.durationMinutes ?? 0);
-    // Required steps first, then optional ones; within each, the solutions take turns in story order.
+    // Required steps first, then optional ones; within each, the products take turns in story order.
     for (const optional of [false, true]) {
       const queues = core.map((steps) => steps.filter((s) => s.optional === optional));
       for (let round = 0; queues.some((q) => round < q.length); round++) {

@@ -24,7 +24,7 @@ describe("extractMarkdown", () => {
     const doc = extractMarkdown(
       [
         "---",
-        'title: "Install Auditor"',
+        'title: "Install Insight"',
         "sidebar_label: Install",
         "---",
         'import Tabs from "@theme/Tabs";',
@@ -47,7 +47,7 @@ describe("extractMarkdown", () => {
       ].join("\n"),
       "install.md",
     );
-    expect(doc.title).toBe("Install Auditor");
+    expect(doc.title).toBe("Install Insight");
     const all = doc.sections.map((s) => `${s.heading}: ${s.text}`).join("\n");
     expect(all).not.toContain("import Tabs");
     expect(all).not.toContain(":::");
@@ -282,18 +282,18 @@ describe.skipIf(!url)("documentation sources", () => {
   };
 
   it("syncs a GitHub repository, skips unchanged files and removes deleted ones", async () => {
-    gh.files.set("docs/auditor/10.9/install.md", { sha: "s1", content: "---\ntitle: Install Auditor\n---\n\n## Requirements\n\nAuditor needs SQL Server Reporting Services for reports." });
-    gh.files.set("docs/auditor/10.9/alerts.mdx", { sha: "s2", content: "# Alerts\n\nAlerts notify you about suspicious permission changes." });
-    gh.files.set("docs/auditor/10.9/drafts/wip.md", { sha: "s3", content: "# Work in progress\n\nNot ready." });
-    gh.files.set("docs/auditor/10.9/logo.png", { sha: "s4", content: "binary" });
+    gh.files.set("docs/insight/2.0/install.md", { sha: "s1", content: "---\ntitle: Install Insight\n---\n\n## Requirements\n\nInsight needs SQL Server Reporting Services for reports." });
+    gh.files.set("docs/insight/2.0/alerts.mdx", { sha: "s2", content: "# Alerts\n\nAlerts notify you about suspicious permission changes." });
+    gh.files.set("docs/insight/2.0/drafts/wip.md", { sha: "s3", content: "# Work in progress\n\nNot ready." });
+    gh.files.set("docs/insight/2.0/logo.png", { sha: "s4", content: "binary" });
     gh.files.set("docs/other/readme.md", { sha: "s5", content: "# Other\n\nOutside the include path." });
 
     const agent = await admin();
     const created = await agent.post("/api/admin/docs/sources").send({
       kind: "github",
-      name: "Netwrix docs (Auditor)",
+      name: "Acme docs (Insight)",
       location: "https://github.com/acme/docs.git",
-      includePaths: ["/docs/auditor/10.9/", "docs/missing"],
+      includePaths: ["/docs/insight/2.0/", "docs/missing"],
       excludePatterns: ["/drafts/"],
       productSlugs: ["auditor"],
       token: "ghp_secret_token_value",
@@ -301,7 +301,7 @@ describe.skipIf(!url)("documentation sources", () => {
     expect(created.status).toBe(201);
     const view = created.body.data;
     expect(view.location).toBe("acme/docs");
-    expect(view.includePaths).toEqual(["docs/auditor/10.9", "docs/missing"]);
+    expect(view.includePaths).toEqual(["docs/insight/2.0", "docs/missing"]);
     expect(view.tokenSet).toBe(true);
     expect(JSON.stringify(view)).not.toContain("ghp_secret");
 
@@ -317,20 +317,20 @@ describe.skipIf(!url)("documentation sources", () => {
     expect(gh.authSeen() ?? "").toBe("Bearer ghp_secret_token_value");
 
     const pages = await agent.get(`/api/admin/docs/sources/${view.id}/pages`);
-    expect(pages.body.data.map((p: { path: string }) => p.path).sort()).toEqual(["docs/auditor/10.9/alerts.mdx", "docs/auditor/10.9/install.md"]);
+    expect(pages.body.data.map((p: { path: string }) => p.path).sort()).toEqual(["docs/insight/2.0/alerts.mdx", "docs/insight/2.0/install.md"]);
     const install = pages.body.data.find((p: { path: string }) => p.path.endsWith("install.md"));
-    expect(install.title).toBe("Install Auditor");
-    expect(install.url).toBe("https://github.example/acme/docs/blob/dev/docs/auditor/10.9/install.md");
+    expect(install.title).toBe("Install Insight");
+    expect(install.url).toBe("https://github.example/acme/docs/blob/dev/docs/insight/2.0/install.md");
 
     // Second run: one file changed, one deleted, one unchanged (not downloaded again).
     gh.rawHits.length = 0;
     gh.setCommit("c2");
-    gh.files.set("docs/auditor/10.9/alerts.mdx", { sha: "s2b", content: "# Alerts\n\nAlerts can also be sent to Microsoft Teams channels." });
-    gh.files.delete("docs/auditor/10.9/install.md");
-    gh.files.set("docs/auditor/10.9/reports.md", { sha: "s6", content: "# Reports\n\nSubscriptions deliver reports on a schedule." });
+    gh.files.set("docs/insight/2.0/alerts.mdx", { sha: "s2b", content: "# Alerts\n\nAlerts can also be sent to Microsoft Teams channels." });
+    gh.files.delete("docs/insight/2.0/install.md");
+    gh.files.set("docs/insight/2.0/reports.md", { sha: "s6", content: "# Reports\n\nSubscriptions deliver reports on a schedule." });
     const stats = await sync.syncNow(view.id);
     expect(stats).toMatchObject({ added: 1, updated: 1, removed: 1, unchanged: 0 });
-    expect(gh.rawHits.sort()).toEqual(["docs/auditor/10.9/alerts.mdx", "docs/auditor/10.9/reports.md"]);
+    expect(gh.rawHits.sort()).toEqual(["docs/insight/2.0/alerts.mdx", "docs/insight/2.0/reports.md"]);
 
     gh.rawHits.length = 0;
     expect(await sync.syncNow(view.id)).toMatchObject({ added: 0, updated: 0, unchanged: 2, removed: 0 });
@@ -347,7 +347,7 @@ describe.skipIf(!url)("documentation sources", () => {
   it("keeps the saved token on a blank edit and removes it on request", async () => {
     const agent = await admin();
     const [row] = await db.select().from(docSources).where(eq(docSources.kind, "github"));
-    const base = { kind: "github", name: row!.name, location: "acme/docs", includePaths: ["docs/auditor/10.9"], productSlugs: ["auditor"] };
+    const base = { kind: "github", name: row!.name, location: "acme/docs", includePaths: ["docs/insight/2.0"], productSlugs: ["auditor"] };
     const kept = await agent.put(`/api/admin/docs/sources/${row!.id}`).send({ ...base, token: "" });
     expect(kept.status).toBe(200);
     expect(kept.body.data.tokenSet).toBe(true);

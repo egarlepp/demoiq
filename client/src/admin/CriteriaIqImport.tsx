@@ -44,7 +44,7 @@ interface ImportResult {
   notes: { ref: string; note: string }[];
 }
 
-/** "new", a DemoIQ solution's slug, or "" to leave the item out. */
+/** "new", a DemoIQ product's slug, or "" to leave the item out. */
 type Target = string;
 
 const label = (i: Pick<ImportItem, "family" | "moduleLabel">) => (i.moduleLabel ? `${i.family} · ${i.moduleLabel}` : i.family);
@@ -83,11 +83,11 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
   const groups = [...new Map(items.map((i) => [i.solutionId, items.filter((x) => x.solutionId === i.solutionId)])).values()];
 
   return (
-    <Modal title="Import solutions from CriteriaIQ" onClose={onClose} wide>
+    <Modal title="Import products from CriteriaIQ" onClose={onClose} wide>
       <div className="space-y-3 p-4">
         <p className="text-sm text-muted">
           Each CriteriaIQ component comes in as a DemoIQ component under its solution's name, and a solution without
-          components comes in as a solution. All of them take the CriteriaIQ solution's graphic or icon. New ones are
+          components comes in as a product. All of them take the CriteriaIQ solution's graphic or icon. New ones are
           added as drafts with no demo steps, so publish them once their script is written. Existing ones keep their
           name and are linked, so importing again updates them instead of adding copies.
         </p>
@@ -104,7 +104,7 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
             {run.data.created.length > 0 && (
               <p className="flex items-start gap-1.5 text-muted">
                 <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-                New solutions are drafts. Add their demo steps in Content, then publish them.
+                New products are drafts. Add their demo steps in Content, then publish them.
               </p>
             )}
             {(run.data.skipped.length > 0 || run.data.notes.length > 0) && (
@@ -160,7 +160,7 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
                             >
                               <option value="new">Add as a new {i.kind}</option>
                               <option value="">Don't import</option>
-                              <optgroup label="Same as a DemoIQ solution">
+                              <optgroup label="Same as a DemoIQ product">
                                 {products.map((p) => (
                                   <option key={p.slug} value={p.slug} disabled={Boolean(p.criteriaiqRef && p.criteriaiqRef !== i.ref)}>
                                     {productTitle(p)}
@@ -215,7 +215,7 @@ export function CriteriaIqImport({ ready }: { ready: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-3 py-3">
       <Button type="button" size="sm" disabled={!ready} onClick={() => setOpen(true)}>
-        <CloudDownload className="size-3.5" aria-hidden /> Import solutions from CriteriaIQ
+        <CloudDownload className="size-3.5" aria-hidden /> Import products from CriteriaIQ
       </Button>
       <span className="text-xs text-muted">
         {ready

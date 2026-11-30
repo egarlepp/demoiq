@@ -84,7 +84,7 @@ export const PRODUCT_SCOPED: readonly ContentType[] = ["step", "discovery", "obj
 export const SLUG_KEYED: readonly ContentType[] = ["product", "persona", "pain"];
 
 export const CONTENT_LABELS: Record<ContentType, { one: string; many: string }> = {
-  product: { one: "Solution", many: "Solutions" },
+  product: { one: "Product", many: "Products" },
   step: { one: "Demo step", many: "Demo steps" },
   discovery: { one: "Discovery question", many: "Discovery questions" },
   objection: { one: "Objection", many: "Objections" },

@@ -1,10 +1,10 @@
 {
   "name": "demoiq",
-  "version": "0.27.2",
+  "version": "0.28.0",
   "description": "DemoIQ: guided product demos, discovery and objection handling for SEs and sales reps.",
   "type": "module",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=22.19.0"
   },
@@ -17,7 +17,6 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx server/scripts/migrate.ts",
-    "content:extract": "tsx scripts/extract-legacy-html.ts",
     "content:import": "tsx server/scripts/import-content.ts"
   },
   "dependencies": {

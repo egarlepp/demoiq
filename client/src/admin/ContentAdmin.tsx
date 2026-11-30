@@ -496,10 +496,10 @@ export function ContentAdmin({ type, selectedKey }: { type: ContentType; selecte
         <Card className={cx("flex min-h-0 flex-col", showEditor && "hidden lg:flex")}>
           <div className="space-y-2 border-b border-border p-3">
             {spec.scoped && (
-              <ProductSelect label="Solution" value={product ?? ""} onChange={(slug) => go(hrefFor(null, slug))} products={products} />
+              <ProductSelect label="Product" value={product ?? ""} onChange={(slug) => go(hrefFor(null, slug))} products={products} />
             )}
             {hasProductSlugs && (
-              <ProductSelect label="Filter by solution" value={productFilter} onChange={setProductFilter} products={products} allLabel="All solutions" />
+              <ProductSelect label="Filter by product" value={productFilter} onChange={setProductFilter} products={products} allLabel="All products" />
             )}
             <div className="flex gap-2">
               <label className="relative block min-w-0 flex-1">
@@ -617,7 +617,7 @@ export function ContentAdmin({ type, selectedKey }: { type: ContentType; selecte
               onBack={() => go(hrefFor(null))}
             />
           ) : selectedKey && !list.isPending ? (
-            <p className="text-sm text-muted">This item isn't in the list. It may belong to another solution.</p>
+            <p className="text-sm text-muted">This item isn't in the list. It may belong to another product.</p>
           ) : (
             <p className="text-sm text-muted">Pick an item to edit, or create a new one.</p>
           )}

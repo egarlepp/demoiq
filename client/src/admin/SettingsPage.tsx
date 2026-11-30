@@ -9,8 +9,6 @@ import {
   CircleDashed,
   ClipboardCheck,
   KeyRound,
-  Plug,
-  PlugZap,
   Settings,
   Sparkles,
   XCircle,
@@ -35,9 +33,6 @@ import { SsoProviderForm } from "./SsoProviderForm";
 import { formatDate } from "./format";
 
 const PLACEHOLDERS: Record<string, string> = {
-  "impactiq.baseUrl": "https://impactiq.example.com",
-  "impactiq.apiKey": "iqk_…",
-  "impactiq.activityType": "Demo",
   "criteriaiq.baseUrl": "https://criteriaiq.example.com",
   "transcripts.gong.baseUrl": "https://us-12345.api.gong.io (blank: https://api.gong.io)",
   "transcripts.teams.tenantId": "GUID or acme.com",
@@ -71,35 +66,6 @@ function AiTest() {
         (test.data.ok ? (
           <span className="flex items-center gap-1.5 text-sm text-success" role="status">
             <CheckCircle2 className="size-4" aria-hidden /> Connected. {test.data.model} answered.
-          </span>
-        ) : (
-          <span className="flex items-start gap-1.5 text-sm text-danger" role="alert">
-            <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden /> {test.data.message}
-          </span>
-        ))}
-      {test.isError && <ErrorNote error={test.error} />}
-    </div>
-  );
-}
-
-interface ImpactIqTestResult {
-  ok: boolean;
-  activityType?: string;
-  message?: string;
-}
-
-function ImpactIqTest() {
-  const test = useMutation({ mutationFn: () => api<ImpactIqTestResult>("/admin/impactiq/test", { method: "POST" }) });
-  return (
-    <div className="flex flex-wrap items-center gap-3 py-3">
-      <Button type="button" size="sm" onClick={() => test.mutate()} disabled={test.isPending}>
-        {test.isPending ? "Testing…" : "Test connection"}
-      </Button>
-      {test.data &&
-        (test.data.ok ? (
-          <span className="flex items-center gap-1.5 text-sm text-success" role="status">
-            <CheckCircle2 className="size-4" aria-hidden /> Connected. Demos will be logged as “{test.data.activityType}
-            ”.
           </span>
         ) : (
           <span className="flex items-start gap-1.5 text-sm text-danger" role="alert">
@@ -344,7 +310,7 @@ function StatusBadge({ status }: { status: Status }) {
 }
 
 /**
- * One integration, laid out like ImpactIQ's Admin → Integrations cards: an icon tile that turns
+ * One integration card: an icon tile that turns
  * green when connected, the name and what it does, a status badge, and either a Configure toggle
  * that opens the settings in place or a link to the page that holds them.
  */
@@ -452,10 +418,6 @@ export function SettingsPage() {
     aiProvider !== "none" && isSet(all, "ai.apiKey"),
     aiProvider !== "none" || isSet(all, "ai.apiKey"),
   );
-  const iqStatus = connected(
-    isSet(all, "impactiq.baseUrl") && isSet(all, "impactiq.apiKey"),
-    isSet(all, "impactiq.baseUrl") || isSet(all, "impactiq.apiKey"),
-  );
   const ciqStatus = connected(
     isSet(all, "criteriaiq.baseUrl") && isSet(all, "criteriaiq.apiKey"),
     isSet(all, "criteriaiq.baseUrl") || isSet(all, "criteriaiq.apiKey"),
@@ -498,7 +460,7 @@ export function SettingsPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Integrations</h1>
         <p className="text-sm text-muted">
-          Connect DemoIQ to single sign-on, ImpactIQ, CriteriaIQ, call transcripts, an AI provider and your product
+          Connect DemoIQ to single sign-on, CriteriaIQ, call transcripts, an AI provider and your product
           documentation. Keys are stored encrypted and are never shown again after saving.
         </p>
       </div>
@@ -534,16 +496,6 @@ export function SettingsPage() {
           </IntegrationCard>
         );
       })}
-
-      <IntegrationCard
-        icon={iqStatus.tone === "ok" ? PlugZap : Plug}
-        name="ImpactIQ"
-        description="Each finished demo lands in ImpactIQ as a draft activity for the presenter (matched by email), who links the opportunity and approves it there; ImpactIQ then logs it to the CRM. Setup offers the presenter's ImpactIQ demo types. The key comes from an ImpactIQ App Admin: My Settings → API Keys, scope activities:log. The activity type defaults to Demo."
-        status={iqStatus}
-      >
-        {rowsFor(all, "impactiq.")}
-        <ImpactIqTest />
-      </IntegrationCard>
 
       <IntegrationCard
         icon={ClipboardCheck}

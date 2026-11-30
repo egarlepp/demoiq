@@ -16,7 +16,7 @@ export const useProductPackage = (slug: string | undefined) =>
     staleTime: CONTENT_STALE_MS,
   });
 
-/** The merged, time-fitted plan for these solutions (in order). Setup previews it; the demo screens run from it. */
+/** The merged, time-fitted plan for these products (in order). Setup previews it; the demo screens run from it. */
 export const usePlan = (productSlugs: readonly string[], meetingMinutes: MeetingLength | null, { preview = false } = {}) =>
   useQuery({
     queryKey: ["plan", productSlugs.join(","), meetingMinutes],
@@ -30,7 +30,7 @@ export const usePlan = (productSlugs: readonly string[], meetingMinutes: Meeting
     ...(preview && { placeholderData: keepPreviousData }),
   });
 
-/** The plan a demo session runs from. Older demos have no productSlugs; they run their one solution. */
+/** The plan a demo session runs from. Older demos have no productSlugs; they run their one product. */
 export const useDemoPackage = (demo: Pick<Demo, "productSlug" | "productSlugs" | "meetingMinutes"> | undefined) =>
   usePlan(demo ? (demo.productSlugs.length ? demo.productSlugs : [demo.productSlug]) : [], demo?.meetingMinutes ?? null);
 
@@ -46,18 +46,6 @@ export const useDemo = (id: string) =>
   useQuery({
     queryKey: ["demo", id],
     queryFn: () => api<Demo>(`/demos/${id}`),
-    // While a finished demo is being logged to ImpactIQ, check back until it lands or fails.
-    refetchInterval: (q) => (q.state.data?.impactiqStatus === "pending" ? 2_000 : false),
   });
 
 export const useMyDemos = () => useQuery({ queryKey: ["demos"], queryFn: () => api<DemoListItem[]>("/demos?limit=20") });
-
-export interface DemoTypes {
-  /** "impactiq" when ImpactIQ is set up; null hides the question. */
-  source: "impactiq" | null;
-  types: string[];
-  note: string | null;
-}
-
-export const useDemoTypes = () =>
-  useQuery({ queryKey: ["demo-types"], queryFn: () => api<DemoTypes>("/demos/demo-types"), staleTime: CONTENT_STALE_MS, retry: false });

@@ -20,7 +20,6 @@ import { contentRouter } from "./routes/content";
 import { demosRouter } from "./routes/demos";
 import { adminDocsRouter, docsSearchRouter } from "./routes/docs";
 import { adminCriteriaIqRouter } from "./routes/admin-criteriaiq";
-import { adminImpactIqRouter } from "./routes/admin-impactiq";
 import { adminTranscriptsRouter } from "./routes/admin-transcripts";
 import type { TranscriptEndpoints } from "./integrations/transcripts";
 import { adminAiRouter, rescueRouter } from "./routes/rescue";
@@ -102,7 +101,6 @@ export function createApp({
   app.use("/api/admin/docs", adminDocsRouter(db, env, docSync));
   app.use("/api/rescue", rescueRouter(db, env, aiEndpoints));
   app.use("/api/admin/ai", adminAiRouter(db, env, aiEndpoints));
-  app.use("/api/admin/impactiq", adminImpactIqRouter(db, env));
   app.use("/api/admin/criteriaiq", adminCriteriaIqRouter(db, env));
   app.use("/api/admin/transcripts", adminTranscriptsRouter(db, env, transcriptEndpoints));
   app.use("/api/admin", adminRouter(db, env.ENCRYPTION_KEY));

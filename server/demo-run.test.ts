@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createFirstAdmin } from "./first-admin";
 import { createApp } from "./app";
 import { importSeed } from "./content/import";
-import { readSeedFile } from "./content/seed-file";
+import { readTestContent } from "./test-fixtures/content";
 import { createDb, runMigrations, type Db } from "./db";
 import { loadEnv } from "./env";
 import { expectedOutcomeLabel } from "@shared/demo";
@@ -37,7 +37,7 @@ describe.skipIf(!url)("running a demo", () => {
     await db.execute(sql`create schema public`);
     await runMigrations(db);
     await createFirstAdmin(db, { email: "admin@example.com", password: "admin-password-123" });
-    await importSeed(db, await readSeedFile(), null);
+    await importSeed(db, await readTestContent(), null);
     app = createApp({ db, pool: created.pool, env });
     const admin = await signIn("admin@example.com", "admin-password-123");
     await admin
@@ -168,8 +168,8 @@ describe.skipIf(!url)("running a demo", () => {
     expect(plan.plan).toMatchObject({ meetingMinutes: 30, reserveMinutes: 5, budgetMinutes: 25 });
     expect(plan.plan.plannedMinutes).toBeLessThanOrEqual(25);
     const titles = plan.steps.map((s: { title: string }) => s.title);
-    expect(titles[0]).toBe("Introduction and Admin Role Visibility");
-    expect(titles.at(-1)).toBe("Close and Next Steps");
+    expect(titles[0]).toBe("Introduction and overview");
+    expect(titles.at(-1)).toBe("Close and next steps");
     expect(plan.steps.filter((s: { role: string }) => s.role === "opening")).toHaveLength(1);
     expect(plan.steps.filter((s: { role: string }) => s.role === "closing")).toHaveLength(1);
     expect(plan.steps.some((s: { productSlug: string; role: string }) => s.productSlug === "auditor" && s.role === "core")).toBe(true);

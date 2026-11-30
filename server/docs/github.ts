@@ -114,7 +114,7 @@ export class GitHubRepo {
       }
       const { tree, truncated } = await this.tree(sha, true);
       if (truncated) {
-        throw new GitHubError(`${prefix || "The repository"} has too many files to list in one go. Add narrower folders to copy, like docs/auditor/10.9.`);
+        throw new GitHubError(`${prefix || "The repository"} has too many files to list in one go. Add narrower folders to copy, like docs/insight/2.0.`);
       }
       for (const e of tree) {
         if (e.type !== "blob" || !MARKDOWN.test(e.path) || (e.size ?? 0) > MAX_FILE_BYTES) continue;

@@ -76,9 +76,9 @@ function CopyIconsDialog({ onClose }: { onClose: () => void }) {
     <Modal title="Copy icons from CriteriaIQ" onClose={onClose} wide>
       <div className="space-y-3 p-4">
         <p className="text-sm text-muted">
-          Each DemoIQ solution gets the picture of the CriteriaIQ solution next to it: its graphic when it has one,
+          Each DemoIQ product gets the picture of the CriteriaIQ solution next to it: its graphic when it has one,
           otherwise its icon. Pairs are suggested by name; change any, or choose “Leave as is”. Every change can be
-          undone from the solution's history.
+          undone from the product's history.
         </p>
         {data.isPending ? (
           <Spinner />
@@ -171,7 +171,7 @@ function CopyIconsDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Admin → Integrations → CriteriaIQ: copy CriteriaIQ's solution pictures onto DemoIQ's solutions. */
+/** Admin → Integrations → CriteriaIQ: copy CriteriaIQ's solution pictures onto DemoIQ's products. */
 export function CriteriaIqIcons({ ready }: { ready: boolean }) {
   const [open, setOpen] = useState(false);
   return (
@@ -181,7 +181,7 @@ export function CriteriaIqIcons({ ready }: { ready: boolean }) {
       </Button>
       <span className="text-xs text-muted">
         {ready
-          ? "Gives DemoIQ's solutions and components the same graphic or icon they have in CriteriaIQ."
+          ? "Gives DemoIQ's products and components the same graphic or icon they have in CriteriaIQ."
           : "Save the CriteriaIQ URL and key first."}
       </span>
       {open && <CopyIconsDialog onClose={() => setOpen(false)} />}

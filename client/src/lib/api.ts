@@ -123,9 +123,9 @@ export interface ProductPackage {
   competitors: CompetitorCard[];
 }
 
-/** A demo's merged plan across one or more solutions (GET /content/plan). */
+/** A demo's merged plan across one or more products (GET /content/plan). */
 export interface DemoPackage extends ProductPackage {
-  /** Every solution in the demo, in the order chosen; `product` is the first. */
+  /** Every product in the demo, in the order chosen; `product` is the first. */
   products: PackageProduct[];
   cut: { step: Step; reason: CutReason }[];
   plan: {
@@ -166,17 +166,11 @@ export interface Demo {
   wrapUpNotes: string;
   expectedOutcomes: string[];
   expectedOutcomeOther: string;
-  demoType: string | null;
   startedAt: string | null;
   endedAt: string | null;
   pausedAt: string | null;
   pausedSeconds: number;
   pauseCount: number;
-  impactiqStatus: "pending" | "logged" | "failed" | null;
-  impactiqActivityId: string | null;
-  impactiqUrl: string | null;
-  impactiqError: string | null;
-  impactiqLoggedAt: string | null;
   criteriaiqRequestId: number | null;
   criteriaiqUrl: string | null;
   criteriaiqRequestedAt: string | null;
@@ -209,7 +203,7 @@ export interface CriteriaIqOptions {
 export interface DemoListItem {
   id: string;
   productSlug: string;
-  /** Every solution in the demo; the name and icon are the first one's. */
+  /** Every product in the demo; the name and icon are the first one's. */
   productSlugs: string[];
   productName: string;
   productIcon: string | null;

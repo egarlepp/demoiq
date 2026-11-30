@@ -1,12 +1,13 @@
 # CLAUDE.md — DemoIQ
 
 DemoIQ is a guided demo tool for SEs and sales reps (React 19 + Vite + Tailwind 4 client, Express 5 + Drizzle +
-Postgres server, zod 4, vitest). It sits beside ImpactIQ and CriteriaIQ and uses their words: Solution, Solution type,
-Component (API and database names stay `products`, `family`, `moduleLabel`).
+Postgres server, zod 4, vitest). User-facing words: Product, Product family,
+Component (API and database names are `products`, `family`, `moduleLabel`). The project is published under the MIT
+License and is not actively developed; `seed/content.json` ships only the starter roles.
 
 ## Releases: bump the version on every PR (mandatory)
 
-Same process as ImpactIQ. Every PR, before it is opened:
+Every PR, before it is opened:
 
 1. Bump `version` in `package.json` (and `package-lock.json`, `npm install --package-lock-only`): **minor** (0.X.0) when
    the PR adds or changes a feature, **patch** (0.X.Y) when it only fixes things. Never reuse a version that is on

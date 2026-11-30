@@ -13,44 +13,44 @@ const solution = (id: number, name: string, components: { id: number; name: stri
 
 describe("importItems", () => {
   it("turns components into DemoIQ components, and solutions without any into DemoIQ solutions", () => {
-    const items = importItems([solution(1, "Netwrix Auditor", [{ id: 7, name: "Entra ID" }]), solution(2, "PingCastle")]);
+    const items = importItems([solution(1, "Acme Insight", [{ id: 7, name: "Entra ID" }]), solution(2, "Posture")]);
     expect(items).toEqual([
-      { ref: "component:1:7", kind: "component", solutionId: 1, family: "Netwrix Auditor", moduleLabel: "Entra ID", description: null },
-      { ref: "solution:2", kind: "solution", solutionId: 2, family: "PingCastle", moduleLabel: null, description: "PingCastle description" },
+      { ref: "component:1:7", kind: "component", solutionId: 1, family: "Acme Insight", moduleLabel: "Entra ID", description: null },
+      { ref: "solution:2", kind: "solution", solutionId: 2, family: "Posture", moduleLabel: null, description: "Posture description" },
     ]);
   });
 });
 
 describe("existingFor", () => {
   const products = [
-    { slug: "entraid", name: "Netwrix Auditor — Entra ID", family: "Netwrix Auditor", moduleLabel: "Entra ID", criteriaiqRef: null },
-    { slug: "pingcastle", name: "Netwrix PingCastle", family: "PingCastle", moduleLabel: null, criteriaiqRef: null },
+    { slug: "entraid", name: "Acme Insight — Entra ID", family: "Acme Insight", moduleLabel: "Entra ID", criteriaiqRef: null },
+    { slug: "posture", name: "Acme Posture", family: "Posture", moduleLabel: null, criteriaiqRef: null },
     { slug: "linked", name: "Linked", family: "Other", moduleLabel: null, criteriaiqRef: "solution:9" },
   ];
-  const [entra, ping] = importItems([solution(1, "Netwrix Auditor", [{ id: 7, name: "entra id" }]), solution(2, "PingCastle")]);
+  const [entra, ping] = importItems([solution(1, "Acme Insight", [{ id: 7, name: "entra id" }]), solution(2, "Posture")]);
   it("finds the linked solution first, else the same names", () => {
     expect(existingFor(entra!, products)).toBe("entraid");
-    expect(existingFor(ping!, products)).toBe("pingcastle");
+    expect(existingFor(ping!, products)).toBe("posture");
     expect(existingFor({ ...ping!, ref: "solution:9", family: "Nothing like it" }, products)).toBe("linked");
-    const enterprise = { ...products[1]!, name: "Netwrix PingCastle Enterprise", family: "Netwrix PingCastle Enterprise — AD Security" };
-    expect(existingFor({ ...ping!, family: "Netwrix PingCastle" }, [enterprise])).toBe("pingcastle");
+    const enterprise = { ...products[1]!, name: "Acme Posture Enterprise", family: "Acme Posture Enterprise — AD Security" };
+    expect(existingFor({ ...ping!, family: "Acme Posture" }, [enterprise])).toBe("posture");
   });
   it("doesn't guess when nothing or two match", () => {
     expect(existingFor({ ...entra!, moduleLabel: "SharePoint" }, products)).toBeNull();
-    expect(existingFor(ping!, [...products, { ...products[1]!, slug: "pingcastle-2" }])).toBeNull();
+    expect(existingFor(ping!, [...products, { ...products[1]!, slug: "posture-2" }])).toBeNull();
   });
 });
 
 describe("names and slugs", () => {
   it("names a component after its solution", () => {
-    expect(importName({ family: "Netwrix Auditor", moduleLabel: "Entra ID" })).toBe("Netwrix Auditor — Entra ID");
-    expect(importName({ family: "PingCastle", moduleLabel: null })).toBe("PingCastle");
+    expect(importName({ family: "Acme Insight", moduleLabel: "Entra ID" })).toBe("Acme Insight — Entra ID");
+    expect(importName({ family: "Posture", moduleLabel: null })).toBe("Posture");
   });
   it("makes a free, valid slug", () => {
-    expect(importSlug({ family: "Netwrix Auditor", moduleLabel: "File Servers & AD" }, new Set())).toBe(
-      "netwrix-auditor-file-servers-ad",
+    expect(importSlug({ family: "Acme Insight", moduleLabel: "File Servers & AD" }, new Set())).toBe(
+      "acme-insight-file-servers-ad",
     );
-    expect(importSlug({ family: "PingCastle", moduleLabel: null }, new Set(["pingcastle", "pingcastle-2"]))).toBe("pingcastle-3");
+    expect(importSlug({ family: "Posture", moduleLabel: null }, new Set(["posture", "posture-2"]))).toBe("posture-3");
     expect(importSlug({ family: "!!!", moduleLabel: null }, new Set())).toBe("solution");
     expect(importSlug({ family: "x".repeat(100), moduleLabel: null }, new Set())).toMatch(/^[a-z0-9][a-z0-9-]{0,62}$/);
   });

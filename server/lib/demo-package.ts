@@ -21,14 +21,14 @@ type Question = typeof discoveryQuestions.$inferSelect;
 type Objection = typeof objections.$inferSelect;
 type Competitor = typeof competitorCards.$inferSelect;
 
-/** Everything one demo runs from: one or more solutions, merged into a single plan that fits the meeting. */
+/** Everything one demo runs from: one or more products, merged into a single plan that fits the meeting. */
 export interface DemoPackage {
   /**
-   * The first solution, which the demo is filed under, with the closing question of the solution that
-   * closes the demo and every solution's "what resonated" options.
+   * The first product, which the demo is filed under, with the closing question of the product that
+   * closes the demo and every product's "what resonated" options.
    */
   product: Product;
-  /** Every solution in the demo, in the order chosen. */
+  /** Every product in the demo, in the order chosen. */
   products: Product[];
   steps: Step[];
   /** Steps left out, and why. */
@@ -42,7 +42,7 @@ export interface DemoPackage {
 const byOrder = <T>(slugs: string[], rows: T[], slugOf: (r: T) => string) =>
   [...rows].sort((a, b) => slugs.indexOf(slugOf(a)) - slugs.indexOf(slugOf(b)));
 
-/** Keeps the first of each key, so two solutions asking the same question ask it once. */
+/** Keeps the first of each key, so two products asking the same question ask it once. */
 function uniqueBy<T>(rows: T[], key: (r: T) => string): T[] {
   const seen = new Set<string>();
   return rows.filter((r) => {
@@ -57,7 +57,7 @@ const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
 
 /**
  * Loads and merges the content of `productSlugs`. Returns null when any of them is missing or not visible,
- * so callers can answer 404 rather than run a demo with a solution silently left out.
+ * so callers can answer 404 rather than run a demo with a product silently left out.
  */
 export async function loadDemoPackage(
   db: Db,
@@ -80,8 +80,8 @@ export async function loadDemoPackage(
   if (chosen.length !== slugs.length) return null;
 
   const { steps, cut, ...plan } = buildDemoPlan(slugs, visible(stepRows), meetingMinutes);
-  // The closing question comes from the solution whose closing step ends the demo; wrap-up offers every
-  // solution's "what resonated" options.
+  // The closing question comes from the product whose closing step ends the demo; wrap-up offers every
+  // product's "what resonated" options.
   const closingProduct = chosen.find((p) => p.slug === steps.at(-1)?.productSlug && p.closingQuestion) ?? chosen.find((p) => p.closingQuestion);
   const primary = chosen[0]!;
   return {
@@ -108,6 +108,6 @@ export function demoPlanInput(demo: { productSlug: string; productSlugs: string[
   };
 }
 
-/** A display name for a solution: "Netwrix Auditor · Entra ID" for a component, else its name. */
+/** A display name for a product: "Acme Insight · Entra ID" for a component, else its name. */
 export const productDisplayName = (p: Pick<Product, "family" | "moduleLabel" | "name">) =>
   p.moduleLabel ? `${p.family} · ${p.moduleLabel}` : p.name;

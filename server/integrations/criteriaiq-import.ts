@@ -1,7 +1,7 @@
 /**
  * Imports CriteriaIQ's solutions and their components as DemoIQ solutions, so both apps list the
  * same ones. A CriteriaIQ solution with components becomes one DemoIQ component per component (the
- * solution's name is the solution type, like Netwrix Auditor's File Servers and Entra ID); a
+ * solution's name is the solution type, like Acme Insight's File Servers and Entra ID); a
  * solution without components becomes a DemoIQ solution. Components carry their solution's
  * picture, since CriteriaIQ components have none.
  *
@@ -82,7 +82,7 @@ export function existingFor(item: ImportItem, products: readonly ExistingProduct
   const solutions = free.filter((p) => !p.moduleLabel);
   const exact = solutions.filter((p) => norm(p.name) === family || norm(p.family) === family);
   if (exact.length) return exact.length === 1 ? exact[0]!.slug : null;
-  // "Netwrix PingCastle" in CriteriaIQ is "Netwrix PingCastle Enterprise" in DemoIQ.
+  // "Acme Posture" in CriteriaIQ is "Acme Posture Enterprise" in DemoIQ.
   const close = solutions.filter((p) => [norm(p.name), norm(p.family)].some((n) => n.includes(family) || family.includes(n)));
   return family.length >= 3 && close.length === 1 ? close[0]!.slug : null;
 }
@@ -92,7 +92,7 @@ export function importName(item: Pick<ImportItem, "family" | "moduleLabel">): st
   return item.moduleLabel ? `${item.family} — ${item.moduleLabel}` : item.family;
 }
 
-/** A free slug made from the item's names ("netwrix-auditor-entra-id", then "-2", "-3"...). */
+/** A free slug made from the item's names ("acme-insight-entra-id", then "-2", "-3"...). */
 export function importSlug(item: Pick<ImportItem, "family" | "moduleLabel">, taken: ReadonlySet<string>): string {
   const base =
     [item.family, item.moduleLabel ?? ""]

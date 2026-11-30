@@ -8,7 +8,7 @@ import { ContentIcon } from "../components/ContentIcon";
 import { Button, Card, Chip, ErrorNote, SectionLabel, Spinner, cx } from "../components/ui";
 import { api, type CatalogProduct, type Demo, type Pain, type Persona } from "../lib/api";
 import { productTitle } from "../demo/labels";
-import { useCatalog, useDemoTypes, usePlan } from "../lib/queries";
+import { useCatalog, usePlan } from "../lib/queries";
 
 const LAST_SETUP_KEY = "demoiq.lastSetup";
 
@@ -70,7 +70,7 @@ function PainPicker({ pains, productSlugs, value, onChange }: { pains: Pain[]; p
   return (
     <div className="space-y-3">
       <FilterInput value={query} onChange={setQuery} label="Filter pains" />
-      {!searching && relevant.length > 0 && <p className="text-xs text-muted">{productSlugs.length > 1 ? "Most relevant to these solutions first." : "Most relevant to this solution first."}</p>}
+      {!searching && relevant.length > 0 && <p className="text-xs text-muted">{productSlugs.length > 1 ? "Most relevant to these products first." : "Most relevant to this product first."}</p>}
       <div className="flex flex-wrap gap-2">
         {[...(selectedHidden ? [selectedHidden] : []), ...visible].map((p) => (
           <Chip key={p.slug} selected={value === p.slug} onClick={() => onChange(value === p.slug ? null : p.slug)}>
@@ -120,7 +120,7 @@ function PersonaPicker({ personas, value, onChange }: { personas: Persona[]; val
 }
 
 /**
- * Picks one or more solutions. Clicking a solution type adds it (its first component) or removes it; a type with
+ * Picks one or more products. Clicking a product family adds it (its first component) or removes it; a type with
  * several components then shows them as chips, and any number can be ticked. The order picked is the demo's order.
  */
 function ProductPicker({ products, value, onChange }: { products: CatalogProduct[]; value: string[]; onChange: (slugs: string[]) => void }) {
@@ -136,7 +136,7 @@ function ProductPicker({ products, value, onChange }: { products: CatalogProduct
   const toggleFamily = (family: string, first: CatalogProduct) => {
     const inFamily = chosen.filter((p) => p.family === family).map((p) => p.slug);
     if (inFamily.length) {
-      // Keep at least one solution chosen.
+      // Keep at least one product chosen.
       if (inFamily.length < value.length) onChange(value.filter((s) => !inFamily.includes(s)));
     } else if (!full) onChange([...value, first.slug]);
   };
@@ -210,7 +210,7 @@ function ProductPicker({ products, value, onChange }: { products: CatalogProduct
             </div>
           </div>
         ))}
-      {full && <p className="text-xs text-muted">A demo can cover up to {MAX_DEMO_PRODUCTS} solutions.</p>}
+      {full && <p className="text-xs text-muted">A demo can cover up to {MAX_DEMO_PRODUCTS} products.</p>}
     </div>
   );
 }
@@ -302,39 +302,6 @@ function PlanPreview({ productSlugs, minutes }: { productSlugs: string[]; minute
   );
 }
 
-/** The presenter's ImpactIQ Demo Subtypes, so the demo is logged with the same type. Hidden without ImpactIQ. */
-function DemoTypePicker({
-  query,
-  value,
-  onChange,
-}: {
-  query: ReturnType<typeof useDemoTypes>;
-  value: string | null;
-  onChange: (v: string | null) => void;
-}) {
-  if (!query.data?.source) return null;
-  const { types, note } = query.data;
-  return (
-    <div className="mt-4 border-t border-border pt-4">
-      <p className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2 text-xs font-medium text-muted">
-        <span>Type of demo</span>
-        <span className="font-normal">From ImpactIQ · optional</span>
-      </p>
-      {types.length > 0 ? (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Type of demo">
-          {types.map((t) => (
-            <Chip key={t} selected={value === t} onClick={() => onChange(value === t ? null : t)}>
-              {t}
-            </Chip>
-          ))}
-        </div>
-      ) : (
-        <p className="text-sm text-muted">{note ?? "No demo types to pick from."}</p>
-      )}
-    </div>
-  );
-}
-
 export function SetupPage() {
   const catalog = useCatalog();
   const [, navigate] = useLocation();
@@ -346,8 +313,6 @@ export function SetupPage() {
   const [prospectName, setProspectName] = useState("");
   const [outcomes, setOutcomes] = useState<ExpectedOutcome[]>([]);
   const [outcomeOther, setOutcomeOther] = useState("");
-  const [demoType, setDemoType] = useState<string | null>(null);
-  const demoTypes = useDemoTypes();
 
   const create = useMutation({
     mutationFn: async ({ body, skipDiscovery }: { body: CreateDemoInput; skipDiscovery: boolean }) => {
@@ -358,12 +323,12 @@ export function SetupPage() {
     onSuccess: ({ demo, skipDiscovery }) => navigate(skipDiscovery ? `/demo/${demo.id}/run` : `/demo/${demo.id}/discovery`),
   });
 
-  if (catalog.isPending) return <Spinner label="Loading solutions…" />;
+  if (catalog.isPending) return <Spinner label="Loading products…" />;
   if (catalog.isError) return <ErrorNote error={catalog.error} />;
 
   const { products, pains, personas } = catalog.data;
   if (products.length === 0) {
-    return <p className="mx-auto max-w-3xl p-6 text-muted">No solutions are published yet. An admin needs to add content first.</p>;
+    return <p className="mx-auto max-w-3xl p-6 text-muted">No products are published yet. An admin needs to add content first.</p>;
   }
   const known = (slug: string | undefined) => (slug && products.some((p) => p.slug === slug) ? slug : undefined);
   const remembered = (last.productSlugs ?? (last.productSlug ? [last.productSlug] : [])).filter((s) => known(s));
@@ -383,7 +348,6 @@ export function SetupPage() {
         prospectName: prospectName.trim(),
         expectedOutcomes: outcomes,
         expectedOutcomeOther: outcomes.includes("Other") ? outcomeOther.trim() : "",
-        demoType,
       },
       skipDiscovery,
     });
@@ -394,13 +358,12 @@ export function SetupPage() {
       <form onSubmit={submit(false)} className="space-y-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Set up your demo</h1>
-          <p className="text-muted">Takes about 30 seconds. Only the solution and meeting length are needed.</p>
+          <p className="text-muted">Takes about 30 seconds. Only the product and meeting length are needed.</p>
         </div>
 
         <Card className="p-4 sm:p-5">
-          <SectionLabel hint={chosen.length > 1 ? `${chosen.length} selected` : undefined}>1 · Solution</SectionLabel>
+          <SectionLabel hint={chosen.length > 1 ? `${chosen.length} selected` : undefined}>1 · Product</SectionLabel>
           <ProductPicker products={products} value={chosen} onChange={setProductSlugs} />
-          <DemoTypePicker query={demoTypes} value={demoType} onChange={setDemoType} />
         </Card>
 
         <Card className="p-4 sm:p-5">

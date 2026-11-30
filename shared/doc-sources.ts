@@ -31,9 +31,9 @@ export const docSourceBody = z.discriminatedUnion("kind", [
           .replace(/\.git$/i, "")
           .replace(/\/+$/, ""),
       )
-      .pipe(z.string().regex(/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/, "use owner/repo, like netwrix/docs")),
+      .pipe(z.string().regex(/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/, "use owner/repo, like acme/docs")),
     branch: z.string().trim().max(200).default(""),
-    /** Folders to copy, like docs/auditor/10.9. Empty copies every markdown file in the repository. */
+    /** Folders to copy, like docs/insight/2.0. Empty copies every markdown file in the repository. */
     includePaths: z
       .array(
         z

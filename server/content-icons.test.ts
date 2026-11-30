@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createFirstAdmin } from "./first-admin";
 import { createApp } from "./app";
 import { importSeed } from "./content/import";
-import { readSeedFile } from "./content/seed-file";
+import { readTestContent } from "./test-fixtures/content";
 import { createDb, runMigrations, type Db } from "./db";
 import { loadEnv } from "./env";
 
@@ -36,7 +36,7 @@ describe.skipIf(!url)("content icons", () => {
     await db.execute(sql`create schema public`);
     await runMigrations(db);
     await createFirstAdmin(db, { email: "admin@example.com", password: "admin-password-123" });
-    await importSeed(db, await readSeedFile(), null);
+    await importSeed(db, await readTestContent(), null);
     app = createApp({ db, pool: created.pool, env });
     const admin = await signIn("admin@example.com", "admin-password-123");
     await admin

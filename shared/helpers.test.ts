@@ -40,7 +40,7 @@ describe("personalise", () => {
 describe("buildDemoSummary", () => {
   it("lists what happened", () => {
     const text = buildDemoSummary({
-      productName: "Netwrix Auditor",
+      productName: "Acme Insight",
       prospectName: "Acme",
       date: new Date("2026-11-22T12:00:00Z"),
       durationSeconds: 1865,

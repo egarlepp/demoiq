@@ -75,7 +75,7 @@ export function contentRouter(db: Db): Router {
       .from(products)
       .where(and(eq(products.slug, slug), inArray(products.status, statuses)))
       .limit(1);
-    if (!product) throw new HttpError(404, "not_found", "Solution not found");
+    if (!product) throw new HttpError(404, "not_found", "Product not found");
 
     const [steps, discovery, objectionRows, competitors] = await Promise.all([
       db.select().from(demoSteps).where(and(eq(demoSteps.productSlug, slug), inArray(demoSteps.status, statuses))).orderBy(asc(demoSteps.position)),
@@ -95,19 +95,19 @@ export function contentRouter(db: Db): Router {
   });
 
   /**
-   * The merged plan for a demo of one or more solutions: ?products=a,b (in order) and an optional
+   * The merged plan for a demo of one or more products: ?products=a,b (in order) and an optional
    * ?minutes=30|60|90|120 to fit. Setup previews it; the demo screens run from it.
    */
   router.get("/plan", async (req, res) => {
     const q = planQuery.parse(req.query);
     const pkg = await loadDemoPackage(db, q.products, q.minutes, visibleStatuses(req));
-    if (!pkg) throw new HttpError(404, "not_found", "Solution not found");
+    if (!pkg) throw new HttpError(404, "not_found", "Product not found");
     ok(res, pkg);
   });
 
-  /** Rescue Me knowledge base, optionally narrowed to entries that apply to the given solutions. */
+  /** Rescue Me knowledge base, optionally narrowed to entries that apply to the given products. */
   router.get("/kb", async (req, res) => {
-    // ?product=a or ?product=a,b for a demo that covers several solutions.
+    // ?product=a or ?product=a,b for a demo that covers several products.
     const wanted = req.query.product === undefined ? [] : z.array(slugParam).parse(String(req.query.product).split(",").filter(Boolean));
     const rows = await db.select().from(kbEntries).where(inArray(kbEntries.status, visibleStatuses(req))).orderBy(asc(kbEntries.question));
     ok(res, wanted.length ? rows.filter((r) => r.productSlugs.length === 0 || r.productSlugs.some((s) => wanted.includes(s))) : rows);

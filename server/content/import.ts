@@ -141,7 +141,10 @@ export async function importSeed(db: Db, seed: SeedContent, actor: { id: string;
   });
 }
 
+/** True on a fresh install: no products and no roles yet, so the starter roles are loaded once, not after every restart. */
 export async function contentIsEmpty(db: Db): Promise<boolean> {
-  const res = await db.execute<{ empty: boolean }>(sql`select not exists (select 1 from ${products}) as empty`);
+  const res = await db.execute<{ empty: boolean }>(
+    sql`select not exists (select 1 from ${products}) and not exists (select 1 from ${personas}) as empty`,
+  );
   return Boolean(res.rows[0]?.empty);
 }

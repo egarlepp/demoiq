@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, CheckCircle2, ClipboardCopy, ExternalLink, Play, Printer, RotateCcw, XCircle } from "lucide-react";
+import { ArrowLeft, Check, ClipboardCopy, Play, Printer } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { NEXT_STEPS, expectedOutcomeLabel, type CompleteDemoBody } from "@shared/demo";
@@ -40,59 +40,6 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-/** Where the finished demo stands in ImpactIQ (nothing when ImpactIQ isn't set up). */
-function ImpactIqStatus({ demo }: { demo: Demo }) {
-  const queryClient = useQueryClient();
-  const retry = useMutation({
-    mutationFn: () => api<Demo>(`/demos/${demo.id}/impactiq`, { method: "POST" }),
-    onSuccess: (updated) => queryClient.setQueryData(["demo", demo.id], updated),
-  });
-  if (!demo.impactiqStatus) return null;
-  if (demo.impactiqStatus === "pending" || retry.isPending) {
-    return (
-      <Card className="p-4 text-sm">
-        <p className="flex items-center gap-2" role="status">
-          <span className="size-3.5 animate-spin rounded-full border-2 border-border border-t-primary" aria-hidden />
-          Logging this demo to ImpactIQ…
-        </p>
-      </Card>
-    );
-  }
-  if (demo.impactiqStatus === "logged") {
-    return (
-      <Card className="border-success/40 p-4 text-sm">
-        <div className="space-y-2" role="status">
-          <p className="flex items-center gap-1.5 font-medium">
-            <CheckCircle2 className="size-4 text-success" aria-hidden /> Logged to ImpactIQ
-          </p>
-          <p className="text-muted">
-            It's a draft on your ImpactIQ Activities list. Link the opportunity and approve it there, and ImpactIQ logs it to the CRM.
-          </p>
-          {demo.impactiqUrl && (
-            <a href={demo.impactiqUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline">
-              Open in ImpactIQ <ExternalLink className="size-3.5" aria-hidden />
-            </a>
-          )}
-        </div>
-      </Card>
-    );
-  }
-  return (
-    <Card className="border-danger/40 p-4 text-sm">
-      <div className="space-y-2" role="alert">
-        <p className="flex items-center gap-1.5 font-medium">
-          <XCircle className="size-4 text-danger" aria-hidden /> Not logged to ImpactIQ
-        </p>
-        <p className="text-muted">{demo.impactiqError ?? "Something went wrong."} Your summary is saved here either way.</p>
-        {retry.isError && <ErrorNote error={retry.error} />}
-        <Button size="sm" onClick={() => retry.mutate()}>
-          <RotateCcw className="size-4" aria-hidden /> Try again
-        </Button>
-      </div>
-    </Card>
-  );
-}
-
 function WrapUp({ demo, pkg }: { demo: Demo; pkg: ProductPackage }) {
   const catalog = useCatalog();
   const queryClient = useQueryClient();
@@ -123,7 +70,7 @@ function WrapUp({ demo, pkg }: { demo: Demo; pkg: ProductPackage }) {
             {demo.prospectName && ` · ${demo.prospectName}`}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight">{done ? "Demo summary" : "Wrap up"}</h1>
-          {!done && <p className="text-muted">Takes a minute. This is what goes into the summary and, once connected, ImpactIQ.</p>}
+          {!done && <p className="text-muted">Takes a minute. This is what goes into the summary.</p>}
         </div>
 
         {!done && (
@@ -178,7 +125,6 @@ function WrapUp({ demo, pkg }: { demo: Demo; pkg: ProductPackage }) {
           </>
         )}
 
-        {done && <ImpactIqStatus demo={demo} />}
         {done && <CriteriaIqPocCard demo={demo} pkg={pkg} catalog={catalog.data} />}
         {done && <DemoTimeline demo={demo} />}
 

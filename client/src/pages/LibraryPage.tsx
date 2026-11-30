@@ -40,7 +40,7 @@ function ProductSummary({ slug }: { slug: string }) {
   );
 }
 
-/** One family (Netwrix Auditor, …): a header bar that opens and closes, collapsed by default. */
+/** One family (Acme Insight, …): a header bar that opens and closes, collapsed by default. */
 function FamilySection({ family, items, initiallyExpanded }: { family: string; items: CatalogProduct[]; initiallyExpanded: boolean }) {
   const [expanded, setExpanded] = useState(initiallyExpanded);
   const [open, setOpen] = useState<Set<string>>(() => new Set());
@@ -120,7 +120,7 @@ export function LibraryPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Content library</h1>
           <p className="text-muted">
-            {catalog.data.products.length} solutions · {catalog.data.personas.length} personas · {catalog.data.pains.length} pains. Admins
+            {catalog.data.products.length} products · {catalog.data.personas.length} roles · {catalog.data.pains.length} pains. Admins
             edit content in the admin console.
           </p>
         </div>

@@ -3,7 +3,7 @@ import { STEP_ROLES } from "./demo-plan";
 
 /**
  * The portable content format DemoIQ imports from (and, in a later step, exports to).
- * `seed/content.json` holds the content extracted from the original single-file HTML tool.
+ * `seed/content.json` ships only the starter roles; `server/test-fixtures/content.json` is a full example.
  */
 const slug = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, "lower-case letters, digits and dashes only");
 const nonEmpty = z.string().trim().min(1);

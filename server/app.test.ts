@@ -10,7 +10,7 @@ import { settings } from "@shared/schema";
 import { createApp } from "./app";
 import { SetupGate } from "./first-admin";
 import { importSeed } from "./content/import";
-import { readSeedFile } from "./content/seed-file";
+import { readTestContent } from "./test-fixtures/content";
 import { createDb, runMigrations, type Db } from "./db";
 import { loadEnv } from "./env";
 
@@ -74,7 +74,7 @@ describe.skipIf(!url)("DemoIQ API", () => {
   });
 
   it("imports the starter content once, and a re-run adds nothing", async () => {
-    const seed = await readSeedFile();
+    const seed = await readTestContent();
     const first = await importSeed(db, seed, null);
     expect(first.products).toBe(seed.products.length);
     expect(first.steps).toBe(seed.products.reduce((n, p) => n + p.steps.length, 0));
@@ -126,7 +126,7 @@ describe.skipIf(!url)("DemoIQ API", () => {
     expect(row?.secret?.startsWith("v1:")).toBe(true);
     expect(row?.secret).not.toContain("sk-test-secret-value");
 
-    expect((await admin.put("/api/admin/settings/impactiq.baseUrl").send({ value: "http://impactiq.example.com" })).status).toBe(400);
+    expect((await admin.put("/api/admin/settings/criteriaiq.baseUrl").send({ value: "http://criteriaiq.example.com" })).status).toBe(400);
     expect((await admin.put("/api/admin/settings/not.a.setting").send({ value: "x" })).status).toBe(404);
     const cleared = await admin.put("/api/admin/settings/ai.apiKey").send({ value: null });
     expect(cleared.body.data.configured).toBe(false);
@@ -181,7 +181,7 @@ describe.skipIf(!url)("DemoIQ API", () => {
       const admin = await signIn("admin@example.com", "admin-password-123");
       const { catalog } = await productOf(admin);
       expect(catalog.personas.find((p) => p.slug === "ciso")?.group).toBe("Security");
-      expect(catalog.pains.find((p) => p.slug === "dlp")?.productSlugs).toContain("epp");
+      expect(catalog.pains.find((p) => p.slug === "dlp")?.productSlugs).toContain("endpoint");
     });
 
     it("runs a demo from setup to wrap-up", async () => {

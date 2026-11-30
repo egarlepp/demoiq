@@ -17,15 +17,15 @@ describe("lucideKebab", () => {
 });
 
 describe("matchSolution", () => {
-  const auditorEntra = { name: "Netwrix Auditor — Entra ID", family: "Netwrix Auditor", moduleLabel: "Entra ID" };
+  const auditorEntra = { name: "Acme Insight — Entra ID", family: "Acme Insight", moduleLabel: "Entra ID" };
   it("prefers an exact name, then the longest contained name", () => {
-    expect(matchSolution(auditorEntra, [sol(1, "Netwrix Auditor"), sol(2, "Netwrix Auditor for Entra ID")])).toBe(2);
-    expect(matchSolution(auditorEntra, [sol(1, "Netwrix Auditor"), sol(2, "Netwrix Auditor for SharePoint")])).toBe(1);
-    expect(matchSolution(auditorEntra, [sol(1, "Auditor"), sol(2, "Netwrix Auditor — Entra ID")])).toBe(2);
-    expect(matchSolution(auditorEntra, [sol(1, "Auditor"), sol(2, "Netwrix Auditor")])).toBe(2);
+    expect(matchSolution(auditorEntra, [sol(1, "Acme Insight"), sol(2, "Acme Insight for Entra ID")])).toBe(2);
+    expect(matchSolution(auditorEntra, [sol(1, "Acme Insight"), sol(2, "Acme Insight for SharePoint")])).toBe(1);
+    expect(matchSolution(auditorEntra, [sol(1, "Auditor"), sol(2, "Acme Insight — Entra ID")])).toBe(2);
+    expect(matchSolution(auditorEntra, [sol(1, "Auditor"), sol(2, "Acme Insight")])).toBe(2);
   });
   it("gives no match when nothing fits or two tie", () => {
-    expect(matchSolution(auditorEntra, [sol(1, "PingCastle")])).toBeNull();
+    expect(matchSolution(auditorEntra, [sol(1, "Posture")])).toBeNull();
     expect(matchSolution(auditorEntra, [sol(1, "Auditor"), sol(2, "auditor!")])).toBeNull();
   });
 });

@@ -14,6 +14,7 @@ import { TRANSCRIPT_PROVIDER_LABELS, type TranscriptProvider } from "@shared/set
 import type { Db } from "../db";
 import type { Env } from "../env";
 import { readSetting } from "../lib/settings";
+import { trimTrailingSlashes } from "@shared/strings";
 
 const TIMEOUT_MS = 20_000;
 export const GONG_DEFAULT_URL = "https://api.gong.io";
@@ -54,7 +55,7 @@ export async function loadTranscriptConfig(db: Db, env: Env): Promise<LoadResult
     if (!accessKey || !accessKeySecret) return { status: "incomplete", provider };
     return {
       status: "ready",
-      config: { provider, baseUrl: (baseUrl ?? GONG_DEFAULT_URL).replace(/\/+$/, ""), accessKey, accessKeySecret },
+      config: { provider, baseUrl: trimTrailingSlashes(baseUrl ?? GONG_DEFAULT_URL), accessKey, accessKeySecret },
     };
   }
   if (provider === "kaia") {

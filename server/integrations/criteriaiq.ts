@@ -11,6 +11,7 @@ import { demoSessions, users, type DemoSession } from "@shared/schema";
 import type { Db } from "../db";
 import type { Env } from "../env";
 import { readSetting } from "../lib/settings";
+import { trimTrailingSlashes } from "@shared/strings";
 
 export interface CriteriaIqConfig {
   baseUrl: string;
@@ -34,7 +35,7 @@ export async function loadCriteriaIqConfig(db: Db, env: Env): Promise<CriteriaIq
   const baseUrl = await readSetting(db, "criteriaiq.baseUrl", env.ENCRYPTION_KEY);
   const apiKey = await readSetting(db, "criteriaiq.apiKey", env.ENCRYPTION_KEY);
   if (!baseUrl || !apiKey) return null;
-  return { baseUrl: baseUrl.replace(/\/+$/, ""), apiKey };
+  return { baseUrl: trimTrailingSlashes(baseUrl), apiKey };
 }
 
 export interface CriteriaIqOption {

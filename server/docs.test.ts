@@ -418,7 +418,7 @@ describe.skipIf(!url)("documentation sources", () => {
     sitemapSite.get("/sitemap.xml", (_req, res) =>
       res.type("application/xml").send(`<?xml version="1.0"?><urlset><url><loc>${base}/kb/a</loc></url><url><loc>${base}/kb/b</loc></url><url><loc>${base}/other/c</loc></url></urlset>`),
     );
-    sitemapSite.get(/^\/kb\/(a|b)$/, (req, res) => res.type("text/html").send(site.page(`KB ${req.path}`, "Knowledge base article about resetting the agent cache.")));
+    sitemapSite.get(["/kb/a", "/kb/b"], (_req, res) => res.type("text/html").send(site.page("KB article", "Knowledge base article about resetting the agent cache.")));
     const s = await listen(sitemapSite);
     base = s.base;
     try {

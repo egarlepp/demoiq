@@ -30,6 +30,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.28.1",
+    date: "2026-11-30",
+    highlights: [{ category: "security", text: "The CI workflow's GitHub token is limited to reading the repository." }],
+  },
+  {
     version: "0.28.0",
     date: "2026-11-30",
     highlights: [

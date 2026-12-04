@@ -1,11 +1,12 @@
 import express, { type Express } from "express";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
+import lusca from "lusca";
 import path from "node:path";
 import type pg from "pg";
 import { sql } from "drizzle-orm";
 import "./auth/types";
-import { requireSameOrigin } from "./auth/csrf";
+import { CSRF_OPTIONS, csrfErrorHandler, csrfTokenRoute, requireSameOrigin } from "./auth/csrf";
 import { loadUser } from "./auth/middleware";
 import { authRouter } from "./auth/routes";
 import { createSessionMiddleware } from "./auth/session";
@@ -90,6 +91,12 @@ export function createApp({
     }),
   );
   app.use("/api", requireSameOrigin(env.PUBLIC_APP_URL));
+  // Synchronizer-token CSRF check on every state-changing API request (GET, HEAD and OPTIONS pass). No route is
+  // exempt: the SSO callbacks are GETs, and DemoIQ takes no webhooks. The client gets its token from GET /api/auth/csrf.
+  app.use("/api", lusca.csrf(CSRF_OPTIONS));
+  app.use("/api", csrfErrorHandler);
+  const csrfLimiter = rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: "draft-8", legacyHeaders: false });
+  app.get("/api/auth/csrf", csrfLimiter, csrfTokenRoute);
   app.use("/api", loadUser(db));
   const sso = new SsoService(db, env);
   app.use("/api/setup", setupRouter(db, setup));

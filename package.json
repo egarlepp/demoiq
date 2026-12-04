@@ -1,6 +1,6 @@
 {
   "name": "demoiq",
-  "version": "0.28.2",
+  "version": "0.28.3",
   "description": "DemoIQ: guided product demos, discovery and objection handling for SEs and sales reps.",
   "type": "module",
   "private": true,
@@ -29,6 +29,7 @@
     "express-session": "^1.19.0",
     "helmet": "^8.3.0",
     "lucide-react": "^1.77.0",
+    "lusca": "^1.7.0",
     "node-html-parser": "^9.0.7",
     "openid-client": "^6.9.1",
     "pg": "^8.23.1",
@@ -42,6 +43,7 @@
     "@types/connect-pg-simple": "^7.0.3",
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.19.0",
+    "@types/lusca": "^1.7.5",
     "@types/node": "^24.19.2",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",

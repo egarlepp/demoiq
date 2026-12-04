@@ -1,8 +1,10 @@
 import express from "express";
+import session from "express-session";
+import lusca from "lusca";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { trimTrailingSlashes } from "@shared/strings";
-import { requireSameOrigin } from "./auth/csrf";
+import { CSRF_OPTIONS, csrfErrorHandler, csrfTokenRoute, requireSameOrigin } from "./auth/csrf";
 import { decodeBasicEntities } from "./docs/extract";
 import { errorHandler } from "./lib/http";
 
@@ -57,5 +59,62 @@ describe("requireSameOrigin", () => {
     expect((await request(app()).delete("/x").set("Sec-Fetch-Site", "cross-site")).status).toBe(403);
     expect((await request(app()).put("/x").set("Origin", "null")).status).toBe(403);
     expect((await request(app("https://demoiq.example.com")).post("/x").set("Origin", "https://other.example.com")).status).toBe(403);
+  });
+});
+
+describe("CSRF token check", () => {
+  const app = () => {
+    const a = express();
+    a.use(express.json());
+    a.use(session({ secret: "s".repeat(40), resave: false, saveUninitialized: false }));
+    a.use(lusca.csrf(CSRF_OPTIONS));
+    a.use(csrfErrorHandler);
+    a.get("/csrf", csrfTokenRoute);
+    a.get("/x", (_req, res) => res.json({ ok: true }));
+    a.post("/x", (_req, res) => res.json({ ok: true }));
+    a.post("/rotate", (req, res, next) => req.session.regenerate((err) => (err ? next(err) : res.json({ ok: true }))));
+    a.use(errorHandler);
+    return a;
+  };
+
+  it("lets safe requests through without a token and without starting a session", async () => {
+    const res = await request(app()).get("/x");
+    expect(res.status).toBe(200);
+    expect(res.headers["set-cookie"]).toBeUndefined();
+  });
+
+  it("refuses a state-changing request with no token, a forged token, or another session's token", async () => {
+    const a = app();
+    const missing = await request(a).post("/x");
+    expect(missing.status).toBe(403);
+    expect(missing.body.error.code).toBe("csrf_invalid");
+
+    const agent = request.agent(a);
+    const { token } = (await agent.get("/csrf")).body.data as { token: string };
+    expect((await agent.post("/x").set("X-CSRF-Token", "forged.token")).status).toBe(403);
+    expect((await agent.post("/x").set("X-CSRF-Token", `${token}x`)).status).toBe(403);
+    expect((await agent.post("/x")).status).toBe(403);
+
+    const other = request.agent(a);
+    await other.get("/csrf");
+    expect((await other.post("/x").set("X-CSRF-Token", token)).status).toBe(403);
+  });
+
+  it("accepts the session's own token, fresh on every fetch", async () => {
+    const agent = request.agent(app());
+    const first = (await agent.get("/csrf")).body.data.token as string;
+    const second = (await agent.get("/csrf")).body.data.token as string;
+    expect(first).not.toBe(second);
+    expect((await agent.post("/x").set("X-CSRF-Token", first)).status).toBe(200);
+    expect((await agent.post("/x").set("X-CSRF-Token", second)).status).toBe(200);
+  });
+
+  it("invalidates tokens when the session is regenerated (sign-in)", async () => {
+    const agent = request.agent(app());
+    const token = (await agent.get("/csrf")).body.data.token as string;
+    expect((await agent.post("/rotate").set("X-CSRF-Token", token)).status).toBe(200);
+    expect((await agent.post("/x").set("X-CSRF-Token", token)).status).toBe(403);
+    const fresh = (await agent.get("/csrf")).body.data.token as string;
+    expect((await agent.post("/x").set("X-CSRF-Token", fresh)).status).toBe(200);
   });
 });

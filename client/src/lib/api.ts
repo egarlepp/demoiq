@@ -18,24 +18,71 @@ interface Envelope<T> {
   error: { code: string; message: string; details?: unknown } | null;
 }
 
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+/** Calls that start, end or swap the session; the server drops the session's CSRF secret on each of them. */
+const SESSION_CHANGING = [/^\/auth\/login$/, /^\/auth\/logout$/, /^\/setup$/, /^\/auth\/sso\/link$/];
+
+let csrfToken: Promise<string> | null = null;
+
+/** The session's CSRF token, fetched once and reused until the session changes. */
+function getCsrfToken(): Promise<string> {
+  csrfToken ??= fetch("/api/auth/csrf", { credentials: "same-origin", cache: "no-store" })
+    .then(async (res) => {
+      const payload = (await res.json()) as Envelope<{ token: string }>;
+      if (!res.ok || !payload.data?.token) throw new ApiError(res.status, "csrf_unavailable", "Could not get a security token from the server");
+      return payload.data.token;
+    })
+    .catch((err: unknown) => {
+      csrfToken = null;
+      throw err;
+    });
+  return csrfToken;
+}
+
+/** Forget the cached CSRF token, so the next state-changing call fetches a new one (after sign-in or sign-out). */
+export function resetCsrfToken(): void {
+  csrfToken = null;
+}
+
 export async function api<T>(path: string, init?: { method?: string; body?: unknown; keepalive?: boolean }): Promise<T> {
-  const res = await fetch(`/api${path}`, {
-    method: init?.method ?? "GET",
-    credentials: "same-origin",
-    keepalive: init?.keepalive,
-    headers: init?.body === undefined ? undefined : { "Content-Type": "application/json" },
-    body: init?.body === undefined ? undefined : JSON.stringify(init.body),
-  });
-  let payload: Envelope<T> | undefined;
-  try {
-    payload = (await res.json()) as Envelope<T>;
-  } catch {
-    throw new ApiError(res.status, "bad_response", `Unexpected response from server (${res.status})`);
+  const method = (init?.method ?? "GET").toUpperCase();
+  const mutating = !SAFE_METHODS.has(method);
+
+  const send = async (): Promise<Response> => {
+    const headers: Record<string, string> = {};
+    if (init?.body !== undefined) headers["Content-Type"] = "application/json";
+    if (mutating) headers["X-CSRF-Token"] = await getCsrfToken();
+    return fetch(`/api${path}`, {
+      method,
+      credentials: "same-origin",
+      keepalive: init?.keepalive,
+      headers,
+      body: init?.body === undefined ? undefined : JSON.stringify(init.body),
+    });
+  };
+
+  let res = await send();
+  let payload = await readEnvelope<T>(res);
+  // The session behind the cached token was replaced (expired, or signed in elsewhere): fetch a new token, retry once.
+  if (mutating && res.status === 403 && payload?.error?.code === "csrf_invalid") {
+    resetCsrfToken();
+    res = await send();
+    payload = await readEnvelope<T>(res);
   }
+  if (mutating && res.ok && SESSION_CHANGING.some((re) => re.test(path))) resetCsrfToken();
+  if (!payload) throw new ApiError(res.status, "bad_response", `Unexpected response from server (${res.status})`);
   if (!res.ok || payload.error) {
     throw new ApiError(res.status, payload.error?.code ?? "error", payload.error?.message ?? `Request failed (${res.status})`, payload.error?.details);
   }
   return payload.data;
+}
+
+async function readEnvelope<T>(res: Response): Promise<Envelope<T> | undefined> {
+  try {
+    return (await res.json()) as Envelope<T>;
+  } catch {
+    return undefined;
+  }
 }
 
 export interface Me {

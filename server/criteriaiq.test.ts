@@ -14,6 +14,7 @@ import { importSeed } from "./content/import";
 import { readTestContent } from "./test-fixtures/content";
 import { createDb, runMigrations, type Db } from "./db";
 import { loadEnv } from "./env";
+import { csrfAgent, withCsrf } from "./test-fixtures/csrf";
 
 const KEY = "ciq-key-" + "b".repeat(32);
 /** A 1x1 PNG. */
@@ -150,8 +151,9 @@ describe.skipIf(!url)("CriteriaIQ POC requests", () => {
   });
 
   async function signIn(email: string, password: string) {
-    const agent = request.agent(app);
+    const agent = await csrfAgent(app);
     expect((await agent.post("/api/auth/login").send({ email, password })).status).toBe(200);
+    await withCsrf(agent);
     return agent;
   }
 

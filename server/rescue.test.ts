@@ -14,6 +14,7 @@ import { createApp } from "./app";
 import { createFirstAdmin } from "./first-admin";
 import { createDb, runMigrations, type Db } from "./db";
 import { loadEnv } from "./env";
+import { csrfAgent, withCsrf } from "./test-fixtures/csrf";
 
 describe("citedNumbers", () => {
   it("collects cited excerpt numbers in order, once, within range", () => {
@@ -133,8 +134,9 @@ describe.skipIf(!url)("Rescue Me documentation answers", () => {
   });
 
   const admin = async () => {
-    const agent = request.agent(app);
+    const agent = await csrfAgent(app);
     expect((await agent.post("/api/auth/login").send({ email: "admin@example.com", password: "admin-password-123" })).status).toBe(200);
+    await withCsrf(agent);
     return agent;
   };
   const setAi = async (agent: request.Agent, values: Record<string, string | null>) => {
@@ -152,7 +154,7 @@ describe.skipIf(!url)("Rescue Me documentation answers", () => {
     expect(ai.calls).toHaveLength(0);
     // The source is tagged for Threat Prevention only.
     expect((await agent.post("/api/rescue/ask").send({ question: "agent port domain controller", product: "auditor" })).body.data.docs).toHaveLength(0);
-    expect((await request(app).post("/api/rescue/ask").send({ question: "agent port" })).status).toBe(401);
+    expect((await (await csrfAgent(app)).post("/api/rescue/ask").send({ question: "agent port" })).status).toBe(401);
   });
 
   it("drafts a cited answer with Anthropic, grounded in the excerpts", async () => {
@@ -219,6 +221,6 @@ describe.skipIf(!url)("Rescue Me documentation answers", () => {
     expect(test.body.data).toMatchObject({ ok: true, provider: "azure-openai" });
     expect(ai.calls[0]!.path).toBe("/openai/deployments/rescue-gpt/chat/completions");
     expect(ai.calls[0]!.headers["api-key"]).toBe("azure-key-123");
-    expect((await request(app).post("/api/admin/ai/test")).status).toBe(401);
+    expect((await (await csrfAgent(app)).post("/api/admin/ai/test")).status).toBe(401);
   });
 });

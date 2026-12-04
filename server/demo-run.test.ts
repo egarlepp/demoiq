@@ -12,6 +12,7 @@ import { readTestContent } from "./test-fixtures/content";
 import { createDb, runMigrations, type Db } from "./db";
 import { loadEnv } from "./env";
 import { expectedOutcomeLabel } from "@shared/demo";
+import { csrfAgent, withCsrf } from "./test-fixtures/csrf";
 
 const url = process.env.TEST_DATABASE_URL;
 
@@ -53,8 +54,9 @@ describe.skipIf(!url)("running a demo", () => {
   });
 
   async function signIn(email: string, password: string) {
-    const agent = request.agent(app);
+    const agent = await csrfAgent(app);
     expect((await agent.post("/api/auth/login").send({ email, password })).status).toBe(200);
+    await withCsrf(agent);
     return agent;
   }
 

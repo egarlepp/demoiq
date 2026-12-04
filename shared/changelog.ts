@@ -30,6 +30,16 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.28.3",
+    date: "2026-12-04",
+    highlights: [
+      {
+        category: "security",
+        text: "Every change you make now carries a security token tied to your session, so another website can't make changes on your behalf.",
+      },
+    ],
+  },
+  {
     version: "0.28.2",
     date: "2026-11-30",
     highlights: [

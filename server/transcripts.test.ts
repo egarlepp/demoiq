@@ -14,6 +14,7 @@ import { createDb, runMigrations, type Db } from "./db";
 import { loadEnv } from "./env";
 import { tokenRoles } from "./integrations/transcripts";
 import { readSetting } from "./lib/settings";
+import { csrfAgent, withCsrf } from "./test-fixtures/csrf";
 
 const GONG_KEY = "gong-key-1234";
 const GONG_SECRET = "gong-secret-5678";
@@ -94,10 +95,11 @@ describe.skipIf(!url)("Demo Transcripts integration", () => {
       env,
       transcriptEndpoints: { outreachToken: `${fakes.url}/outreach/token`, microsoftLogin: `${fakes.url}/login` },
     });
-    admin = request.agent(app);
+    admin = await csrfAgent(app);
     expect(
       (await admin.post("/api/auth/login").send({ email: "admin@example.com", password: "admin-password-123" })).status,
     ).toBe(200);
+    await withCsrf(admin);
   });
 
   afterAll(async () => {
@@ -156,7 +158,7 @@ describe.skipIf(!url)("Demo Transcripts integration", () => {
   });
 
   it("is admins only", async () => {
-    const res = await request(app).post("/api/admin/transcripts/test");
+    const res = await (await csrfAgent(app)).post("/api/admin/transcripts/test");
     expect(res.status).toBe(401);
   });
 });

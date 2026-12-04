@@ -18,6 +18,7 @@ import { searchDocs } from "./docs/search";
 import { DocSync } from "./docs/sync";
 import { defaultScope, normalizeUrl, parseRobots, robotsAllows } from "./docs/website";
 import { loadEnv } from "./env";
+import { csrfAgent, withCsrf } from "./test-fixtures/csrf";
 
 describe("extractMarkdown", () => {
   it("takes the title from front matter and drops MDX noise", () => {
@@ -267,8 +268,9 @@ describe.skipIf(!url)("documentation sources", () => {
   });
 
   const admin = async () => {
-    const agent = request.agent(app);
+    const agent = await csrfAgent(app);
     expect((await agent.post("/api/auth/login").send({ email: "admin@example.com", password: "admin-password-123" })).status).toBe(200);
+    await withCsrf(agent);
     return agent;
   };
 

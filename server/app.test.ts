@@ -13,6 +13,7 @@ import { importSeed } from "./content/import";
 import { readTestContent } from "./test-fixtures/content";
 import { createDb, runMigrations, type Db } from "./db";
 import { loadEnv } from "./env";
+import { csrfAgent, withCsrf } from "./test-fixtures/csrf";
 
 const url = process.env.TEST_DATABASE_URL;
 
@@ -45,9 +46,10 @@ describe.skipIf(!url)("DemoIQ API", () => {
   });
 
   const signIn = async (email: string, password: string) => {
-    const agent = request.agent(app);
+    const agent = await csrfAgent(app);
     const res = await agent.post("/api/auth/login").send({ email, password });
     expect(res.status).toBe(200);
+    await withCsrf(agent);
     return agent;
   };
 
@@ -55,19 +57,19 @@ describe.skipIf(!url)("DemoIQ API", () => {
     expect((await request(app).get("/api/setup/status")).body.data).toEqual({ needsSetup: true });
     const form = { displayName: "First Admin", email: "Admin@Example.com", password: "admin-password-123" };
 
-    const wrong = await request(app).post("/api/setup").send({ ...form, token: "AAAA-BBBB-CCCC-DDDD" });
+    const wrong = await (await csrfAgent(app)).post("/api/setup").send({ ...form, token: "AAAA-BBBB-CCCC-DDDD" });
     expect(wrong.status).toBe(403);
     expect(wrong.body.error.code).toBe("bad_setup_code");
-    expect((await request(app).post("/api/setup").send({ ...form, token: SETUP_CODE, password: "short" })).status).toBe(400);
+    expect((await (await csrfAgent(app)).post("/api/setup").send({ ...form, token: SETUP_CODE, password: "short" })).status).toBe(400);
 
     // The code is accepted without dashes and in lower case; the new admin is signed in straight away.
-    const agent = request.agent(app);
+    const agent = await csrfAgent(app);
     const done = await agent.post("/api/setup").send({ ...form, token: "abcdefghjklmnpqr" });
     expect(done.status).toBe(201);
     expect(done.body.data).toMatchObject({ email: "admin@example.com", role: "admin", displayName: "First Admin" });
     expect((await agent.get("/api/auth/me")).body.data).toMatchObject({ email: "admin@example.com" });
 
-    const again = await request(app).post("/api/setup").send({ ...form, email: "late@example.com", token: SETUP_CODE });
+    const again = await (await csrfAgent(app)).post("/api/setup").send({ ...form, email: "late@example.com", token: SETUP_CODE });
     expect(again.status).toBe(409);
     expect(again.body.error.code).toBe("already_set_up");
     expect((await request(app).get("/api/setup/status")).body.data).toEqual({ needsSetup: false });
@@ -94,11 +96,11 @@ describe.skipIf(!url)("DemoIQ API", () => {
   });
 
   it("rejects bad credentials with one generic error", async () => {
-    const wrong = await request(app).post("/api/auth/login").send({ email: "admin@example.com", password: "nope-nope-nope" });
-    const unknown = await request(app).post("/api/auth/login").send({ email: "ghost@example.com", password: "nope-nope-nope" });
+    const wrong = await (await csrfAgent(app)).post("/api/auth/login").send({ email: "admin@example.com", password: "nope-nope-nope" });
+    const unknown = await (await csrfAgent(app)).post("/api/auth/login").send({ email: "ghost@example.com", password: "nope-nope-nope" });
     expect(wrong.status).toBe(401);
     expect(unknown.body).toEqual(wrong.body);
-    const malformed = await request(app).post("/api/auth/login").send({ email: "not-an-email" });
+    const malformed = await (await csrfAgent(app)).post("/api/auth/login").send({ email: "not-an-email" });
     expect(malformed.status).toBe(400);
   });
 
@@ -355,6 +357,17 @@ describe.skipIf(!url)("DemoIQ API", () => {
       expect(after.map((s) => s.id)).toEqual(reversed);
       expect(after.map((s) => s.position)).toEqual([...after.keys()]);
     });
+  });
+
+  it("refuses state-changing calls without the session's CSRF token, even when signed in", async () => {
+    const admin = await signIn("admin@example.com", "admin-password-123");
+    // The same signed-in browser, with the token blanked out or forged.
+    const noToken = await admin.post("/api/auth/logout").set("X-CSRF-Token", "");
+    expect(noToken.status).toBe(403);
+    expect(noToken.body.error.code).toBe("csrf_invalid");
+    expect((await admin.post("/api/admin/users").set("X-CSRF-Token", "AAAA.BBBB").send({})).status).toBe(403);
+    // The session is untouched by the refused calls.
+    expect((await admin.get("/api/auth/me")).body.data).toMatchObject({ email: "admin@example.com" });
   });
 
   it("signs out", async () => {

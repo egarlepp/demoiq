@@ -16,6 +16,7 @@ import { readIdentity, roleFromGroups } from "./auth/sso";
 import { createFirstAdmin } from "./first-admin";
 import { createDb, runMigrations, type Db } from "./db";
 import { loadEnv } from "./env";
+import { csrfAgent, withCsrf } from "./test-fixtures/csrf";
 
 describe("readIdentity", () => {
   it("trusts Okta's email only when verified", () => {
@@ -126,8 +127,9 @@ describe.skipIf(!url)("single sign-on", () => {
   });
 
   const admin = async () => {
-    const agent = request.agent(app);
+    const agent = await csrfAgent(app);
     expect((await agent.post("/api/auth/login").send({ email: "admin@example.com", password: "admin-password-123" })).status).toBe(200);
+    await withCsrf(agent);
     return agent;
   };
 
@@ -147,6 +149,8 @@ describe.skipIf(!url)("single sign-on", () => {
     const start = await agent.get("/api/auth/sso/okta/login");
     expect(start.status).toBe(302);
     const back = await agent.get(`/api/auth/sso/okta/callback${idp.authorize(start.headers.location!, claims)}`);
+    // The callback replaced the session, as in the browser; fetch a token for the new one.
+    await withCsrf(agent);
     return { agent, location: back.headers.location as string };
   };
 
@@ -213,6 +217,7 @@ describe.skipIf(!url)("single sign-on", () => {
     expect((await agent.post("/api/auth/sso/link").send({ password: "wrong-password" })).status).toBe(401);
     const linked = await agent.post("/api/auth/sso/link").send({ password: "jo-password-1234" });
     expect(linked.status).toBe(200);
+    await withCsrf(agent);
     // The role stays as the admin set it; group sync is off.
     expect((await agent.get("/api/auth/me")).body.data).toMatchObject({ email: "jo@acme.com", role: "admin" });
 
